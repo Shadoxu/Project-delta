@@ -1,0 +1,6 @@
+{
+  "name": "SolidJS Workspace",
+  "description": "A clean SolidJS, TypeScript, Vite, and Tailwind CSS workspace with zero React dependencies.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

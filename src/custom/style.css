@@ -1,0 +1,3 @@
+/* Design tokens and theme styles are defined in src/styles/app.css.
+   Keep this file free of unlayered overrides so Tailwind utilities and
+   the monochrome / accent-tint token system remain intact. */

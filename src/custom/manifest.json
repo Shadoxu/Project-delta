@@ -1,0 +1,30 @@
+{
+  "$schema": "delta.manifest/1",
+  "routes": [
+    { "path": "/", "component": "HomePage" },
+    { "path": "/home", "component": "HomePage" },
+    { "path": "/learning", "component": "LearningPage" },
+    { "path": "/library", "component": "LearningPage" },
+    { "path": "/tests", "component": "TestsPage" },
+    { "path": "/notes", "component": "NotesPage" },
+    { "path": "/focus", "component": "HomePage" },
+    { "path": "/analytics", "component": "HomePage" },
+    { "path": "/profile", "component": "ProfilePage" },
+    { "path": "/syllabus", "component": "SyllabusPage" },
+    { "path": "/doubts", "component": "LearningPage" },
+    { "path": "/playground", "component": "PlaygroundPage" }
+  ],
+  "files": [
+    "/custom/components/Layout.js",
+    "/custom/pages/HomePage.js",
+    "/custom/pages/LearningPage.js",
+    "/custom/pages/TestsPage.js",
+    "/custom/pages/NotesPage.js",
+    "/custom/pages/ProfilePage.js",
+    "/custom/pages/SyllabusPage.js",
+    "/custom/pages/DoubtsPage.js",
+    "/custom/pages/PlaygroundPage.js",
+    "/custom/pages/AnalyticsPage.js",
+    "/custom/pages/FocusPage.js"
+  ]
+}
