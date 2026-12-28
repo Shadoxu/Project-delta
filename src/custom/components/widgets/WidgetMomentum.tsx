@@ -26,8 +26,10 @@ export default function WidgetMomentum(): JSX.Element {
 						<button
 							onClick={() => setPeriod(p)}
 							class={cn(
-								'rounded-full px-2 py-0.5 text-[12px] font-medium transition-colors',
-								period() === p ? 'bg-white text-black' : 'bg-white/[0.07] text-muted-foreground hover:text-foreground'
+								'rounded-[8px] px-2 py-0.5 text-[11.5px] font-medium transition-colors',
+								period() === p
+									? 'bg-white/[0.12] text-foreground ring-1 ring-inset ring-white/[0.14]'
+									: 'bg-[oklch(0.118_0_0)] text-muted-foreground hover:text-foreground'
 							)}
 						>
 							This {p}
@@ -43,7 +45,7 @@ export default function WidgetMomentum(): JSX.Element {
 					when={minutesDelta() !== 0}
 					fallback={<span class="text-xs text-muted-foreground">±0</span>}
 				>
-					<span class={cn('text-xs flex items-center', minutesDelta() > 0 ? 'text-primary' : 'text-white/50')}>
+					<span class={cn('text-xs flex items-center', minutesDelta() > 0 ? 'text-foreground' : 'text-muted-foreground')}>
 						<Show when={minutesDelta() > 0} fallback={<ArrowDownRight class="size-3" aria-hidden="true" />}>
 							<ArrowUpRight class="size-3" aria-hidden="true" />
 						</Show>
@@ -59,8 +61,8 @@ export default function WidgetMomentum(): JSX.Element {
 					{(m, i) => (
 						<span
 							title={`${Math.floor(m / 60)}h ${m % 60}m`}
-							class={cn('flex-1 rounded-sm min-w-[3px]', i() === series().length - 1 ? 'bg-white' : 'bg-white/25')}
-							style={`height: ${Math.max(6, (m / max()) * 100)}%`}
+							class={cn('flex-1 rounded-sm min-w-[3px]', i() !== series().length - 1 && 'bg-white/25')}
+							style={`height: ${Math.max(6, (m / max()) * 100)}%;${i() === series().length - 1 ? ' background: var(--tint-signal)' : ''}`}
 						></span>
 					)}
 				</For>

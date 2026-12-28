@@ -75,7 +75,7 @@ export default function WidgetCustomCountdown(): JSX.Element {
                                                                 </button>
                                                         }
                                                 />
-                                                <span class="text-5xl font-extralight tabular text-primary my-2">{days()}</span>
+                                                <span class="text-5xl font-extralight tabular text-foreground my-2">{days()}</span>
                                                 <span class="text-xs text-muted-foreground">days remaining</span>
                                                 <span class="text-[12px] text-muted-foreground mt-1">
                                                         {dateLabel()}
@@ -89,7 +89,7 @@ export default function WidgetCustomCountdown(): JSX.Element {
                                                 value={draftLabel()}
                                                 onInput={(e) => setDraftLabel(e.currentTarget.value)}
                                                 aria-label="Countdown label"
-                                                class="w-full rounded-lg bg-white/5 px-2 py-1.5 text-xs text-center outline-none focus:bg-white/[0.08]"
+                                                class="w-full rounded-[10px] bg-white/5 px-2 py-1.5 text-xs text-center outline-none focus:bg-white/[0.08]"
                                                 placeholder="Label"
                                         />
                                         <input
@@ -97,7 +97,7 @@ export default function WidgetCustomCountdown(): JSX.Element {
                                                 value={draftDate()}
                                                 onInput={(e) => setDraftDate(e.currentTarget.value)}
                                                 aria-label="Countdown date"
-                                                class="w-full rounded-lg bg-white/5 px-2 py-1.5 text-xs text-center outline-none focus:bg-white/[0.08] [color-scheme:dark]"
+                                                class="w-full rounded-[10px] bg-white/5 px-2 py-1.5 text-xs text-center outline-none focus:bg-white/[0.08] [color-scheme:dark]"
                                         />
                                         <Show
                                                 when={pastDate()}
@@ -110,8 +110,8 @@ export default function WidgetCustomCountdown(): JSX.Element {
                                                 <p class="text-[12px] text-foreground/85" role="alert">Pick a future date</p>
                                         </Show>
                                         <div class="flex items-center gap-1.5">
-                                                <button onClick={save} disabled={pastDate() || !draftDate()} class="rounded-full bg-white text-black px-3 py-1 text-[12px] font-medium disabled:opacity-40 disabled:cursor-not-allowed">Save</button>
-                                                <button onClick={() => setEditing(false)} class="rounded-full bg-white/[0.07] px-3 py-1 text-[12px] text-muted-foreground hover:text-foreground">Cancel</button>
+                                                <button onClick={save} disabled={pastDate() || !draftDate()} class="rounded-[10px] btn-tint-solid px-3 py-1 text-[12px] font-semibold disabled:opacity-40 disabled:cursor-not-allowed">Save</button>
+                                                <button onClick={() => setEditing(false)} class="rounded-[10px] bg-[oklch(0.118_0_0)] border border-white/[0.08] px-3 py-1 text-[12px] text-muted-foreground hover:text-foreground">Cancel</button>
                                         </div>
                                 </div>
                         </Show>

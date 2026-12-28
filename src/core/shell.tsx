@@ -46,20 +46,20 @@ const Shell = () => {
     <Errored
       fallback={(error, reset) => (
         <div class="min-h-screen grid place-items-center p-6 bg-background text-foreground">
-          <div class="max-w-lg w-full rounded-2xl border border-white/10 bg-white/[0.04] p-6">
+          <div class="max-w-lg w-full rounded-[14px] border border-white/[0.08] bg-white/[0.04] p-6">
             <p class="text-sm font-semibold mb-2">Something went wrong loading this view</p>
             <p class="text-xs text-muted-foreground mb-4 break-words">{String(error())}</p>
             <div class="flex items-center gap-2">
               <button
                 type="button"
-                class="rounded-lg bg-white text-black px-3.5 py-1.5 text-xs font-semibold hover:opacity-90 transition-opacity"
+                class="rounded-[10px] bg-white text-black px-3.5 py-1.5 text-xs font-semibold hover:opacity-90 transition-opacity"
                 onClick={() => reset()}
               >
                 Try again
               </button>
               <button
                 type="button"
-                class="rounded-lg border border-white/15 px-3.5 py-1.5 text-xs font-medium text-foreground hover:bg-white/[0.06] transition-colors"
+                class="rounded-[10px] border border-white/[0.12] px-3.5 py-1.5 text-xs font-medium text-foreground hover:bg-white/[0.06] transition-colors"
                 onClick={() => window.location.reload()}
               >
                 Reload page

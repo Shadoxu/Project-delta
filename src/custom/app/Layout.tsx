@@ -87,6 +87,11 @@ export default function Layout(props: { children?: JSX.Element }): JSX.Element {
         appStore.getState().setDashboardView('analytics')
       } else if (routePath === '/focus') {
         appStore.getState().setDashboardView('focus')
+      } else if (routePath === '/' || routePath === '/home') {
+        const dv = appStore.getState().dashboardView
+        if (dv === 'analytics' || dv === 'focus') {
+          appStore.getState().setDashboardView('quest')
+        }
       }
     },
   )
@@ -99,28 +104,36 @@ export default function Layout(props: { children?: JSX.Element }): JSX.Element {
     let disposed = false
     let unsubDb: (() => void) | null = null
 
-    void loadDatabaseSnapshot()
-      .then((snap) => {
-        if (disposed) return
-        const store = appStore.getState()
-        withDbSyncSuspended(() => {
-          store.hydrateFromDatabase(snap.content, snap.videoProgress, snap.appState)
+    const bootDb = () => {
+      void loadDatabaseSnapshot()
+        .then((snap) => {
+          if (disposed) return
+          const store = appStore.getState()
+          withDbSyncSuspended(() => {
+            store.hydrateFromDatabase(snap.content, snap.videoProgress, snap.appState)
+          })
+          if (unsubDb) {
+            unsubDb()
+            unsubDb = null
+          }
+          unsubDb = startDbSync(appStore)
+          store.recordActivity()
+          store.rollDay()
+          runAutoCloudSave()
+          if (
+            typeof window !== 'undefined' &&
+            new URLSearchParams(window.location.search).has('onboarding') &&
+            !store.onboardingActive
+          ) {
+            store.replayOnboarding()
+          }
         })
-        unsubDb = startDbSync(appStore)
-        store.recordActivity()
-        store.rollDay()
-        runAutoCloudSave()
-        if (
-          typeof window !== 'undefined' &&
-          new URLSearchParams(window.location.search).has('onboarding') &&
-          !store.onboardingActive
-        ) {
-          store.replayOnboarding()
-        }
-      })
-      .catch((err) => {
-        console.error('[sqlite] failed to initialize database:', err)
-      })
+        .catch((err) => {
+          console.error('[sqlite] failed to initialize database:', err)
+        })
+    }
+
+    bootDb()
 
     const iv = setInterval(() => {
       if (!appStore.getState().contentHydrated) return
@@ -352,12 +365,12 @@ export default function Layout(props: { children?: JSX.Element }): JSX.Element {
         style="position: fixed; inset: 0"
       >
         <div class="relative flex flex-col h-full lg:p-1.5">
-          <div class="desktop-frame flex flex-col flex-1 min-h-0 lg:rounded-[18px] lg:overflow-hidden">
+          <div class="desktop-frame flex flex-col flex-1 min-h-0 lg:rounded-[20px] lg:overflow-hidden">
             <WorkspaceHeader />
             <MobileTopBar />
             <div class="flex-1 min-h-0 flex flex-col lg:flex-row">
               <DesktopSideRail />
-              <div class="flex-1 min-w-0 min-h-0 flex flex-col lg:mb-1.5 lg:mr-1.5 lg:rounded-[12px] lg:overflow-hidden lg:canvas-surface lg:ring-1 lg:ring-white/[0.08]">
+              <div class="flex-1 min-w-0 min-h-0 flex flex-col lg:mb-1.5 lg:mr-1.5 lg:rounded-[16px] lg:overflow-hidden lg:canvas-surface lg:border lg:border-white/[0.08]">
                 {/* Keyed by pathname: each navigation remounts the page fresh
                     (scroll resets, enter animation replays). */}
                 <Key value={location.pathname}>

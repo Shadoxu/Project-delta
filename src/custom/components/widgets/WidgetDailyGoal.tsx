@@ -48,7 +48,7 @@ export default function WidgetDailyGoal(): JSX.Element {
                                                                         setDraft(app.dailyGoalHours)
                                                                         setEditing(true)
                                                                 }}
-                                                                class="grid place-items-center size-6 rounded-md bg-white/[0.05] text-muted-foreground hover:text-foreground hover:bg-white/[0.1] transition-colors"
+                                                                class="grid place-items-center size-6 rounded-[8px] bg-white/[0.05] text-muted-foreground hover:text-foreground hover:bg-white/[0.1] transition-colors"
                                                                 aria-label="Edit daily goal"
                                                         >
                                                                 <Pencil class="size-3" aria-hidden="true" />
@@ -69,10 +69,10 @@ export default function WidgetDailyGoal(): JSX.Element {
                                         <button
                                                 onClick={() => app.setTab('learning')}
                                                 class={cn(
-                                                        'mt-auto w-full rounded-lg py-1.5 text-xs font-medium transition-colors',
+                                                        'mt-auto w-full rounded-[10px] py-1.5 text-xs font-medium transition-colors',
                                                         goalMet()
                                                                 ? 'btn-tint-soft'
-                                                                : 'bg-white/[0.06] ring-1 ring-inset ring-white/[0.08] text-foreground hover:bg-white/[0.11]'
+                                                                : 'btn-surface-cta'
                                                 )}
                                         >
                                                 {goalMet() ? 'Goal met — keep going' : 'Study Now'}
@@ -106,8 +106,8 @@ export default function WidgetDailyGoal(): JSX.Element {
                                         </div>
                                 </div>
                                 <div class="flex items-center gap-1.5">
-                                        <button onClick={save} class="flex-1 rounded-lg btn-tint-solid py-1.5 text-[12px] font-medium">Save</button>
-                                        <button onClick={() => setEditing(false)} class="flex-1 rounded-lg bg-white/[0.06] ring-1 ring-inset ring-white/[0.08] py-1.5 text-[12px] text-muted-foreground hover:text-foreground transition-colors">Cancel</button>
+                                        <button onClick={save} class="flex-1 rounded-[10px] btn-tint-solid py-1.5 text-[12px] font-medium">Save</button>
+                                        <button onClick={() => setEditing(false)} class="flex-1 rounded-[10px] bg-[oklch(0.118_0_0)] border border-white/[0.08] py-1.5 text-[12px] text-muted-foreground hover:text-foreground transition-colors">Cancel</button>
                                 </div>
                         </div>
                 </Show>

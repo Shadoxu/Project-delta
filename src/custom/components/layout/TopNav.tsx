@@ -273,7 +273,7 @@ export default function TopNav(): JSX.Element {
               <div
                 role="menu"
                 aria-label="More study workspaces"
-                class="absolute right-0 top-full z-[75] mt-2 w-[min(272px,86vw)] glass-strong rounded-2xl elev-3 ring-1 ring-white/15 p-1.5"
+                class="absolute right-0 top-full z-[75] mt-2 w-[min(272px,86vw)] glass-strong rounded-[14px] elev-3 ring-1 ring-white/[0.11] p-1.5"
               >
                 <For each={MORE_ITEMS}>
                   {(item) => {
@@ -285,13 +285,13 @@ export default function TopNav(): JSX.Element {
                         href={resolve(pathForTab(item.id))}
                         onClick={() => setMoreOpen(false)}
                         class={cn(
-                          'flex items-center gap-3 rounded-xl px-3 py-2 text-left transition-colors',
+                          'flex items-center gap-3 rounded-[10px] px-3 py-2 text-left transition-colors',
                           isCurrent()
                             ? 'bg-white/15 text-white'
                             : 'text-foreground/85 hover:bg-white/[0.08] hover:text-white',
                         )}
                       >
-                        <span class="grid place-items-center size-8 rounded-lg bg-white/[0.07] text-primary shrink-0">
+                        <span class="grid place-items-center size-8 rounded-[8px] bg-white/[0.07] text-primary shrink-0">
                           {Icon ? <Icon class="size-4" aria-hidden="true" /> : null}
                         </span>
                         <span class="min-w-0 flex-1">
@@ -299,7 +299,7 @@ export default function TopNav(): JSX.Element {
                           <span class="block text-[11px] text-muted-foreground truncate">{item.subtitle}</span>
                         </span>
                         <Show when={item.shortcut}>
-                          <kbd class="shrink-0 rounded-md bg-white/[0.07] px-1.5 py-0.5 text-[11px] text-white/60">
+                          <kbd class="shrink-0 rounded-[7px] bg-white/[0.07] px-1.5 py-0.5 text-[11px] text-white/60">
                             {item.shortcut}
                           </kbd>
                         </Show>

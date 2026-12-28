@@ -465,8 +465,8 @@ export function pickRecommendedAction(
   const claimable = quests.find((q) => q.completed && !q.claimed)
   if (claimable) {
     return {
-      title: `Claim +${claimable.rewardXp} XP — ${claimable.title}`,
-      subtitle: `${claimable.subtitle} — reward ready to collect.`,
+      title: `Claim +${claimable.rewardXp} XP: ${claimable.title}`,
+      subtitle: `${claimable.subtitle} Reward ready to collect.`,
       ctaLabel: `Claim +${claimable.rewardXp} XP`,
       route: claimable.route,
       claimQuestId: claimable.id,
@@ -482,7 +482,7 @@ export function pickRecommendedAction(
   if (topSkill && topSkill.nextVideoTitle) {
     return {
       title: `Continue ${topSkill.name}: ${topSkill.nextVideoTitle}`,
-      subtitle: `${topSkill.nextChapterTitle} · ${topSkill.completionPct}% skill mastery`,
+      subtitle: `${topSkill.nextChapterTitle}, ${topSkill.completionPct}% skill mastery`,
       ctaLabel: 'Resume Skill Node',
       route: 'learning',
       videoId: topSkill.nextVideoId,
@@ -606,8 +606,9 @@ export function buildChapterSkillGraph(
     const mastered = totalVideos > 0 && completedVideos === totalVideos
     const completionPct = totalVideos > 0 ? Math.round((completedVideos / totalVideos) * 100) : 0
     const nextVideo = chVideos.find((v) => !v.completed) ?? chVideos[0] ?? null
-    const stageIndex = Math.min(3, Math.floor(idx / 3))
-    const laneIndex = idx % 3
+    const rowsPerStage = Math.max(3, Math.ceil(subChapters.length / 4))
+    const stageIndex = Math.min(3, Math.floor(idx / rowsPerStage))
+    const laneIndex = idx % rowsPerStage
 
     return {
       ch,

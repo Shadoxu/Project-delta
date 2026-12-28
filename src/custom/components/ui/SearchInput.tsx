@@ -37,12 +37,12 @@ export default function SearchInput(props: SearchInputProps): JSX.Element {
 				placeholder={props.placeholder ?? 'Search…'}
 				aria-label={props.placeholder ?? 'Search…'}
 				onKeyDown={onKeydown}
-				class="w-full h-9 rounded-[8px] bg-white/[0.03] border border-white/[0.085] pl-9 pr-8 text-[13px] text-foreground placeholder:text-muted-foreground/60 outline-none transition-colors duration-150 focus:bg-white/[0.055] focus:border-white/30"
+				class="w-full h-9 rounded-[10px] bg-white/[0.03] border border-white/[0.08] pl-9 pr-8 text-[13px] text-foreground placeholder:text-muted-foreground/60 outline-none transition-colors duration-150 focus:bg-white/[0.055] focus:border-white/25"
 			/>
 			<Show when={props.value}>
 				<button
 					onClick={() => props.onInput?.('')}
-					class="absolute right-2 grid place-items-center size-5 rounded-md bg-white/10 text-muted-foreground hover:bg-white/20 hover:text-foreground transition-colors"
+					class="absolute right-2 grid place-items-center size-5 rounded-[7px] bg-white/10 text-muted-foreground hover:bg-white/20 hover:text-foreground transition-colors"
 					aria-label="Clear search"
 				>
 					<X class="size-3" />

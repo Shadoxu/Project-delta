@@ -48,7 +48,7 @@ export default function ShortcutsOverlay(): JSX.Element {
                                 tabindex="-1"
                         >
                                 <div
-                                        class="w-[min(560px,92vw)] glass-strong rounded-2xl elev-3 overflow-hidden"
+                                        class="w-[min(560px,92vw)] glass-strong rounded-[14px] elev-3 overflow-hidden"
                                         onClick={(e) => e.stopPropagation()}
                                         role="presentation"
                                 >
@@ -57,7 +57,7 @@ export default function ShortcutsOverlay(): JSX.Element {
                                                 <span class="text-sm font-medium">Keyboard Shortcuts</span>
                                                 <button
                                                         onClick={() => appStore.getState().setShortcuts(false)}
-                                                        class="ml-auto grid place-items-center size-8 rounded-full bg-white/5 border border-border text-muted-foreground hover:text-foreground hover:bg-white/10 transition-colors"
+                                                        class="ml-auto grid place-items-center size-8 rounded-[10px] bg-white/5 border border-white/[0.08] text-muted-foreground hover:text-foreground hover:bg-white/10 transition-colors"
                                                         aria-label="Close shortcuts"
                                                 >
                                                         <X class="size-4" />
@@ -68,7 +68,7 @@ export default function ShortcutsOverlay(): JSX.Element {
                                                 <For each={GROUPS}>
                                                         {(g) => (
                                                                 <div>
-                                                                        <p class="text-[12px] uppercase tracking-widest text-muted-foreground font-medium mb-2.5">{g.title}</p>
+                                                                        <p class="text-[12px] text-muted-foreground font-medium mb-2.5">{g.title}</p>
                                                                         <div class="space-y-2">
                                                                                 <For each={g.items}>
                                                                                         {(it) => (
@@ -76,7 +76,7 @@ export default function ShortcutsOverlay(): JSX.Element {
                                                                                                         <span class="flex items-center gap-1 shrink-0 min-w-[92px]">
                                                                                                                 <For each={it.keys}>
                                                                                                                         {(k) => (
-                                                                                                                                <kbd class="min-w-6 h-6 grid place-items-center rounded-md bg-white/10 border border-white/15 px-1.5 text-[12px] font-medium text-foreground">
+                                                                                                                                <kbd class="min-w-6 h-6 grid place-items-center rounded-[7px] bg-white/[0.08] border border-white/[0.1] px-1.5 text-[12px] font-medium text-foreground">
                                                                                                                                         {k}
                                                                                                                                 </kbd>
                                                                                                                         )}
@@ -91,17 +91,17 @@ export default function ShortcutsOverlay(): JSX.Element {
                                                         )}
                                                 </For>
 
-                                                <div class="flex items-center gap-2 rounded-xl bg-white/5 border border-border p-3">
+                                                <div class="flex items-center gap-2 rounded-[10px] bg-white/5 border border-border p-3">
                                                         <MousePointerClick class="size-4 text-muted-foreground shrink-0" />
                                                         <p class="text-xs text-muted-foreground leading-relaxed">
                                                                 Tip: the dashboard can be customized in place — use Customize on the board
                                                                 or compose it from the Playground. Shortcuts are disabled while typing.
                                                         </p>
                                                 </div>
-                                                <div class="flex items-center gap-2 rounded-xl bg-white/5 border border-border p-3">
+                                                <div class="flex items-center gap-2 rounded-[10px] bg-white/5 border border-border p-3">
                                                         <ArrowLeftRight class="size-4 text-muted-foreground shrink-0" />
                                                         <p class="text-xs text-muted-foreground leading-relaxed">
-                                                                Press <kbd class="rounded bg-white/10 border border-white/15 px-1.5 py-0.5 text-[12px]">1</kbd>– <kbd class="rounded bg-white/10 border border-white/15 px-1.5 py-0.5 text-[12px]">6</kbd> anywhere
+                                                                Press <kbd class="rounded-[7px] bg-white/[0.08] border border-white/[0.1] px-1.5 py-0.5 text-[12px]">1</kbd>– <kbd class="rounded-[7px] bg-white/[0.08] border border-white/[0.1] px-1.5 py-0.5 text-[12px]">6</kbd> anywhere
                                                                 to fly between sections.
                                                         </p>
                                                 </div>

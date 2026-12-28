@@ -58,7 +58,7 @@ export default function WidgetHtml(props: { type?: string }): JSX.Element {
                                                 // root so the .dhw-<id> scoping (including child selectors)
                                                 // applies exactly as before.
                                                 // eslint-disable-next-line solid/no-innerhtml -- content passed the platform allowlist sanitizer
-                                                <div class={t().scopeClass} data-dhw-version={t().version} innerHTML={h} />
+                                                <div class={`${t().scopeClass} h-full min-h-0 min-w-0 overflow-hidden`} data-dhw-version={t().version} innerHTML={h} />
                                         )}
                                 </Show>
                         )}

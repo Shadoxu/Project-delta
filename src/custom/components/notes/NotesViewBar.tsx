@@ -76,7 +76,7 @@ export default function NotesViewBar(props: NotesViewBarProps): JSX.Element {
       role="tablist"
       aria-label="Notes workspace view"
       class={cn(
-        'inline-flex items-center rounded-[7px] border border-white/[0.1] bg-white/[0.03] p-0.5 shrink-0 max-w-full overflow-x-auto no-scrollbar',
+        'inline-flex items-center rounded-[10px] border border-white/[0.08] bg-white/[0.03] p-0.5 shrink-0 max-w-full overflow-x-auto no-scrollbar',
         props.class,
       )}
     >
@@ -91,7 +91,7 @@ export default function NotesViewBar(props: NotesViewBarProps): JSX.Element {
               title={opt.title}
               onClick={() => props.onSelect(opt.id)}
               class={cn(
-                'inline-flex items-center gap-1.5 rounded-[5px] whitespace-nowrap transition-colors',
+                'inline-flex items-center gap-1.5 rounded-[8px] whitespace-nowrap transition-colors',
                 props.compact ? 'px-1.5 py-1 text-[10.5px]' : 'px-2 py-1 text-[11px]',
                 selected()
                   ? 'bg-white/[0.16] font-semibold text-foreground'

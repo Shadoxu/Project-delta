@@ -9,7 +9,6 @@ import { toast } from '@/lib/toast'
 import { playActionTick } from '@/lib/sound'
 import {
   LayoutGrid,
-  Sparkles,
   Plus,
   X,
   SlidersHorizontal,
@@ -108,7 +107,7 @@ export default function Home(): JSX.Element {
   function resetBoard(): void {
     appStore.getState().resetWidgets()
     toast('Dashboard reset', {
-      description: 'Back to the default composition — packages and settings untouched.',
+      description: 'Back to the default layout. Packages and settings are untouched.',
     })
   }
 
@@ -147,19 +146,6 @@ export default function Home(): JSX.Element {
   const cold = createMemo(
     () => !app.contentHydrated && app.widgets.length === 0 && app.studyHeatmap.length === 0,
   )
-  const [coldGraceDone, setColdGraceDone] = createSignal(false, { ownedWrite: true })
-
-  createEffect(
-    () => cold(),
-    (isCold) => {
-      if (!isCold) {
-        setColdGraceDone(false)
-        return
-      }
-      const t = setTimeout(() => setColdGraceDone(true), 3000)
-      return () => clearTimeout(t)
-    },
-  )
 
   const SKELETON_TYPES = [
     'greeting',
@@ -189,7 +175,7 @@ export default function Home(): JSX.Element {
     return (
       <Show when={editing()}>
         <div
-          class="pointer-events-none absolute inset-0 z-10 rounded-[inherit] ring-1 ring-cream/40"
+          class="pointer-events-none absolute inset-0 z-10 rounded-[inherit] ring-1 ring-[var(--tint-ring)]"
           aria-hidden="true"
         ></div>
         <div class="absolute top-2 right-2 z-20 flex items-center gap-1">
@@ -198,7 +184,7 @@ export default function Home(): JSX.Element {
             disabled={i === 0}
             aria-label={`Move ${manifestFor(placement.type)?.name ?? placement.type} earlier`}
             class={cn(
-              'grid place-items-center size-7 rounded-[7px] glass-strong ring-1 ring-white/15 elev-2 text-foreground transition-colors hover:bg-white/15 disabled:opacity-30 disabled:pointer-events-none',
+              'grid place-items-center size-7 rounded-[10px] glass-strong border border-white/[0.11] elev-2 text-foreground transition-colors hover:bg-white/15 disabled:opacity-30 disabled:pointer-events-none',
               focusRing,
             )}
           >
@@ -209,7 +195,7 @@ export default function Home(): JSX.Element {
             disabled={i === board().length - 1}
             aria-label={`Move ${manifestFor(placement.type)?.name ?? placement.type} later`}
             class={cn(
-              'grid place-items-center size-7 rounded-[7px] glass-strong ring-1 ring-white/15 elev-2 text-foreground transition-colors hover:bg-white/15 disabled:opacity-30 disabled:pointer-events-none',
+              'grid place-items-center size-7 rounded-[10px] glass-strong border border-white/[0.11] elev-2 text-foreground transition-colors hover:bg-white/15 disabled:opacity-30 disabled:pointer-events-none',
               focusRing,
             )}
           >
@@ -219,7 +205,7 @@ export default function Home(): JSX.Element {
             onClick={() => resize(placement)}
             aria-label={`Resize ${manifestFor(placement.type)?.name ?? placement.type} (current: ${SPAN_LABELS[effectiveSpan(placement)]})`}
             class={cn(
-              'flex items-center gap-1 h-7 px-2.5 rounded-[7px] glass-strong ring-1 ring-white/15 elev-2 text-foreground transition-colors hover:bg-white/15',
+              'flex items-center gap-1 h-7 px-2.5 rounded-[10px] glass-strong border border-white/[0.11] elev-2 text-foreground transition-colors hover:bg-white/15',
               focusRing,
             )}
           >
@@ -230,7 +216,7 @@ export default function Home(): JSX.Element {
             onClick={() => remove(placement)}
             aria-label={`Remove ${manifestFor(placement.type)?.name ?? placement.type} from the board`}
             class={cn(
-              'grid place-items-center size-7 rounded-[7px] bg-cream text-cream-foreground elev-2 transition-transform hover:scale-105 active:scale-95',
+              'grid place-items-center size-7 rounded-[10px] btn-tint-solid elev-2 transition-transform hover:scale-105 active:scale-95',
               focusRing,
             )}
           >
@@ -248,15 +234,15 @@ export default function Home(): JSX.Element {
     <>
       <h1 class="sr-only">Dashboard</h1>
 
-      <div class="relative w-full" style="min-height: calc(100vh - 64px)">
+      <div class="relative w-full min-w-0" style="min-height: calc(100vh - 64px)">
         <Show
-          when={cold() && !coldGraceDone()}
+          when={cold()}
           fallback={
-            <div class="px-4 pt-4 pb-20 sm:pb-24 flex flex-col gap-4">
+            <div class="min-w-0 px-4 sm:px-6 pt-5 pb-20 sm:pb-24 flex flex-col gap-4">
               {/* Mobile/Tablet View Switcher (< lg) */}
               <div
                 class={cn(
-                  'lg:hidden -mx-4 px-4 py-1.5 flex items-center justify-between gap-2.5 border-b border-white/[0.07] overflow-x-auto scroll-none',
+                  'lg:hidden -mx-4 sm:-mx-6 px-4 sm:px-6 py-1.5 flex items-center justify-between gap-2.5 border-b border-white/[0.08] overflow-x-auto scroll-none',
                 )}
               >
                 <Segmented blend compact options={VIEW_OPTIONS} value={currentView()} onchange={changeView} />
@@ -276,12 +262,11 @@ export default function Home(): JSX.Element {
                   >
                     <div class="flex flex-wrap items-end justify-between gap-3 px-0.5">
                       <div class="min-w-0">
-                        <p class="kicker mb-1">Live Telemetry</p>
                         <div class="flex flex-wrap items-baseline gap-2.5">
                           <h2 class="font-heading text-[18px] font-semibold tracking-tight text-foreground whitespace-nowrap">
                             Telemetry Board
                           </h2>
-                          <span class="hidden sm:inline font-mono text-[11px] text-muted-foreground tabular-nums whitespace-nowrap">
+                          <span class="hidden sm:inline text-[12.5px] text-muted-foreground tabular-nums whitespace-nowrap">
                             {rangeLabel()}
                           </span>
                         </div>
@@ -295,7 +280,7 @@ export default function Home(): JSX.Element {
                             <button
                               onClick={startEditing}
                               class={cn(
-                                'flex items-center gap-1.5 rounded-[7px] btn-surface-cta px-3 py-1.5 text-[12px] font-medium whitespace-nowrap',
+                                'flex items-center gap-1.5 rounded-[10px] btn-surface-cta px-3 py-1.5 text-[12px] font-medium whitespace-nowrap',
                                 focusRing,
                               )}
                             >
@@ -311,15 +296,10 @@ export default function Home(): JSX.Element {
                                 aria-expanded={addOpen() ? 'true' : 'false'}
                                 aria-haspopup="menu"
                                 class={cn(
-                                  'flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-[12px] font-medium transition-colors whitespace-nowrap',
-                                  !addOpen() && 'surface-well hover:bg-white/[0.08]',
+                                  'flex items-center gap-1.5 rounded-[10px] px-3.5 py-1.5 text-[12px] font-medium whitespace-nowrap',
+                                  addOpen() ? 'btn-tint-solid font-semibold' : 'btn-surface-cta',
                                   focusRing,
                                 )}
-                                style={
-                                  addOpen()
-                                    ? 'background: var(--tint-signal); color: var(--tint-signal-foreground)'
-                                    : undefined
-                                }
                               >
                                 <PackagePlus class="size-3" aria-hidden="true" /> Add widget
                               </button>
@@ -332,7 +312,7 @@ export default function Home(): JSX.Element {
                                 <div
                                   role="menu"
                                   aria-label="Add widgets"
-                                  class="absolute right-0 top-full z-[85] mt-2 w-[min(340px,86vw)] glass-strong rounded-2xl elev-3 ring-1 ring-white/10 overflow-hidden"
+                                  class="absolute right-0 top-full z-[85] mt-2 w-[min(340px,86vw)] glass-strong rounded-[14px] elev-3 border border-white/[0.08] overflow-hidden"
                                 >
                                   <p class="px-4 pt-3 pb-1.5 text-[11.5px] text-muted-foreground font-medium">
                                     Available widgets
@@ -347,7 +327,7 @@ export default function Home(): JSX.Element {
                                               role="menuitem"
                                               onClick={() => add(m.type)}
                                               class={cn(
-                                                'w-full flex items-start gap-2.5 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-white/[0.07]',
+                                                'w-full flex items-start gap-2.5 rounded-[10px] px-3 py-2.5 text-left transition-colors hover:bg-white/[0.07]',
                                                 focusRing,
                                               )}
                                             >
@@ -379,7 +359,7 @@ export default function Home(): JSX.Element {
                                       setAddOpen(false)
                                       app.setTab('playground')
                                     }}
-                                    class="w-full flex items-center gap-2 border-t border-white/10 px-4 py-2.5 text-[12px] text-muted-foreground hover:text-foreground transition-colors"
+                                    class="w-full flex items-center gap-2 border-t border-white/[0.08] px-4 py-2.5 text-[12px] text-muted-foreground hover:text-foreground transition-colors"
                                   >
                                     <SlidersHorizontal class="size-3" aria-hidden="true" />
                                     More layout tools in Board Editor
@@ -391,7 +371,7 @@ export default function Home(): JSX.Element {
                             <button
                               onClick={resetBoard}
                               class={cn(
-                                'flex items-center gap-1.5 rounded-lg surface-well px-3.5 py-1.5 text-[12px] font-medium transition-colors hover:bg-white/[0.08] whitespace-nowrap',
+                                'flex items-center gap-1.5 rounded-[10px] btn-surface-cta px-3.5 py-1.5 text-[12px] font-medium whitespace-nowrap',
                                 focusRing,
                               )}
                             >
@@ -400,10 +380,9 @@ export default function Home(): JSX.Element {
                             <button
                               onClick={doneEditing}
                               class={cn(
-                                'flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-[12px] font-semibold elev-1 transition-transform hover:scale-[1.02] active:scale-95 whitespace-nowrap',
+                                'flex items-center gap-1.5 rounded-[10px] btn-tint-solid px-3.5 py-1.5 text-[12px] font-semibold elev-1 whitespace-nowrap',
                                 focusRing,
                               )}
-                              style="background: var(--tint-signal); color: var(--tint-signal-foreground)"
                             >
                               <Check class="size-3" aria-hidden="true" /> Done
                             </button>
@@ -426,7 +405,10 @@ export default function Home(): JSX.Element {
                     >
                       <div class="grid place-items-center py-8">
                         <GlassCard class="max-w-md w-[92vw] p-7 text-center flex flex-col items-center gap-3">
-                          <span class="grid place-items-center size-11 rounded-2xl bg-primary/15 text-primary">
+                          <span
+                            class="grid place-items-center size-11 rounded-[12px]"
+                            style="background: var(--tint-wash); color: var(--tint-signal)"
+                          >
                             <LayoutGrid class="size-5" aria-hidden="true" />
                           </span>
                           <h3 class="text-base font-medium">Your telemetry board is empty</h3>
@@ -436,11 +418,11 @@ export default function Home(): JSX.Element {
                           <button
                             onClick={() => app.setTab('playground')}
                             class={cn(
-                              'mt-1 flex items-center gap-1.5 rounded-lg btn-tint-solid px-4 py-2 text-sm font-medium',
+                              'mt-1 flex items-center gap-1.5 rounded-[10px] btn-tint-solid px-4 py-2 text-sm font-medium',
                               focusRing,
                             )}
                           >
-                            <Sparkles class="size-4" aria-hidden="true" /> Open Board Editor
+                            Open Board Editor
                           </button>
                         </GlassCard>
                       </div>
@@ -463,9 +445,9 @@ export default function Home(): JSX.Element {
             </div>
           }
         >
-          <div class="p-4 pt-6 sm:p-5 sm:pt-7">
+          <div class="px-4 sm:px-6 pt-5 pb-20">
             <div
-              class="grid w-full grid-flow-row-dense grid-cols-1 gap-4 sm:auto-rows-[120px] sm:grid-cols-2 lg:grid-cols-4"
+              class="grid w-full min-w-0 grid-flow-row-dense grid-cols-1 gap-4 sm:auto-rows-[120px] sm:grid-cols-2 lg:grid-cols-4"
               role="status"
               aria-busy="true"
               aria-label="Preparing your dashboard"
@@ -473,10 +455,10 @@ export default function Home(): JSX.Element {
               <For each={SKELETON_TYPES}>
                 {(type, i) => (
                   <GlassCard
-                    class={cn('group relative overflow-hidden p-5', spanClassFor({ id: type, type }))}
+                    class={cn('group relative min-w-0 min-h-0 overflow-hidden p-5', spanClassFor({ id: type, type }))}
                     style={skeletonStyle(type, i())}
                   >
-                    <div class="h-full w-full rounded-xl bg-white/[0.04]"></div>
+                    <div class="h-full w-full rounded-[10px] bg-white/[0.04]"></div>
                   </GlassCard>
                 )}
               </For>

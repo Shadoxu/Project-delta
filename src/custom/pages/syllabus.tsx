@@ -231,24 +231,24 @@ export default function SyllabusPage(): JSX.Element {
                                                 class="flex-1 min-w-0 flex items-center gap-3.5 px-4 py-3 text-left"
                                                 aria-expanded={open() ? 'true' : 'false'}
                                         >
-                                                <span class="w-6 shrink-0 font-mono text-[11.5px] tabular text-muted-foreground/65">
-                                                        {String(props.c.number).padStart(2, '0')}
+                                                <span class="w-6 shrink-0 text-[12px] font-medium tabular-nums text-muted-foreground/70">
+                                                        {props.c.number}.
                                                 </span>
                                                 <ProgressRing value={st().pct} size={34} stroke={3} strokeColor={st().pct === 1 ? 'var(--tint-signal)' : activeColor()}>
-                                                        <Show when={st().pct === 1} fallback={<span class="font-mono text-[9.5px] font-medium tabular text-muted-foreground">{Math.round(st().pct * 100)}</span>}>
+                                                        <Show when={st().pct === 1} fallback={<span class="text-[10px] font-medium tabular-nums text-muted-foreground">{Math.round(st().pct * 100)}</span>}>
                                                                 <Check class="size-3.5 text-foreground" />
                                                         </Show>
                                                 </ProgressRing>
                                                 <div class="min-w-0 flex-1">
                                                         <p class="font-heading text-[14px] font-semibold tracking-tight truncate">{props.c.title}</p>
                                                         <div class="mt-1 flex items-center gap-2.5">
-                                                                <span class="hidden sm:block h-[3px] w-16 shrink-0 rounded-[1.5px] bg-white/[0.08] overflow-hidden" aria-hidden="true">
+                                                                <span class="hidden sm:block h-[3px] w-16 shrink-0 rounded-full bg-white/[0.08] overflow-hidden" aria-hidden="true">
                                                                         <span
                                                                                 class="block h-full bg-foreground/80 transition-[width] duration-300"
                                                                                 style={`width: ${Math.round(st().pct * 100)}%`}
                                                                         />
                                                                 </span>
-                                                                <p class="font-mono text-[11px] text-muted-foreground flex items-center gap-1.5 tabular-nums truncate">
+                                                                <p class="text-[11.5px] text-muted-foreground flex items-center gap-1.5 tabular-nums truncate">
                                                                         <span>{searching() ? `${vids().length} matching` : `${st().done}/${st().total} topics`}</span>
                                                                         <span aria-hidden="true" class="text-white/20">·</span>
                                                                         <span>{props.c.durationMin}m</span>
@@ -262,7 +262,7 @@ export default function SyllabusPage(): JSX.Element {
                                                         type="button"
                                                         onClick={(e) => checkOffChapter(props.c.id, props.c.title, e)}
                                                         title={`Mark all remaining lessons in ${props.c.title} complete`}
-                                                        class="hidden sm:inline-flex items-center gap-1 rounded-[7px] btn-surface-cta px-2.5 py-1 text-[11.5px] font-medium whitespace-nowrap shrink-0"
+                                                        class="hidden sm:inline-flex items-center gap-1 rounded-[10px] btn-surface-cta px-2.5 py-1 text-[11.5px] font-medium whitespace-nowrap shrink-0"
                                                 >
                                                         <Check class="size-3 text-foreground/85" aria-hidden="true" />
                                                         <span>Check chapter</span>
@@ -277,13 +277,13 @@ export default function SyllabusPage(): JSX.Element {
                                                         playActionTick(app.soundEnabled)
                                                         setOpenChapter((oc) => (oc === props.c.id ? null : props.c.id))
                                                 }}
-                                                class="grid place-items-center size-7 rounded-[6px] text-muted-foreground/75 hover:text-foreground transition-colors shrink-0"
+                                                class="grid place-items-center size-7 rounded-[8px] text-muted-foreground/75 hover:text-foreground transition-colors shrink-0"
                                         >
                                                 <ChevronDown class={cn('size-4 transition-transform duration-150', open() && 'rotate-180')} />
                                         </button>
                                 </div>
                                 <Show when={open()}>
-                                        <div class="border-t border-white/[0.06] bg-white/[0.015] divide-y divide-white/[0.045]">
+                                        <div class="border-t border-white/[0.08] bg-white/[0.015] divide-y divide-white/[0.07]">
                                                 <For each={vids()}>
                                                         {(v) => {
                                                                 const p = () => app.videoProgress[v.id]
@@ -295,7 +295,7 @@ export default function SyllabusPage(): JSX.Element {
                                                                                         aria-label={p()?.completed ? `Watch ${v.title}` : `Mark ${v.title} complete (+XP)`}
                                                                                         title={p()?.completed ? 'Completed — click to watch' : 'Check off lesson (+XP)'}
                                                                                         class={cn(
-                                                                                                'grid place-items-center size-5 rounded-[5px] shrink-0 transition-transform active:scale-90',
+                                                                                                'grid place-items-center size-5 rounded-[7px] shrink-0 transition-transform active:scale-90',
                                                                                                 p()?.completed
                                                                                                         ? 'bg-white text-black ring-1 ring-inset ring-white'
                                                                                                         : 'bg-white/[0.04] ring-1 ring-inset ring-white/[0.12] text-muted-foreground hover:bg-white/[0.12] hover:text-foreground',
@@ -313,7 +313,7 @@ export default function SyllabusPage(): JSX.Element {
                                                                                                 {v.title}
                                                                                         </span>
                                                                                         <Show when={p() && p()!.fraction > 0 && !p()?.completed}>
-                                                                                                <span class="flex items-center gap-1 font-mono text-[11px] text-foreground/85 tabular-nums shrink-0">
+                                                                                                <span class="flex items-center gap-1 text-[11.5px] text-foreground/85 tabular-nums shrink-0">
                                                                                                         <PlayCircle class="size-3" aria-hidden="true" />
                                                                                                         {Math.round(p()!.fraction * 100)}%
                                                                                                 </span>
@@ -340,14 +340,14 @@ export default function SyllabusPage(): JSX.Element {
                                 <div class="flex items-center justify-between flex-wrap gap-3">
                                         <div class="flex items-center gap-3.5 min-w-0">
                                                 <ProgressRing value={overall().pct} size={48} stroke={4} strokeColor={overall().pct === 1 ? 'var(--tint-signal)' : activeColor()}>
-                                                        <span class="font-mono text-[11px] font-semibold tabular">{Math.round(overall().pct * 100)}%</span>
+                                                        <span class="text-[11.5px] font-semibold tabular-nums">{Math.round(overall().pct * 100)}%</span>
                                                 </ProgressRing>
                                                 <div class="min-w-0">
                                                         <p class="kicker">Curriculum</p>
                                                         <h2 class="font-heading text-[20px] font-semibold tracking-tight leading-tight truncate">
                                                                 {activeSubject()?.name ?? 'Syllabus'}
                                                         </h2>
-                                                        <p class="font-mono text-[11px] text-muted-foreground tabular mt-0.5">
+                                                        <p class="text-[11.5px] text-muted-foreground tabular-nums mt-0.5">
                                                                 {overall().done}/{overall().total} topics done · {subjectChapters().length} {subjectChapters().length === 1 ? 'chapter' : 'chapters'}
                                                         </p>
                                                 </div>
@@ -358,7 +358,7 @@ export default function SyllabusPage(): JSX.Element {
                                                         type="button"
                                                         onClick={() => setEditorOpen(!editorOpen())}
                                                         class={cn(
-                                                                'flex items-center gap-1.5 rounded-[7px] px-3 py-1.5 text-[12.5px] font-medium transition-colors',
+                                                                'flex items-center gap-1.5 rounded-[10px] px-3 py-1.5 text-[12.5px] font-medium transition-colors',
                                                                 showEditor()
                                                                         ? 'btn-tint-solid'
                                                                         : 'btn-surface-cta',
@@ -369,7 +369,7 @@ export default function SyllabusPage(): JSX.Element {
                                                 </button>
                                                 <button
                                                         onClick={exportCsv}
-                                                        class="flex items-center gap-1.5 rounded-[7px] btn-surface-cta px-3 py-1.5 text-[12.5px] font-medium"
+                                                        class="flex items-center gap-1.5 rounded-[10px] btn-surface-cta px-3 py-1.5 text-[12.5px] font-medium"
                                                         aria-label={`Export ${subject()} progress as CSV`}
                                                 >
                                                         <Download class="size-3.5" /> Export CSV
@@ -396,7 +396,7 @@ export default function SyllabusPage(): JSX.Element {
                                                                                 }
                                                                         }}
                                                                         placeholder="e.g. Organic Chemistry, Macroeconomics"
-                                                                        class="w-full rounded-lg border border-border bg-white/5 px-3 py-2 text-sm outline-none focus:border-white/25 placeholder:text-muted-foreground/50"
+                                                                        class="w-full rounded-[10px] border border-border bg-white/5 px-3 py-2 text-sm outline-none focus:border-white/25 placeholder:text-muted-foreground/50"
                                                                 />
                                                         </label>
                                                         <label class="md:col-span-6 block">
@@ -414,7 +414,7 @@ export default function SyllabusPage(): JSX.Element {
                                                                                 }
                                                                         }}
                                                                         placeholder="Leave blank or list topics separated by commas"
-                                                                        class="w-full rounded-lg border border-border bg-white/5 px-3 py-2 text-sm outline-none focus:border-white/25 placeholder:text-muted-foreground/50"
+                                                                        class="w-full rounded-[10px] border border-border bg-white/5 px-3 py-2 text-sm outline-none focus:border-white/25 placeholder:text-muted-foreground/50"
                                                                 />
                                                         </label>
                                                         <div class="md:col-span-2 flex justify-end">
@@ -422,7 +422,7 @@ export default function SyllabusPage(): JSX.Element {
                                                                         type="button"
                                                                         onClick={handleAddSubject}
                                                                         disabled={!newSubjectName().trim()}
-                                                                        class="w-full flex items-center justify-center gap-1.5 rounded-lg btn-tint-solid px-3.5 py-2 text-xs font-medium disabled:opacity-40"
+                                                                        class="w-full flex items-center justify-center gap-1.5 rounded-[10px] btn-tint-solid px-3.5 py-2 text-xs font-medium disabled:opacity-40"
                                                                 >
                                                                         <Plus class="size-3.5" aria-hidden="true" />
                                                                         <span>Add subject</span>
@@ -442,13 +442,13 @@ export default function SyllabusPage(): JSX.Element {
                                                                         }
                                                                 }}
                                                                 placeholder={`Add another chapter to ${app.subjects.find((s) => s.id === subject())?.name ?? 'this subject'}…`}
-                                                                class="flex-1 min-w-[200px] rounded-lg border border-border bg-white/5 px-3 py-1.5 text-xs sm:text-sm outline-none focus:border-white/25 placeholder:text-muted-foreground/50"
+                                                                class="flex-1 min-w-[200px] rounded-[10px] border border-border bg-white/5 px-3 py-1.5 text-xs sm:text-sm outline-none focus:border-white/25 placeholder:text-muted-foreground/50"
                                                         />
                                                         <button
                                                                 type="button"
                                                                 onClick={handleAddChapter}
                                                                 disabled={!newChapterTitle().trim()}
-                                                                class="rounded-lg bg-white/[0.08] hover:bg-white/[0.15] border border-border px-3 py-1.5 text-xs font-medium disabled:opacity-40 transition-colors"
+                                                                class="rounded-[10px] bg-white/[0.08] hover:bg-white/[0.15] border border-border px-3 py-1.5 text-xs font-medium disabled:opacity-40 transition-colors"
                                                         >
                                                                 Add chapter
                                                         </button>
@@ -488,7 +488,7 @@ export default function SyllabusPage(): JSX.Element {
                                                                                         </button>
                                                                                 </Show>
                                                                                 <Show when={active()}>
-                                                                                        <span class="absolute left-2 right-2 bottom-0 h-[1.5px] bg-[var(--tint-signal)]" aria-hidden="true" />
+                                                                                        <span class="absolute left-2 right-2 bottom-0 h-[1.5px] rounded-full bg-[var(--tint-signal)]" aria-hidden="true" />
                                                                                 </Show>
                                                                         </div>
                                                                 )
@@ -513,7 +513,7 @@ export default function SyllabusPage(): JSX.Element {
                                 </div>
 
                                 <GlassCard class="flex-1 min-h-0 flex flex-col overflow-hidden">
-                                        <div class="flex items-center justify-between gap-2 px-4 py-2.5 border-b border-white/[0.075] bg-white/[0.014] shrink-0">
+                                        <div class="flex items-center justify-between gap-2 px-4 py-2.5 border-b border-white/[0.08] bg-white/[0.014] shrink-0">
                                                 <p class="kicker tabular-nums">
                                                         {activeSubject()?.name ?? 'Subject'} · {searching() ? `${visibleChapters().length} of ${subjectChapters().length}` : subjectChapters().length} {subjectChapters().length === 1 ? 'chapter' : 'chapters'}
                                                 </p>
@@ -526,7 +526,7 @@ export default function SyllabusPage(): JSX.Element {
                                                                         openInlineChapterAdder()
                                                                 }
                                                         }}
-                                                        class="inline-flex items-center gap-1.5 rounded-[7px] btn-surface-cta px-2.5 py-1 text-[12px] font-medium whitespace-nowrap shrink-0"
+                                                        class="inline-flex items-center gap-1.5 rounded-[10px] btn-surface-cta px-2.5 py-1 text-[12px] font-medium whitespace-nowrap shrink-0"
                                                 >
                                                         <Plus class="size-3.5" aria-hidden="true" />
                                                         <span>{inlineChapterOpen() ? 'Cancel' : 'Add chapter'}</span>
@@ -534,7 +534,7 @@ export default function SyllabusPage(): JSX.Element {
                                         </div>
 
                                         <Show when={inlineChapterOpen()}>
-                                                <div class="flex flex-wrap items-center gap-2 border-b border-white/[0.075] bg-white/[0.025] px-4 py-3 shrink-0">
+                                                <div class="flex flex-wrap items-center gap-2 border-b border-white/[0.08] bg-white/[0.025] px-4 py-3 shrink-0">
                                                         <input
                                                                 ref={(el) => { inlineChapterInputRef = el }}
                                                                 value={newChapterTitle()}
@@ -549,13 +549,13 @@ export default function SyllabusPage(): JSX.Element {
                                                                         }
                                                                 }}
                                                                 placeholder={`New chapter title for ${activeSubject()?.name ?? 'this subject'}…`}
-                                                                class="flex-1 min-w-[200px] rounded-[8px] border border-white/[0.1] bg-white/[0.03] px-3 py-1.5 text-xs sm:text-sm outline-none focus:border-white/30 placeholder:text-muted-foreground/55"
+                                                                class="flex-1 min-w-[200px] rounded-[10px] border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 text-xs sm:text-sm outline-none focus:border-white/30 placeholder:text-muted-foreground/55"
                                                         />
                                                         <button
                                                                 type="button"
                                                                 onClick={handleAddChapter}
                                                                 disabled={!newChapterTitle().trim()}
-                                                                class="inline-flex items-center gap-1.5 rounded-[7px] btn-tint-solid px-3 py-1.5 text-xs font-medium disabled:opacity-40 whitespace-nowrap shrink-0"
+                                                                class="inline-flex items-center gap-1.5 rounded-[10px] btn-tint-solid px-3 py-1.5 text-xs font-medium disabled:opacity-40 whitespace-nowrap shrink-0"
                                                         >
                                                                 <Plus class="size-3.5" aria-hidden="true" />
                                                                 <span>Save chapter</span>

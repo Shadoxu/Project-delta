@@ -14,7 +14,7 @@ export default function WidgetQuickNotes(): JSX.Element {
 				value={app.quickScratch}
 				onInput={(e) => app.setQuickScratch(e.currentTarget.value)}
 				placeholder="Jot something down…"
-				class="w-full resize-none rounded-lg bg-white/5 p-2 text-xs outline-none focus:bg-white/[0.08] h-14 scroll-thin"
+				class="w-full resize-none rounded-[10px] bg-white/5 p-2 text-xs outline-none focus:bg-white/[0.08] h-14 scroll-thin"
 			></textarea>
 			<div class="mt-2 space-y-1 overflow-y-auto scroll-thin">
 				<For each={notes()}>

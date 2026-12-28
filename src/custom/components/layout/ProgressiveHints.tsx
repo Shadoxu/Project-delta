@@ -354,7 +354,7 @@ export default function ProgressiveHints(): JSX.Element {
           {(r) => (
             <div
               aria-hidden="true"
-              class="absolute rounded-xl border border-white/75 shadow-[0_0_0_3px_rgba(255,255,255,0.12),0_0_24px_rgba(255,255,255,0.18)] transition-[top,left,width,height] duration-200"
+              class="absolute rounded-[12px] border border-white/70 shadow-[0_0_0_3px_rgba(255,255,255,0.12),0_0_24px_rgba(255,255,255,0.18)] transition-[top,left,width,height] duration-200"
               style={`top:${Math.round(r().top - 4)}px;left:${Math.round(r().left - 4)}px;width:${Math.round(r().width + 8)}px;height:${Math.round(r().height + 8)}px;`}
             />
           )}
@@ -401,7 +401,7 @@ export default function ProgressiveHints(): JSX.Element {
               aria-label={spot.title}
               data-discovery-callout={spot.id}
               style={calloutStyle()}
-              class="pointer-events-auto fixed top-0 left-0 z-[62] rounded-2xl border border-white/[0.15] bg-[#0e0e10]/95 backdrop-blur-xl p-3.5 shadow-[0_24px_60px_-14px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(255,255,255,0.08)] animate-[fadeIn_0.16s_ease_both]"
+              class="pointer-events-auto fixed top-0 left-0 z-[62] rounded-[14px] border border-white/[0.11] bg-[#0e0e10]/95 backdrop-blur-xl p-3.5 shadow-[0_24px_60px_-14px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(255,255,255,0.08)] animate-[fadeIn_0.16s_ease_both]"
             >
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
@@ -416,7 +416,7 @@ export default function ProgressiveHints(): JSX.Element {
                   type="button"
                   aria-label="Dismiss callout"
                   onClick={() => handleDismissSpot(spot)}
-                  class="grid place-items-center size-6 rounded-lg text-muted-foreground hover:text-foreground hover:bg-white/[0.08] transition-colors shrink-0 -mr-1 -mt-0.5"
+                  class="grid place-items-center size-6 rounded-[8px] text-muted-foreground hover:text-foreground hover:bg-white/[0.08] transition-colors shrink-0 -mr-1 -mt-0.5"
                 >
                   <X class="size-3.5" aria-hidden="true" />
                 </button>
@@ -444,7 +444,7 @@ export default function ProgressiveHints(): JSX.Element {
                     type="button"
                     onClick={() => handleGotIt(spot)}
                     class={cn(
-                      'min-h-7 inline-flex items-center gap-1 rounded-lg px-2.5 text-[11.5px] transition-colors whitespace-nowrap',
+                      'min-h-7 inline-flex items-center gap-1 rounded-[10px] px-2.5 text-[11.5px] transition-colors whitespace-nowrap',
                       spot.tryLabel
                         ? 'text-muted-foreground hover:text-foreground hover:bg-white/[0.06]'
                         : 'bg-white font-medium text-black hover:bg-white/90',
@@ -457,7 +457,7 @@ export default function ProgressiveHints(): JSX.Element {
                     <button
                       type="button"
                       onClick={() => handleTryIt(spot)}
-                      class="min-h-7 inline-flex items-center gap-1 rounded-lg bg-white px-2.5 text-[11.5px] font-medium text-black hover:bg-white/90 transition-colors whitespace-nowrap"
+                      class="min-h-7 inline-flex items-center gap-1 rounded-[10px] bg-white px-2.5 text-[11.5px] font-medium text-black hover:bg-white/90 transition-colors whitespace-nowrap"
                     >
                       <span>{spot.tryLabel}</span>
                       <ArrowRight class="size-3" aria-hidden="true" />

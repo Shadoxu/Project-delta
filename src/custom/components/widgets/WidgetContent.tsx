@@ -53,7 +53,7 @@ export default function WidgetContent(props: { type: string }): JSX.Element {
 					fallback={
 						// Unknown widget type (missing package / typo): honest, quiet.
 						<div class="flex h-full items-center gap-2.5 text-muted-foreground">
-							<span class="grid place-items-center size-8 rounded-lg border border-dashed border-white/15">
+							<span class="grid place-items-center size-8 rounded-[10px] border border-dashed border-white/[0.12]">
 								<Puzzle class="size-3.5" aria-hidden="true" />
 							</span>
 							<p class="text-[12px] leading-relaxed">
@@ -66,7 +66,7 @@ export default function WidgetContent(props: { type: string }): JSX.Element {
 						// Owning package disabled (Settings → Packages): quiet, labeled,
 						// one click away from re-enabling — matches PageRenderer.
 						<div class="flex h-full flex-col items-start justify-center gap-2.5">
-							<span class="grid place-items-center size-9 rounded-xl bg-white/[0.05] text-muted-foreground ring-1 ring-white/[0.07]">
+							<span class="grid place-items-center size-9 rounded-[10px] bg-white/[0.05] text-muted-foreground ring-1 ring-white/[0.07]">
 								<Puzzle class="size-4" aria-hidden="true" />
 							</span>
 							<div>

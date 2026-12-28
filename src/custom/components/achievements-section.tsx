@@ -73,7 +73,7 @@ export default function AchievementsSection(props?: { horizontal?: boolean }): J
                 aria-selected={active() ? 'true' : 'false'}
                 onClick={() => setCat(c)}
                 class={cn(
-                  'rounded-lg px-3.5 py-1.5 text-[12.5px] font-medium transition-colors whitespace-nowrap shrink-0',
+                  'rounded-[10px] px-3.5 py-1.5 text-[12.5px] font-medium transition-colors whitespace-nowrap shrink-0',
                   active()
                     ? 'bg-cream text-cream-foreground elev-1'
                     : 'bg-white/[0.04] text-muted-foreground hover:bg-white/[0.09] hover:text-foreground',
@@ -106,7 +106,7 @@ export default function AchievementsSection(props?: { horizontal?: boolean }): J
                 )}
               >
                 <div class="flex items-start justify-between gap-2">
-                  <span class={cn('grid place-items-center size-11 rounded-xl relative shrink-0', a.earned ? r.bg : 'bg-white/[0.05]')}>
+                  <span class={cn('grid place-items-center size-11 rounded-[12px] relative shrink-0', a.earned ? r.bg : 'bg-white/[0.05]')}>
                     <Icon class={cn('size-5.5', a.earned ? r.ring : 'text-muted-foreground')} aria-hidden="true" />
                     <Show when={!a.earned}>
                       <span class="absolute -bottom-1 -right-1 grid place-items-center size-4.5 rounded-full bg-card border border-border">

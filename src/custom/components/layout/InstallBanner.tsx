@@ -101,9 +101,9 @@ export default function InstallBanner(): JSX.Element {
                                                         <div
                                                                 role="dialog"
                                                                 aria-label="Install Delta as an app"
-                                                                class={`${DOCK} flex w-[calc(100vw-2rem)] max-w-[400px] items-center gap-3 rounded-2xl glass-strong border border-border p-3 pr-2.5 elev-2 animate-[fadeUp_0.3s_ease]`}
+                                                                class={`${DOCK} flex w-[calc(100vw-2rem)] max-w-[400px] items-center gap-3 rounded-[14px] glass-strong border border-white/[0.08] p-3 pr-2.5 elev-2 animate-[fadeUp_0.3s_ease]`}
                                                         >
-                                                                <span class="grid place-items-center size-9 rounded-xl bg-primary text-primary-foreground shrink-0">
+                                                                <span class="grid place-items-center size-9 rounded-[10px] bg-primary text-primary-foreground shrink-0">
                                                                         <Triangle class="size-4 fill-current" />
                                                                 </span>
                                                                 <div class="min-w-0 flex-1">
@@ -113,7 +113,7 @@ export default function InstallBanner(): JSX.Element {
                                                                 <button
                                                                         onClick={onInstall}
                                                                         disabled={busy()}
-                                                                        class="shrink-0 flex items-center gap-1.5 rounded-full bg-primary text-primary-foreground px-3.5 py-2 text-xs font-medium hover:opacity-90 disabled:opacity-50 disabled:pointer-events-none"
+                                                                        class="shrink-0 flex items-center gap-1.5 rounded-[10px] bg-primary text-primary-foreground px-3.5 py-2 text-xs font-medium hover:opacity-90 disabled:opacity-50 disabled:pointer-events-none"
                                                                 >
                                                                         <Download class="size-3.5" /> Install
                                                                 </button>
@@ -131,7 +131,7 @@ export default function InstallBanner(): JSX.Element {
                                                 <div
                                                         role="dialog"
                                                         aria-label="Install Delta as an app"
-                                                        class={`${DOCK} w-[calc(100vw-2rem)] max-w-sm rounded-2xl glass-strong border border-border p-4 elev-2 animate-[fadeUp_0.3s_ease]`}
+                                                        class={`${DOCK} w-[calc(100vw-2rem)] max-w-sm rounded-[14px] glass-strong border border-white/[0.08] p-4 elev-2 animate-[fadeUp_0.3s_ease]`}
                                                 >
                                                         <button
                                                                 onClick={dismiss}
@@ -141,7 +141,7 @@ export default function InstallBanner(): JSX.Element {
                                                                 <X class="size-3.5" />
                                                         </button>
                                                         <div class="flex items-start gap-3">
-                                                                <span class="grid place-items-center size-10 rounded-xl bg-primary text-primary-foreground shrink-0">
+                                                                <span class="grid place-items-center size-10 rounded-[12px] bg-primary text-primary-foreground shrink-0">
                                                                         <Triangle class="size-5 fill-current" />
                                                                 </span>
                                                                 <div class="min-w-0 pr-4">

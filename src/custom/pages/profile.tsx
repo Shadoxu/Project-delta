@@ -74,7 +74,7 @@ function Field(props: {
                                 placeholder={props.placeholder}
                                 onInput={(e) => props.oninput?.(e.currentTarget.value)}
                                 onBlur={(e) => props.onblur(e.currentTarget.value)}
-                                class="mt-1 w-full rounded-lg bg-white/5 border border-border px-3 py-2 text-sm outline-none focus:border-white/25 placeholder:text-muted-foreground/50"
+                                class="mt-1 w-full rounded-[10px] bg-white/5 border border-border px-3 py-2 text-sm outline-none focus:border-white/25 placeholder:text-muted-foreground/50"
                         />
                 </label>
         )
@@ -214,7 +214,7 @@ export default function ProfilePage(): JSX.Element {
                                                                                         onClick={() => setEditingDetails(true)}
                                                                                         aria-label="Edit profile details"
                                                                                         title="Edit profile details"
-                                                                                        class="grid place-items-center size-7 rounded-[7px] text-muted-foreground hover:text-foreground hover:bg-white/10 transition-colors"
+                                                                                        class="grid place-items-center size-7 rounded-[8px] text-muted-foreground hover:text-foreground hover:bg-white/10 transition-colors"
                                                                                 >
                                                                                         <Pencil class="size-3.5" aria-hidden="true" />
                                                                                 </button>
@@ -223,7 +223,7 @@ export default function ProfilePage(): JSX.Element {
                                                                         <button
                                                                                 type="button"
                                                                                 onClick={() => setEditingDetails(false)}
-                                                                                class="inline-flex items-center gap-1 rounded-[7px] bg-white/[0.1] hover:bg-white/[0.18] px-2.5 py-1 text-[11.5px] font-medium text-foreground transition-colors"
+                                                                                class="inline-flex items-center gap-1 rounded-[10px] bg-white/[0.1] hover:bg-white/[0.18] px-2.5 py-1 text-[11.5px] font-medium text-foreground transition-colors"
                                                                         >
                                                                                 <Check class="size-3" aria-hidden="true" />
                                                                                 <span>Done</span>
@@ -234,7 +234,7 @@ export default function ProfilePage(): JSX.Element {
                                                                         onClick={copyProfileLink}
                                                                         aria-label="Copy profile link"
                                                                         title="Copy profile link"
-                                                                        class="grid place-items-center size-7 rounded-[7px] text-muted-foreground hover:text-foreground hover:bg-white/10 transition-colors"
+                                                                        class="grid place-items-center size-7 rounded-[8px] text-muted-foreground hover:text-foreground hover:bg-white/10 transition-colors"
                                                                 >
                                                                         <Link2 class="size-3.5" />
                                                                 </button>
@@ -245,7 +245,7 @@ export default function ProfilePage(): JSX.Element {
                                                                         <Avatar name={app.profile.name} size={72} />
                                                                         <span
                                                                                 title={`Level ${levelInfo().level} — ${points().toLocaleString()} XP`}
-                                                                                class="absolute -bottom-1.5 left-1/2 -translate-x-1/2 rounded-[5px] bg-[oklch(0.14_0_0)] ring-1 ring-inset ring-white/[0.18] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-foreground tabular whitespace-nowrap"
+                                                                                class="absolute -bottom-1.5 left-1/2 -translate-x-1/2 rounded-[8px] bg-[oklch(0.14_0_0)] ring-1 ring-inset ring-white/[0.14] px-1.5 py-0.5 text-[10.5px] font-semibold text-foreground tabular-nums whitespace-nowrap"
                                                                         >
                                                                                 Lv.{levelInfo().level}
                                                                         </span>
@@ -274,7 +274,7 @@ export default function ProfilePage(): JSX.Element {
                                                         </div>
 
                                                         <Show when={!isDetailsEditing() && (!app.profile.name.trim() || !app.profile.examName.trim())}>
-                                                                <div class="mt-3.5 pt-3 border-t border-white/[0.075] flex items-center justify-between gap-3">
+                                                                <div class="mt-3.5 pt-3 border-t border-white/[0.08] flex items-center justify-between gap-3">
                                                                         <p class="text-[12px] text-muted-foreground truncate">
                                                                                 {!app.profile.examName.trim()
                                                                                         ? 'Add your exam or goal to tailor dashboards.'
@@ -283,7 +283,7 @@ export default function ProfilePage(): JSX.Element {
                                                                         <button
                                                                                 type="button"
                                                                                 onClick={() => setEditingDetails(true)}
-                                                                                class="inline-flex items-center gap-1 font-mono text-[11px] font-medium text-foreground hover:underline underline-offset-4 whitespace-nowrap shrink-0"
+                                                                                class="inline-flex items-center gap-1 text-[11.5px] font-medium text-foreground hover:underline underline-offset-4 whitespace-nowrap shrink-0"
                                                                         >
                                                                                 <span>Personalize</span>
                                                                                 <ChevronRight class="size-3" aria-hidden="true" />
@@ -358,7 +358,7 @@ export default function ProfilePage(): JSX.Element {
                                                                                         placeholder="Write a note about what you are studying toward…"
                                                                                         onInput={(e) => setProfile({ bio: e.currentTarget.value })}
                                                                                         onBlur={(e) => { setProfile({ bio: e.currentTarget.value.trim() }); flashSaved() }}
-                                                                                        class="mt-1 w-full resize-none rounded-lg bg-white/5 border border-border px-3 py-2 text-sm outline-none focus:border-white/25 leading-relaxed placeholder:text-muted-foreground/50"
+                                                                                        class="mt-1 w-full resize-none rounded-[10px] bg-white/5 border border-border px-3 py-2 text-sm outline-none focus:border-white/25 leading-relaxed placeholder:text-muted-foreground/50"
                                                                                 ></textarea>
                                                                         </label>
                                                                 </div>
@@ -367,12 +367,12 @@ export default function ProfilePage(): JSX.Element {
 
                                                 {/* Stat strip */}
                                                 <GlassCard class={cn('overflow-hidden shrink-0', ANIM)} style="animation-delay: 40ms">
-                                                        <div class="grid grid-cols-2 -mb-px -mr-px [&>*]:border-b [&>*]:border-r [&>*]:border-white/[0.075]">
+                                                        <div class="grid grid-cols-2 gap-px bg-white/[0.075]">
                                                                 <For each={statRows()}>
                                                                         {(row) => {
                                                                                 const Icon = row.icon
                                                                                 return (
-                                                                                        <div class="p-4 flex flex-col gap-1.5 min-w-0">
+                                                                                        <div class="bg-[oklch(0.132_0_0)] p-4 flex flex-col gap-1.5 min-w-0">
                                                                                                 <span class="flex items-center gap-1.5 kicker truncate">
                                                                                                         <Icon class={`size-3.5 shrink-0 opacity-75 ${row.iconCls}`} aria-hidden="true" />
                                                                                                         <span class="truncate">{row.label}</span>
@@ -392,11 +392,11 @@ export default function ProfilePage(): JSX.Element {
                                                                         <ProgressRing value={journeyProgress()} size={104} stroke={5.5} ticks={48}>
                                                                                 <div class="text-center">
                                                                                         <span class="font-heading text-[17px] font-bold tabular leading-none">{points().toLocaleString()}</span>
-                                                                                        <p class="font-mono text-[9.5px] uppercase tracking-[0.08em] text-muted-foreground mt-1">XP</p>
+                                                                                        <p class="text-[10.5px] font-medium text-muted-foreground mt-1">XP</p>
                                                                                 </div>
                                                                         </ProgressRing>
                                                                         <span
-                                                                                class="rounded-[5px] font-mono text-[10.5px] font-medium px-2 py-0.5 tabular whitespace-nowrap border border-white/[0.12] bg-white/[0.04] text-foreground/90"
+                                                                                class="rounded-[8px] text-[11px] font-medium px-2 py-0.5 tabular-nums whitespace-nowrap border border-white/[0.09] bg-white/[0.04] text-foreground/90"
                                                                         >
                                                                                 {Math.round(journeyProgress() * 100)}% to {(nextRung() / 1000).toFixed(nextRung() % 1000 ? 1 : 0)}k
                                                                         </span>
@@ -406,23 +406,23 @@ export default function ProfilePage(): JSX.Element {
                                                                         <div class="flex items-center gap-2 min-w-0">
                                                                                 <Milestone class="size-4 text-primary shrink-0" />
                                                                                 <p class="font-heading text-[14px] font-semibold tracking-tight whitespace-nowrap truncate">Infinite XP Ladder</p>
-                                                                                <button onClick={() => { appStore.getState().setDashboardView('experience'); appStore.getState().setTab('home') }} class="ml-auto font-mono text-[11px] text-primary hover:underline shrink-0">Hub →</button>
+                                                                                <button onClick={() => { appStore.getState().setDashboardView('experience'); appStore.getState().setTab('home') }} class="ml-auto text-[11.5px] font-medium text-primary hover:underline shrink-0">Hub →</button>
                                                                         </div>
-                                                                        <p class="text-[12.5px] text-muted-foreground mt-1.5 leading-relaxed">
-                                                                                <span class="font-mono text-[12px] text-foreground font-medium tabular">+{ptsToNext().toLocaleString()} XP</span> to the <span class="font-mono text-[12px] text-foreground font-medium">{nextRung().toLocaleString()}</span> milestone — no level cap.
+                                                                        <p class="text-[12.5px] text-muted-foreground mt-1.5 leading-relaxed tabular-nums">
+                                                                                <span class="text-[12px] text-foreground font-medium">+{ptsToNext().toLocaleString()} XP</span> to the <span class="text-[12px] text-foreground font-medium">{nextRung().toLocaleString()}</span> milestone — no level cap.
                                                                         </p>
-                                                                        <div class="mt-3 rounded-[9px] border border-white/[0.075] overflow-hidden bg-white/[0.014]">
-                                                                                <div class="grid grid-cols-3 -mb-px -mr-px [&>*]:border-b [&>*]:border-r [&>*]:border-white/[0.075]">
+                                                                        <div class="mt-3 rounded-[14px] border border-white/[0.08] overflow-hidden bg-white/[0.075]">
+                                                                                <div class="grid grid-cols-3 gap-px">
                                                                                         <For each={ladder().rungs}>
                                                                                                 {(m) => (
                                                                                                         <span
                                                                                                                 class={cn(
-                                                                                                                        'relative flex items-center justify-center gap-1 px-1.5 py-1.5 font-mono text-[11px] font-medium transition-colors tabular',
+                                                                                                                        'relative flex items-center justify-center gap-1 px-1.5 py-1.5 text-[11.5px] font-medium transition-colors tabular-nums',
                                                                                                                         points() >= m
-                                                                                                                                ? 'bg-white/[0.07] text-foreground'
+                                                                                                                                ? 'bg-[oklch(0.168_0_0)] text-foreground'
                                                                                                                                 : nextRung() === m
-                                                                                                                                        ? 'bg-white/[0.03] text-foreground'
-                                                                                                                                        : 'text-muted-foreground'
+                                                                                                                                        ? 'bg-[oklch(0.148_0_0)] text-foreground'
+                                                                                                                                        : 'bg-[oklch(0.132_0_0)] text-muted-foreground'
                                                                                                                 )}
                                                                                                         >
                                                                                                                 <Show when={nextRung() === m}>
@@ -468,7 +468,7 @@ export default function ProfilePage(): JSX.Element {
                                                                                         return (
                                                                                                 <div class="flex flex-col items-center gap-2">
                                                                                                         <ProgressRing value={v()} size={72} stroke={4.5} strokeColor={s.color}>
-                                                                                                                <span class="font-mono text-[12px] font-semibold tabular">{Math.round(v() * 100)}%</span>
+                                                                                                                <span class="text-[12px] font-semibold tabular-nums">{Math.round(v() * 100)}%</span>
                                                                                                         </ProgressRing>
                                                                                                         <span class="text-xs text-muted-foreground text-center">{s.name}</span>
                                                                                                 </div>
@@ -489,7 +489,7 @@ export default function ProfilePage(): JSX.Element {
                                                                                 when={!app.contentHydrated}
                                                                                 fallback={
                                                                                         <div class="flex items-center gap-3 py-2 text-muted-foreground">
-                                                                                                <span class="grid place-items-center size-8 rounded-lg bg-white/5 shrink-0"><ActivityIcon class="size-4" /></span>
+                                                                                                <span class="grid place-items-center size-8 rounded-[10px] bg-white/5 shrink-0"><ActivityIcon class="size-4" /></span>
                                                                                                 <p class="text-xs">No activity yet — study events will show up here.</p>
                                                                                         </div>
                                                                                 }
@@ -498,7 +498,7 @@ export default function ProfilePage(): JSX.Element {
                                                                                         <For each={Array.from({ length: 5 })}>
                                                                                                 {() => (
                                                                                                         <div class="flex items-start gap-3 animate-pulse">
-                                                                                                                <div class="size-8 rounded-lg bg-white/[0.04] border border-border shrink-0"></div>
+                                                                                                                <div class="size-8 rounded-[10px] bg-white/[0.04] border border-border shrink-0"></div>
                                                                                                                 <div class="flex-1 space-y-1.5 pt-0.5">
                                                                                                                         <div class="h-3 w-3/4 rounded bg-white/[0.04]"></div>
                                                                                                                         <div class="h-2.5 w-16 rounded bg-white/[0.03]"></div>
@@ -510,7 +510,7 @@ export default function ProfilePage(): JSX.Element {
                                                                         </Show>
                                                                 }
                                                         >
-                                                                <div class="divide-y divide-white/[0.06] border-t border-white/[0.075] -mx-5 px-5 overflow-y-auto scroll-area max-h-72">
+                                                                <div class="divide-y divide-white/[0.07] border-t border-white/[0.08] -mx-5 px-5 overflow-y-auto scroll-area max-h-72">
                                                                         <For each={app.activity.slice(0, 10)}>
                                                                                 {(a) => {
                                                                                         // activity rows are append-only — icon mapping is a one-time
@@ -518,10 +518,10 @@ export default function ProfilePage(): JSX.Element {
                                                                                         const Icon = untrack(() => ACT_ICON[a.type] ?? BookOpen)
                                                                                         return (
                                                                                                 <div class="flex items-start gap-3 py-2.5 last:pb-0.5">
-                                                                                                        <span class="grid place-items-center size-7 rounded-[7px] bg-white/[0.04] border border-white/[0.075] shrink-0 mt-0.5"><Icon class="size-3.5 text-primary" /></span>
+                                                                                                        <span class="grid place-items-center size-7 rounded-[8px] bg-white/[0.04] border border-white/[0.08] shrink-0 mt-0.5"><Icon class="size-3.5 text-primary" /></span>
                                                                                                         <div class="min-w-0">
                                                                                                                 <p class="text-[12.5px] leading-snug text-foreground/95">{a.label}</p>
-                                                                                                                <p class="font-mono text-[10.5px] text-muted-foreground mt-0.5">
+                                                                                                                <p class="text-[11px] text-muted-foreground mt-0.5 tabular-nums">
                                                                                                                         {a.minutesAgo < 60 ? `${a.minutesAgo}m ago` : `${Math.round(a.minutesAgo / 60)}h ago`}
                                                                                                                 </p>
                                                                                                         </div>
@@ -546,35 +546,35 @@ export default function ProfilePage(): JSX.Element {
                                                                                 appStore.getState().setDashboardView('experience')
                                                                                 appStore.getState().setTab('home')
                                                                         }}
-                                                                        class="font-mono text-[11px] text-primary hover:underline flex items-center gap-0.5"
+                                                                        class="text-[11.5px] font-medium text-primary hover:underline flex items-center gap-0.5"
                                                                 >
                                                                         Open Hub <ChevronRight class="size-3.5" aria-hidden="true" />
                                                                 </button>
                                                         </div>
 
-                                                        <div class="border-t border-white/[0.075] pt-3.5 flex flex-col gap-3">
+                                                        <div class="border-t border-white/[0.08] pt-3.5 flex flex-col gap-3">
                                                                 <div class="flex items-center justify-between gap-3">
                                                                         <div>
                                                                                 <p class="font-heading text-[14px] font-semibold text-foreground tabular-nums">
                                                                                         Level {levelInfo().level} · {levelInfo().rankTitle}
                                                                                 </p>
-                                                                                <p class="font-mono text-[11px] text-muted-foreground tabular-nums mt-0.5">
+                                                                                <p class="text-[11.5px] text-muted-foreground tabular-nums mt-0.5">
                                                                                         {levelInfo().xpIntoLevel} / {levelInfo().xpForNextLevel} XP to Level {levelInfo().level + 1}
                                                                                 </p>
                                                                         </div>
-                                                                        <span class="font-mono text-[11px] font-semibold text-primary tabular-nums">
+                                                                        <span class="text-[11.5px] font-semibold text-primary tabular-nums">
                                                                                 {levelInfo().streakMultiplier}x streak
                                                                         </span>
                                                                 </div>
 
-                                                                <div class="h-1.5 w-full rounded-[2px] bg-white/[0.07] overflow-hidden">
+                                                                <div class="h-1.5 w-full rounded-full bg-white/[0.07] overflow-hidden">
                                                                         <div
-                                                                                class="h-full rounded-[2px] transition-[width] duration-300"
+                                                                                class="h-full rounded-full transition-[width] duration-300"
                                                                                 style={`width: ${levelInfo().progressPct}%; background: var(--tint-signal)`}
                                                                         ></div>
                                                                 </div>
 
-                                                                <div class="flex items-center justify-between font-mono text-[11px] text-muted-foreground tabular-nums">
+                                                                <div class="flex items-center justify-between text-[11.5px] text-muted-foreground tabular-nums">
                                                                         <span>Today: +{app.pointsToday.toLocaleString()} XP</span>
                                                                         <span>Next: {levelInfo().nextRankTitle} (Lv. {levelInfo().nextRankLevel})</span>
                                                                 </div>

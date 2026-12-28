@@ -120,7 +120,7 @@ export default function RadialBarChart(props: RadialBarChartProps) {
         {/* Tooltip (legacy ChartTip with nameKey="subject") */}
         <Show when={hover() >= 0 && props.data[hover()]}>
           <div
-            class="pointer-events-none absolute z-50 glass-strong rounded-lg px-3 py-2 text-xs elev-2 whitespace-nowrap"
+            class="pointer-events-none absolute z-50 glass-strong rounded-[10px] px-3 py-2 text-xs elev-2 whitespace-nowrap"
             style={`left: ${hx()}px; top: ${hy()}px; transform: translate(-50%, -130%)`}
           >
             <p class="text-muted-foreground">{String(props.data[hover()]![props.nameKey ?? 'subject'] ?? '')}</p>

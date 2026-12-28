@@ -54,16 +54,16 @@ export default function LayoutPresetStrip(props: LayoutPresetStripProps): JSX.El
                 'group shrink-0 text-left transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 active:scale-[0.98]',
                 props.variant === 'cards'
                   ? cn(
-                      'rounded-[9px] border p-2.5 flex flex-col gap-2',
+                      'rounded-[12px] border p-2.5 flex flex-col gap-2',
                       active()
-                        ? 'bg-white/[0.09] border-white/30 text-foreground'
-                        : 'bg-white/[0.02] border-white/[0.08] text-muted-foreground hover:bg-white/[0.055] hover:border-white/[0.16] hover:text-foreground',
+                        ? 'bg-[oklch(0.185_0_0)] border-white/[0.22] text-foreground'
+                        : 'bg-[oklch(0.118_0_0)] border-white/[0.08] text-muted-foreground hover:bg-[oklch(0.145_0_0)] hover:border-white/[0.16] hover:text-foreground',
                     )
                   : cn(
-                      'flex items-center gap-2 rounded-[7px] border px-2.5 py-1.5 whitespace-nowrap',
+                      'flex items-center gap-2 rounded-[10px] border px-2.5 py-1.5 whitespace-nowrap',
                       active()
-                        ? 'bg-white/[0.11] border-white/30 text-foreground font-medium'
-                        : 'bg-white/[0.02] border-white/[0.08] text-muted-foreground hover:bg-white/[0.06] hover:text-foreground',
+                        ? 'bg-[oklch(0.185_0_0)] border-white/[0.22] text-foreground font-medium'
+                        : 'bg-[oklch(0.118_0_0)] border-white/[0.08] text-muted-foreground hover:bg-[oklch(0.145_0_0)] hover:text-foreground',
                     ),
               )}
             >
@@ -71,8 +71,8 @@ export default function LayoutPresetStrip(props: LayoutPresetStripProps): JSX.El
               <span
                 aria-hidden="true"
                 class={cn(
-                  'grid grid-cols-4 grid-rows-4 gap-[2px] shrink-0 rounded-[3px] p-[2px]',
-                  props.variant === 'cards' ? 'h-9 w-full bg-white/[0.025] border border-white/[0.06]' : 'h-4 w-6 bg-white/[0.03]',
+                  'grid grid-cols-4 grid-rows-4 gap-[2px] shrink-0 rounded-[5px] p-[2px]',
+                  props.variant === 'cards' ? 'h-9 w-full bg-[oklch(0.105_0_0)] border border-white/[0.07]' : 'h-4 w-6 bg-[oklch(0.105_0_0)]',
                 )}
               >
                 <For each={preset.schematic}>
@@ -84,12 +84,13 @@ export default function LayoutPresetStrip(props: LayoutPresetStripProps): JSX.El
                         blk.row,
                         blk.accent
                           ? active()
-                            ? 'bg-white/80'
+                            ? ''
                             : 'bg-white/35 group-hover:bg-white/55'
                           : active()
                             ? 'bg-white/28'
                             : 'bg-white/14 group-hover:bg-white/22',
                       )}
+                      style={blk.accent && active() ? 'background: var(--tint-signal)' : undefined}
                     />
                   )}
                 </For>
@@ -108,7 +109,7 @@ export default function LayoutPresetStrip(props: LayoutPresetStripProps): JSX.El
                     <span class="text-[12.5px] font-medium truncate text-foreground">
                       {preset.label}
                     </span>
-                    <span class="font-mono text-[10.5px] tabular text-muted-foreground shrink-0">
+                    <span class="text-[11px] tabular-nums text-muted-foreground shrink-0">
                       {preset.widgets.length}
                     </span>
                   </div>
@@ -124,7 +125,7 @@ export default function LayoutPresetStrip(props: LayoutPresetStripProps): JSX.El
 
       <Show when={activePreset() === 'custom' && props.variant !== 'cards'}>
         <span
-          class="shrink-0 px-2 py-1 rounded-[6px] border border-dashed border-white/[0.16] font-mono text-[10.5px] uppercase tracking-[0.06em] text-muted-foreground"
+          class="shrink-0 px-2.5 py-1 rounded-[10px] bg-[oklch(0.118_0_0)] border border-dashed border-white/[0.14] text-[11px] font-medium text-muted-foreground"
           title="Current layout differs from the built-in presets"
         >
           Custom

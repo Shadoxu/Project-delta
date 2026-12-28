@@ -841,21 +841,21 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
   }
 
   function spreadLabelFor(idx: number): string {
-    if (idx === 0) return 'COVER'
-    if (idx === 1) return 'INDEX'
-    if (idx === backSpreadIdx()) return 'BACK'
-    return `${String(idx - 1).padStart(2, '0')} / ${String(orderedNotes().length).padStart(2, '0')}`
+    if (idx === 0) return 'Cover'
+    if (idx === 1) return 'Index'
+    if (idx === backSpreadIdx()) return 'Back'
+    return `${idx - 1} / ${orderedNotes().length}`
   }
 
   function summaryForSpread(idx: number): { kicker: string; heading: string; sub: string } {
     const vol = activeVolume()
-    const volTag = vol ? `VOL ${String(vol.volumeNo).padStart(2, '0')}` : 'VOL 01'
-    if (idx <= 0) return { kicker: `Δ · ${volTag}`, heading: vol?.name ?? 'Study Notebook', sub: ownerName() }
-    if (idx === 1) return { kicker: '01 · INDEX', heading: 'Table of Contents', sub: `${orderedNotes().length} Pages` }
-    if (idx >= backSpreadIdx()) return { kicker: 'END', heading: 'Back Cover', sub: `${totalWords().toLocaleString()} Words` }
+    const volTag = vol ? `Volume ${vol.volumeNo}` : 'Volume 1'
+    if (idx <= 0) return { kicker: volTag, heading: vol?.name ?? 'Study Notebook', sub: ownerName() }
+    if (idx === 1) return { kicker: 'Index', heading: 'Table of Contents', sub: `${orderedNotes().length} Pages` }
+    if (idx >= backSpreadIdx()) return { kicker: 'Back cover', heading: 'Back Cover', sub: `${totalWords().toLocaleString()} Words` }
     const n = orderedNotes()[idx - 2]
     return {
-      kicker: `P.${String(idx - 1).padStart(2, '0')} · ${(n?.subject ?? vol?.name ?? 'GENERAL').toUpperCase()}`,
+      kicker: `Page ${idx - 1} · ${n?.subject ?? vol?.name ?? 'General'}`,
       heading: n?.title || 'Untitled note',
       sub: `${countWords(n?.content ?? '')} words`,
     }
@@ -988,8 +988,8 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
           <Show
             when={activeVolume()}
             fallback={
-              <span class="font-mono text-[11px] tabular text-white/70 px-2 py-1 rounded-[5px] border border-white/[0.09] bg-white/[0.03] shrink-0">
-                {subjectVolumes().length} {subjectVolumes().length === 1 ? 'VOLUME' : 'VOLUMES'} · {allNotesCount()} PP
+              <span class="text-[11.5px] font-medium tabular-nums text-white/75 px-2.5 py-1 rounded-[8px] border border-white/[0.08] bg-white/[0.03] shrink-0">
+                {subjectVolumes().length} {subjectVolumes().length === 1 ? 'volume' : 'volumes'} · {allNotesCount()} {allNotesCount() === 1 ? 'page' : 'pages'}
               </span>
             }
           >
@@ -998,14 +998,14 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
                 <button
                   type="button"
                   onClick={returnToShelf}
-                  class="inline-flex items-center gap-1 rounded-[6px] border border-white/[0.12] bg-white/[0.05] hover:bg-white/[0.12] px-2 py-1 font-mono text-[10.5px] uppercase tracking-[0.06em] text-white/85 transition-colors shrink-0"
+                  class="inline-flex items-center gap-1 rounded-[10px] border border-white/[0.09] bg-white/[0.05] hover:bg-white/[0.12] px-2.5 py-1 text-[11.5px] font-medium text-white/85 transition-colors shrink-0"
                 >
                   <ArrowLeft class="size-3" aria-hidden="true" /> Shelf
                 </button>
-                <span class="hidden sm:inline font-mono text-[10.5px] uppercase tracking-[0.08em] text-white/80 truncate max-w-[180px]">
-                  VOL {String(vol().volumeNo).padStart(2, '0')} · {vol().name}
+                <span class="hidden sm:inline text-[12px] font-medium text-white/80 truncate max-w-[180px]">
+                  Volume {vol().volumeNo} · {vol().name}
                 </span>
-                <span class="font-mono text-[11px] tabular text-white/70 px-2 py-1 rounded-[5px] border border-white/[0.09] bg-white/[0.03] shrink-0">
+                <span class="text-[11.5px] tabular-nums text-white/70 px-2.5 py-1 rounded-[8px] border border-white/[0.08] bg-white/[0.03] shrink-0">
                   {spreadLabelFor(spread())}
                 </span>
               </>
@@ -1013,7 +1013,7 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
           </Show>
 
           <Show when={activeSubject()}>
-            <span class="hidden xl:inline font-mono text-[10px] uppercase tracking-[0.08em] text-white/35 ml-1">
+            <span class="hidden xl:inline text-[11px] text-white/40 ml-1">
               Drag page corners or edges to flip
             </span>
           </Show>
@@ -1026,7 +1026,7 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
               playActionTick(app.soundEnabled)
               setPaper((p) => (p === 'ivory' ? 'slate' : 'ivory'))
             }}
-            class="rounded-[7px] border border-white/[0.1] bg-white/[0.04] hover:bg-white/[0.09] px-2.5 py-1 font-mono text-[10.5px] uppercase tracking-[0.06em] text-white/80 transition-colors"
+            class="rounded-[10px] border border-white/[0.08] bg-white/[0.04] hover:bg-white/[0.09] px-2.5 py-1 text-[11.5px] font-medium text-white/80 transition-colors"
           >
             {isIvory() ? 'Ivory' : 'Slate'}
           </button>
@@ -1034,7 +1034,7 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
           <Show
             when={activeSubject()}
             fallback={
-              <span class="hidden sm:inline font-mono text-[10px] uppercase tracking-[0.08em] text-white/45 px-2">
+              <span class="hidden sm:inline text-[11.5px] tabular-nums text-white/50 px-2">
                 {allWordsCount().toLocaleString()} words total
               </span>
             }
@@ -1042,7 +1042,7 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
             <button
               type="button"
               onClick={createNewPage}
-              class="inline-flex items-center gap-1.5 rounded-[7px] btn-tint-solid px-2.5 py-1 text-[11.5px] font-medium"
+              class="inline-flex items-center gap-1.5 rounded-[10px] btn-tint-solid px-2.5 py-1 text-[11.5px] font-medium"
             >
               <Plus class="size-3.5" aria-hidden="true" /> New page
             </button>
@@ -1053,7 +1053,7 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
                 onClick={() => goToSpread(spread() - 1)}
                 disabled={spread() <= 0}
                 aria-label="Previous page"
-                class="grid place-items-center size-7 rounded-[6px] border border-white/[0.1] bg-white/[0.04] text-white/80 hover:bg-white/[0.12] disabled:opacity-30 disabled:pointer-events-none transition-colors"
+                class="grid place-items-center size-7 rounded-[8px] border border-white/[0.08] bg-white/[0.04] text-white/80 hover:bg-white/[0.12] disabled:opacity-30 disabled:pointer-events-none transition-colors"
               >
                 <ChevronLeft class="size-3.5" aria-hidden="true" />
               </button>
@@ -1062,7 +1062,7 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
                 onClick={() => goToSpread(spread() + 1)}
                 disabled={spread() >= totalSpreads() - 1}
                 aria-label="Next page"
-                class="grid place-items-center size-7 rounded-[6px] border border-white/[0.1] bg-white/[0.04] text-white/80 hover:bg-white/[0.12] disabled:opacity-30 disabled:pointer-events-none transition-colors"
+                class="grid place-items-center size-7 rounded-[8px] border border-white/[0.08] bg-white/[0.04] text-white/80 hover:bg-white/[0.12] disabled:opacity-30 disabled:pointer-events-none transition-colors"
               >
                 <ChevronRight class="size-3.5" aria-hidden="true" />
               </button>
@@ -1099,7 +1099,7 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
               }
             }}
             class={cn(
-              'hidden lg:block absolute bottom-6 right-7 z-20 w-[138px] select-none touch-none rounded-[8px] border shadow-[0_14px_30px_-8px_rgba(0,0,0,0.8)] transition-shadow',
+              'hidden lg:block absolute bottom-6 right-7 z-20 w-[138px] select-none touch-none rounded-[10px] border shadow-[0_14px_30px_-8px_rgba(0,0,0,0.8)] transition-shadow',
               badgeDragging() ? 'cursor-grabbing scale-[1.04] shadow-[0_22px_38px_-10px_rgba(0,0,0,0.92)]' : 'cursor-grab hover:shadow-[0_18px_34px_-8px_rgba(0,0,0,0.88)]',
               'bg-neutral-100 text-neutral-950 border-white/40',
             )}
@@ -1108,22 +1108,22 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
           <Show
             when={!badgeFlipped()}
             fallback={
-              <div class="p-2.5 text-center font-mono">
-                <p class="text-[8.5px] uppercase tracking-[0.14em] text-neutral-500">Live Stats</p>
-                <p class="text-[13px] font-bold tabular mt-1">{app.streak}d Streak</p>
-                <p class="text-[10px] tabular text-neutral-600">{app.points.toLocaleString()} XP</p>
-                <p class="text-[8px] uppercase tracking-[0.1em] text-neutral-400 mt-1">Click to flip</p>
+              <div class="p-2.5 text-center">
+                <p class="text-[10px] font-medium text-neutral-500">Live Stats</p>
+                <p class="text-[13px] font-bold tabular-nums mt-1">{app.streak}d Streak</p>
+                <p class="text-[10.5px] tabular-nums text-neutral-600">{app.points.toLocaleString()} XP</p>
+                <p class="text-[9.5px] text-neutral-400 mt-1">Click to flip</p>
               </div>
             }
           >
-            <div class="bg-neutral-950 text-white text-center py-1 rounded-t-[7px]">
-              <p class="font-mono text-[8.5px] uppercase tracking-[0.18em]">Scholar</p>
+            <div class="bg-neutral-950 text-white text-center py-1 rounded-t-[9px]">
+              <p class="text-[10px] font-medium">Scholar</p>
             </div>
             <div class="px-2.5 py-2.5 text-center">
               <p class="font-heading text-[15px] font-bold tracking-tight truncate">
                 {ownerName().split(' ')[0]}
               </p>
-              <p class="font-mono text-[8px] uppercase tracking-[0.1em] text-neutral-400 mt-0.5">
+              <p class="text-[9.5px] text-neutral-500 mt-0.5">
                 Drag · Click
               </p>
             </div>
@@ -1138,8 +1138,8 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
           <div class="w-full max-w-[1440px] flex flex-col gap-6 pb-10">
             <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/[0.1] pb-4">
               <div>
-                <p class="font-mono text-[10px] uppercase tracking-[0.18em] text-white/45">
-                  Study Library · Cloth Edition
+                <p class="kicker">
+                  Study Library
                 </p>
                 <h2 class="font-heading text-[clamp(24px,3vw,34px)] font-bold tracking-[-0.025em] text-white/95 mt-1">
                   Subject Notebooks
@@ -1149,7 +1149,7 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
                 </p>
               </div>
 
-              <div class="flex items-center gap-2 border border-white/[0.12] bg-black/40 rounded-[8px] px-3 py-1.5 w-full sm:w-[260px]">
+              <div class="flex items-center gap-2 border border-white/[0.09] bg-black/40 rounded-[10px] px-3 py-1.5 w-full sm:w-[260px]">
                 <Search class="size-3.5 text-white/45 shrink-0" aria-hidden="true" />
                 <input
                   value={shelfQuery()}
@@ -1164,7 +1164,7 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
             <Show
               when={filteredVolumes().length > 0}
               fallback={
-                <div class="py-16 text-center border border-dashed border-white/[0.15] rounded-[12px]">
+                <div class="py-16 text-center border border-dashed border-white/[0.12] rounded-[14px]">
                   <Library class="size-7 mx-auto text-white/35 mb-2" aria-hidden="true" />
                   <p class="text-[13.5px] text-white/65">No subject notebooks match "{shelfQuery()}".</p>
                 </div>
@@ -1187,7 +1187,7 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
                           type="button"
                           onClick={() => openVolume(vol.name, 0)}
                           aria-label={`Open ${vol.name} notebook (${vol.pageCount} pages)`}
-                          class="book-cloth relative z-10 w-full aspect-[3/4] flex flex-col justify-between text-left rounded-l-[5px] rounded-r-[14px] border border-white/[0.15] p-6 shadow-[0_22px_44px_-14px_rgba(0,0,0,0.88),inset_0_1px_0_rgba(255,255,255,0.14)] transition-all duration-300 ease-out group-hover:-translate-y-2 group-hover:shadow-[0_34px_62px_-16px_rgba(0,0,0,0.95),inset_0_1px_0_rgba(255,255,255,0.2)] active:scale-[0.985]"
+                          class="book-cloth relative z-10 w-full aspect-[3/4] flex flex-col justify-between text-left rounded-l-[10px] rounded-r-[14px] border border-white/[0.1] p-6 shadow-[0_22px_44px_-14px_rgba(0,0,0,0.88),inset_0_1px_0_rgba(255,255,255,0.14)] transition-all duration-300 ease-out group-hover:-translate-y-2 group-hover:shadow-[0_34px_62px_-16px_rgba(0,0,0,0.95),inset_0_1px_0_rgba(255,255,255,0.2)] active:scale-[0.985]"
                           style={`background-color: ${vol.shade};`}
                         >
                           {/* Spine crease + edge shadow */}
@@ -1197,20 +1197,20 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
                           />
                           <span
                             aria-hidden="true"
-                            class="pointer-events-none absolute inset-y-0 left-0 w-4 rounded-l-[5px] bg-gradient-to-r from-black/50 to-transparent"
+                            class="pointer-events-none absolute inset-y-0 left-0 w-4 rounded-l-[9px] bg-gradient-to-r from-black/50 to-transparent"
                           />
 
                           <div class="relative pl-2 flex items-center justify-between gap-2">
-                            <span class="font-mono text-[9.5px] uppercase tracking-[0.14em] text-white/50">
-                              VOL {String(vol.volumeNo).padStart(2, '0')}
+                            <span class="text-[11px] font-medium text-white/55">
+                              Volume {vol.volumeNo}
                             </span>
-                            <span class="font-mono text-[9.5px] tabular text-white/55">
-                              {vol.pageCount} {vol.pageCount === 1 ? 'PG' : 'PP'}
+                            <span class="text-[11px] tabular-nums text-white/55">
+                              {vol.pageCount} {vol.pageCount === 1 ? 'page' : 'pages'}
                             </span>
                           </div>
 
                           <div class="relative pl-2 flex flex-col items-center text-center gap-5 my-auto">
-                            <h3 class="font-heading text-[20px] sm:text-[22px] font-bold tracking-[0.04em] leading-[1.08] uppercase text-white/95 line-clamp-2">
+                            <h3 class="font-heading text-[20px] sm:text-[22px] font-bold tracking-tight leading-[1.12] text-white/95 line-clamp-2">
                               {vol.name}
                             </h3>
                             <div class="transition-transform duration-300 group-hover:scale-105">
@@ -1219,7 +1219,7 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
                           </div>
 
                           <div class="relative pl-2 flex flex-col gap-1.5">
-                            <div class="flex items-center justify-between gap-2 font-mono text-[9.5px] tabular text-white/50">
+                            <div class="flex items-center justify-between gap-2 text-[11px] tabular-nums text-white/55">
                               <span>{vol.wordCount.toLocaleString()} words</span>
                               <Show when={vol.pinnedCount > 0} fallback={<span>{vol.lastUpdated ? formatDate(vol.lastUpdated) : 'Empty'}</span>}>
                                 <span class="inline-flex items-center gap-1 text-white/75">
@@ -1227,26 +1227,26 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
                                 </span>
                               </Show>
                             </div>
-                            <span class="inline-flex items-center justify-between pt-2 border-t border-white/[0.1] font-mono text-[9.5px] uppercase tracking-[0.12em] text-white/55 group-hover:text-white transition-colors">
-                              Open volume <ChevronRight class="size-3 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                            <span class="inline-flex items-center justify-between pt-2 border-t border-white/[0.1] text-[11.5px] font-medium text-white/65 group-hover:text-white transition-colors">
+                              Open volume <ChevronRight class="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                             </span>
                           </div>
                         </button>
                       </div>
 
                       {/* Subtle shelf shadow ledge + quick action row */}
-                      <div class="mt-3 pt-2 border-t border-white/[0.12] flex items-center justify-between gap-2">
+                      <div class="mt-3 pt-2 border-t border-white/[0.1] flex items-center justify-between gap-2">
                         <button
                           type="button"
                           onClick={() => openVolume(vol.name, 1)}
-                          class="font-mono text-[9.5px] uppercase tracking-[0.1em] text-white/50 hover:text-white transition-colors"
+                          class="text-[11.5px] font-medium text-white/55 hover:text-white transition-colors"
                         >
                           Index →
                         </button>
                         <button
                           type="button"
                           onClick={() => createPageInSubject(vol.name)}
-                          class="inline-flex items-center gap-1 font-mono text-[9.5px] uppercase tracking-[0.1em] text-white/65 hover:text-white transition-colors"
+                          class="inline-flex items-center gap-1 text-[11.5px] font-medium text-white/70 hover:text-white transition-colors"
                         >
                           <Plus class="size-3" aria-hidden="true" /> Add page
                         </button>
@@ -1267,7 +1267,7 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
             <button
               type="button"
               onClick={() => goToSpread(1)}
-              class="absolute -top-5 left-12 z-0 rounded-t-[6px] border border-b-0 border-white/15 bg-neutral-200 text-neutral-950 px-3 py-1 font-mono text-[10px] font-semibold tracking-[0.08em] uppercase shadow-md hover:-translate-y-1 transition-transform"
+              class="absolute -top-5 left-12 z-0 rounded-t-[8px] border border-b-0 border-white/[0.12] bg-neutral-200 text-neutral-950 px-3 py-1 text-[11px] font-semibold shadow-md hover:-translate-y-1 transition-transform"
             >
               Index →
             </button>
@@ -1284,7 +1284,7 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
               onPointerMove={onCoverPointerMove}
               onPointerLeave={() => setCoverTilt({ rx: 0, ry: 0 })}
               aria-label={`Open ${activeVolume()?.name ?? 'study'} notebook`}
-              class="group book-cloth relative z-10 flex flex-col justify-between text-left h-full aspect-[5/7] max-w-[calc(100vw-48px)] rounded-l-[6px] rounded-r-[18px] border border-white/[0.14] p-8 sm:p-10 shadow-[0_36px_78px_-14px_rgba(0,0,0,0.88),inset_0_1px_0_rgba(255,255,255,0.14)] transition-transform duration-200 ease-out active:scale-[0.985]"
+              class="group book-cloth relative z-10 flex flex-col justify-between text-left h-full aspect-[5/7] max-w-[calc(100vw-48px)] rounded-l-[10px] rounded-r-[18px] border border-white/[0.12] p-8 sm:p-10 shadow-[0_36px_78px_-14px_rgba(0,0,0,0.88),inset_0_1px_0_rgba(255,255,255,0.14)] transition-transform duration-200 ease-out active:scale-[0.985]"
               style={`background-color: ${activeVolume()?.shade ?? '#191919'}; transform: perspective(1200px) rotateX(${coverTilt().rx.toFixed(2)}deg) rotateY(${coverTilt().ry.toFixed(2)}deg);`}
             >
               <span
@@ -1293,31 +1293,31 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
               />
               <span
                 aria-hidden="true"
-                class="pointer-events-none absolute inset-y-0 left-0 w-5 rounded-l-[6px] bg-gradient-to-r from-black/45 to-transparent"
+                class="pointer-events-none absolute inset-y-0 left-0 w-5 rounded-l-[9px] bg-gradient-to-r from-black/45 to-transparent"
               />
 
               {/* Subtle sheen moving with cover tilt */}
               <span
                 aria-hidden="true"
-                class="pointer-events-none absolute inset-0 rounded-l-[6px] rounded-r-[16px] opacity-30"
+                class="pointer-events-none absolute inset-0 rounded-l-[9px] rounded-r-[16px] opacity-30"
                 style={`background: radial-gradient(circle at ${50 + coverTilt().ry * 3}% ${45 - coverTilt().rx * 3}%, rgba(255,255,255,0.22), transparent 58%);`}
               />
 
               <div class="relative pl-3 flex items-baseline justify-between gap-2">
-                <span class="font-mono text-[9.5px] uppercase tracking-[0.14em] text-white/45">
-                  Δ · VOL {String(activeVolume()?.volumeNo ?? 1).padStart(2, '0')}
+                <span class="text-[11px] font-medium text-white/55">
+                  Volume {activeVolume()?.volumeNo ?? 1}
                 </span>
-                <span class="font-mono text-[9.5px] tabular text-white/45">
-                  {orderedNotes().length} PP
+                <span class="text-[11px] tabular-nums text-white/55">
+                  {orderedNotes().length} {orderedNotes().length === 1 ? 'page' : 'pages'}
                 </span>
               </div>
 
               <div class="relative pl-3 text-center my-auto flex flex-col items-center gap-[clamp(24px,4vh,48px)]">
                 <div>
-                  <h2 class="font-heading text-[clamp(28px,4.8vh,50px)] font-bold tracking-[0.05em] leading-[1.04] text-white/95 uppercase break-words max-w-[14ch]">
+                  <h2 class="font-heading text-[clamp(28px,4.8vh,50px)] font-bold tracking-tight leading-[1.06] text-white/95 break-words max-w-[14ch]">
                     {activeVolume()?.name ?? 'Study Notebook'}
                   </h2>
-                  <p class="mt-3 font-mono text-[clamp(10px,1.25vh,12px)] uppercase tracking-[0.18em] text-white/45">
+                  <p class="mt-2.5 text-[clamp(11px,1.35vh,13px)] font-medium text-white/50">
                     Subject Field Notes
                   </p>
                 </div>
@@ -1328,11 +1328,11 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
               </div>
 
               <div class="relative pl-3 flex flex-col items-center gap-2">
-                <span class="font-mono text-[10.5px] tracking-[0.18em] text-white/55 uppercase">
+                <span class="text-[12px] font-medium text-white/65">
                   {ownerName()}
                 </span>
-                <span class="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-white/45 group-hover:text-white transition-colors">
-                  Tap to open cover <ChevronRight class="size-3" aria-hidden="true" />
+                <span class="inline-flex items-center gap-1.5 text-[11.5px] font-medium text-white/50 group-hover:text-white transition-colors">
+                  Tap to open cover <ChevronRight class="size-3.5" aria-hidden="true" />
                 </span>
               </div>
             </button>
@@ -1350,15 +1350,15 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
               style="background: repeating-linear-gradient(to left, #dadada, #dadada 1px, #b6b6b6 1px, #b6b6b6 2px);"
             />
             <div
-              class="book-cloth relative z-10 flex flex-col justify-between items-center text-center h-full aspect-[5/7] max-w-[calc(100vw-48px)] rounded-r-[6px] rounded-l-[18px] border border-white/[0.12] p-8 sm:p-10 shadow-[0_32px_70px_-14px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.1)]"
+              class="book-cloth relative z-10 flex flex-col justify-between items-center text-center h-full aspect-[5/7] max-w-[calc(100vw-48px)] rounded-r-[10px] rounded-l-[18px] border border-white/[0.12] p-8 sm:p-10 shadow-[0_32px_70px_-14px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.1)]"
               style={`background-color: ${activeVolume()?.shade ?? '#191919'};`}
             >
               <span
                 aria-hidden="true"
                 class="pointer-events-none absolute inset-y-0 right-5 w-px bg-black/50 shadow-[-1px_0_0_rgba(255,255,255,0.06)]"
               />
-              <span class="font-mono text-[9.5px] uppercase tracking-[0.14em] text-white/40">
-                End of Volume {String(activeVolume()?.volumeNo ?? 1).padStart(2, '0')}
+              <span class="text-[11px] font-medium text-white/45">
+                End of Volume {activeVolume()?.volumeNo ?? 1}
               </span>
 
               <div class="flex flex-col items-center gap-5">
@@ -1374,14 +1374,14 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
                 >
                   <StippledDelta size="sm" matrixIdx={activeVolume()?.matrixIdx ?? 0} />
                 </button>
-                <div class="rounded-[8px] border border-white/15 bg-black/25 px-5 py-3.5">
-                  <p class="font-mono text-[10px] uppercase tracking-[0.12em] text-white/50 mb-1">
+                <div class="rounded-[12px] border border-white/[0.12] bg-black/25 px-5 py-3.5">
+                  <p class="text-[11.5px] font-medium text-white/55 mb-1">
                     {activeVolume()?.name}
                   </p>
-                  <p class="font-heading text-[22px] font-bold tabular text-white/95">
+                  <p class="font-heading text-[22px] font-bold tabular-nums text-white/95">
                     {orderedNotes().length} {orderedNotes().length === 1 ? 'Page' : 'Pages'}
                   </p>
-                  <p class="font-mono text-[10.5px] tabular text-white/50 mt-0.5">
+                  <p class="text-[11px] tabular-nums text-white/55 mt-0.5">
                     {totalWords().toLocaleString()} words · {volumeTagCount()} tags
                   </p>
                 </div>
@@ -1389,14 +1389,14 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
                   <button
                     type="button"
                     onClick={() => goToSpread(1)}
-                    class="inline-flex items-center gap-1.5 rounded-[7px] border border-white/20 bg-white/[0.06] hover:bg-white/[0.14] px-3.5 py-2 text-[12px] font-medium text-white transition-colors"
+                    class="inline-flex items-center gap-1.5 rounded-[10px] border border-white/[0.14] bg-white/[0.06] hover:bg-white/[0.14] px-3.5 py-2 text-[12px] font-medium text-white transition-colors"
                   >
                     <RotateCcw class="size-3.5" aria-hidden="true" /> Open Index
                   </button>
                   <button
                     type="button"
                     onClick={createNewPage}
-                    class="inline-flex items-center gap-1.5 rounded-[7px] bg-white text-neutral-950 hover:bg-white/90 px-3.5 py-2 text-[12px] font-semibold transition-colors"
+                    class="inline-flex items-center gap-1.5 rounded-[10px] bg-white text-neutral-950 hover:bg-white/90 px-3.5 py-2 text-[12px] font-semibold transition-colors"
                   >
                     <Plus class="size-3.5" aria-hidden="true" /> Add page
                   </button>
@@ -1407,7 +1407,7 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
                 <button
                   type="button"
                   onClick={() => goToSpread(0)}
-                  class="font-mono text-[9.5px] uppercase tracking-[0.12em] text-white/45 hover:text-white transition-colors"
+                  class="text-[11.5px] font-medium text-white/50 hover:text-white transition-colors"
                 >
                   ← Front cover
                 </button>
@@ -1415,7 +1415,7 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
                 <button
                   type="button"
                   onClick={returnToShelf}
-                  class="font-mono text-[9.5px] uppercase tracking-[0.12em] text-white/45 hover:text-white transition-colors"
+                  class="text-[11.5px] font-medium text-white/50 hover:text-white transition-colors"
                 >
                   All books
                 </button>
@@ -1434,7 +1434,7 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
               <button
                 type="button"
                 onClick={() => goToSpread(0)}
-                class="rounded-t-[5px] border border-b-0 border-white/15 bg-neutral-800 text-white/75 hover:text-white px-2.5 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.08em] transition-transform hover:-translate-y-0.5"
+                class="rounded-t-[8px] border border-b-0 border-white/[0.12] bg-neutral-800 text-white/75 hover:text-white px-2.5 py-0.5 text-[11px] font-medium transition-transform hover:-translate-y-0.5"
               >
                 Cover
               </button>
@@ -1442,10 +1442,10 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
                 type="button"
                 onClick={() => goToSpread(1)}
                 class={cn(
-                  'rounded-t-[5px] border border-b-0 px-2.5 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.08em] transition-transform hover:-translate-y-0.5',
+                  'rounded-t-[8px] border border-b-0 px-2.5 py-0.5 text-[11px] font-medium transition-transform hover:-translate-y-0.5',
                   spread() === 1
                     ? 'border-white/30 bg-neutral-200 text-neutral-900 font-semibold'
-                    : 'border-white/15 bg-neutral-700 text-white/85',
+                    : 'border-white/[0.12] bg-neutral-700 text-white/85',
                 )}
               >
                 Index
@@ -1465,10 +1465,10 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
                       }}
                       title={`${tab.full} (${tab.pageCount} pages)`}
                       class={cn(
-                        'w-[44px] py-2 rounded-r-[6px] border border-l-0 font-mono text-[9px] font-semibold tracking-[0.06em] transition-transform duration-150 hover:translate-x-1.5',
+                        'w-[44px] py-2 rounded-r-[8px] border border-l-0 text-[10.5px] font-semibold transition-transform duration-150 hover:translate-x-1.5',
                         active()
                           ? 'bg-neutral-100 text-neutral-950 border-white/40 shadow-md translate-x-1'
-                          : 'bg-neutral-800/95 text-white/70 border-white/15 hover:text-white',
+                          : 'bg-neutral-800/95 text-white/70 border-white/[0.12] hover:text-white',
                       )}
                     >
                       {tab.label}
@@ -1480,9 +1480,9 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
                 type="button"
                 onClick={() => goToSpread(backSpreadIdx())}
                 title="Close back cover"
-                class="w-[44px] py-2 rounded-r-[6px] border border-l-0 border-white/15 bg-neutral-900 text-white/55 hover:text-white font-mono text-[9px] tracking-[0.06em] transition-transform duration-150 hover:translate-x-1.5"
+                class="w-[44px] py-2 rounded-r-[8px] border border-l-0 border-white/[0.12] bg-neutral-900 text-white/60 hover:text-white text-[10.5px] font-medium transition-transform duration-150 hover:translate-x-1.5"
               >
-                END
+                End
               </button>
             </div>
 
@@ -1595,18 +1595,18 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
                             f().dir === 'next' ? 'rounded-r-[11px]' : 'rounded-l-[11px]',
                           )}
                         >
-                          <span class={cn('font-mono text-[10px] uppercase tracking-[0.12em]', inkMuted())}>
+                          <span class={cn('text-[11px] font-medium', inkMuted())}>
                             {frontInfo().kicker}
                           </span>
                           <div>
                             <p class="font-heading text-[26px] font-bold tracking-tight leading-tight opacity-65">
                               {frontInfo().heading}
                             </p>
-                            <p class={cn('font-mono text-[10.5px] mt-1 opacity-55', inkSubtle())}>
+                            <p class={cn('text-[11.5px] mt-1 opacity-55', inkSubtle())}>
                               {frontInfo().sub}
                             </p>
                           </div>
-                          <span class={cn('font-mono text-[9.5px] uppercase tracking-[0.1em] opacity-40', inkSubtle())}>
+                          <span class={cn('text-[10.5px] opacity-40', inkSubtle())}>
                             Turning sheet…
                           </span>
                           <div
@@ -1625,19 +1625,19 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
                           )}
                           style="transform: rotateY(180deg);"
                         >
-                          <span class={cn('font-mono text-[10px] uppercase tracking-[0.12em]', inkMuted())}>
+                          <span class={cn('text-[11px] font-medium', inkMuted())}>
                             {backInfo().kicker}
                           </span>
                           <div>
                             <p class="font-heading text-[26px] font-bold tracking-tight leading-tight opacity-85">
                               {backInfo().heading}
                             </p>
-                            <p class={cn('font-mono text-[10.5px] mt-1 opacity-65', inkSubtle())}>
+                            <p class={cn('text-[11.5px] mt-1 opacity-65', inkSubtle())}>
                               {backInfo().sub}
                             </p>
                           </div>
-                          <span class={cn('font-mono text-[9.5px] uppercase tracking-[0.1em] opacity-45', inkSubtle())}>
-                            Δ · Notebook
+                          <span class={cn('text-[10.5px] opacity-45', inkSubtle())}>
+                            Notebook
                           </span>
                           <div
                             class="absolute inset-0 bg-black pointer-events-none"
@@ -1656,10 +1656,10 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
                   {/* LEFT PAGE — Scholar Passport & Clickable Month Stamps */}
                   <div class={cn('relative flex flex-col justify-between md:h-full md:min-h-0 md:overflow-y-auto scroll-thin p-7 sm:p-8 lg:p-10 md:pl-12 border-b md:border-b-0 md:border-r', hairline())}>
                     <div class="flex items-center justify-between">
-                      <span class={cn('font-mono text-[10px] uppercase tracking-[0.12em]', inkMuted())}>
-                        01 · Passport
+                      <span class={cn('text-[11.5px] font-medium', inkMuted())}>
+                        Passport
                       </span>
-                      <span class={cn('font-mono text-[10px] tabular', inkSubtle())}>
+                      <span class={cn('text-[11.5px] tabular-nums', inkSubtle())}>
                         {new Date().getFullYear()}
                       </span>
                     </div>
@@ -1687,31 +1687,31 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
 
                       <div class="grid grid-cols-2 gap-x-5 gap-y-3 min-w-0 flex-1">
                         <div>
-                          <p class={cn('font-mono text-[9.5px] uppercase tracking-[0.1em]', inkSubtle())}>Pages</p>
-                          <p class="font-heading text-[22px] font-bold leading-tight tabular">{orderedNotes().length}</p>
+                          <p class={cn('text-[11px] font-medium', inkSubtle())}>Pages</p>
+                          <p class="font-heading text-[22px] font-bold leading-tight tabular-nums">{orderedNotes().length}</p>
                         </div>
                         <div>
-                          <p class={cn('font-mono text-[9.5px] uppercase tracking-[0.1em]', inkSubtle())}>Words</p>
-                          <p class="font-heading text-[22px] font-bold leading-tight tabular">{totalWords().toLocaleString()}</p>
+                          <p class={cn('text-[11px] font-medium', inkSubtle())}>Words</p>
+                          <p class="font-heading text-[22px] font-bold leading-tight tabular-nums">{totalWords().toLocaleString()}</p>
                         </div>
                         <div>
-                          <p class={cn('font-mono text-[9.5px] uppercase tracking-[0.1em]', inkSubtle())}>Pinned</p>
-                          <p class="font-heading text-[18px] font-bold leading-tight tabular">{pinnedCount()}</p>
+                          <p class={cn('text-[11px] font-medium', inkSubtle())}>Pinned</p>
+                          <p class="font-heading text-[18px] font-bold leading-tight tabular-nums">{pinnedCount()}</p>
                         </div>
                         <div>
-                          <p class={cn('font-mono text-[9.5px] uppercase tracking-[0.1em]', inkSubtle())}>Tags</p>
-                          <p class="font-heading text-[18px] font-bold leading-tight tabular">{volumeTagCount()}</p>
+                          <p class={cn('text-[11px] font-medium', inkSubtle())}>Tags</p>
+                          <p class="font-heading text-[18px] font-bold leading-tight tabular-nums">{volumeTagCount()}</p>
                         </div>
                       </div>
                     </div>
 
                     {/* Interactive 12-Month Stamp Ledger (tap any month to stamp!) */}
-                    <div class={cn('rounded-[9px] border p-3.5', hairline(), isIvory() ? 'bg-neutral-900/[0.025]' : 'bg-white/[0.02]')}>
+                    <div class={cn('rounded-[12px] border p-3.5', hairline(), isIvory() ? 'bg-neutral-900/[0.025]' : 'bg-white/[0.02]')}>
                       <div class="flex items-center justify-between mb-2.5">
-                        <span class={cn('font-mono text-[9.5px] uppercase tracking-[0.1em]', inkMuted())}>
+                        <span class={cn('text-[11.5px] font-medium', inkMuted())}>
                           Your Year, Stamped
                         </span>
-                        <span class={cn('font-mono text-[9px] uppercase tracking-[0.06em]', inkSubtle())}>
+                        <span class={cn('text-[11px] tabular-nums', inkSubtle())}>
                           Tap month · {activeMonths().size}/12
                         </span>
                       </div>
@@ -1726,7 +1726,7 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
                                 onClick={() => toggleMonthStamp(idx())}
                                 aria-pressed={stamped() ? 'true' : 'false'}
                                 class={cn(
-                                  'grid place-items-center h-8 rounded-full border font-mono text-[9.5px] tracking-[0.06em] transition-all duration-150 active:scale-90',
+                                  'grid place-items-center h-8 rounded-full border text-[11px] font-medium transition-all duration-150 active:scale-90',
                                   isNow()
                                     ? cn('border-transparent font-bold', stampSolid())
                                     : stamped()
@@ -1749,7 +1749,7 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
                       <button
                         type="button"
                         onClick={() => goToSpread(0)}
-                        class={cn('font-mono text-[10px] uppercase tracking-[0.08em] hover:underline', inkMuted())}
+                        class={cn('text-[11.5px] font-medium hover:underline', inkMuted())}
                       >
                         ← Close cover
                       </button>
@@ -1760,8 +1760,8 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
                   <div class="relative flex flex-col md:h-full md:min-h-0 p-7 sm:p-8 lg:p-10 md:pr-12">
                     <div class="flex items-center justify-between gap-2 mb-3">
                       <div>
-                        <p class={cn('font-mono text-[10px] uppercase tracking-[0.12em]', inkMuted())}>
-                          02 · Contents
+                        <p class={cn('text-[11.5px] font-medium', inkMuted())}>
+                          Contents
                         </p>
                         <h2 class="font-heading text-[22px] font-bold tracking-[-0.025em] leading-tight mt-0.5">
                           Table of Contents
@@ -1771,7 +1771,7 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
                         type="button"
                         onClick={createNewPage}
                         class={cn(
-                          'inline-flex items-center gap-1 rounded-[6px] px-2.5 py-1.5 text-[11.5px] font-semibold transition-opacity hover:opacity-85',
+                          'inline-flex items-center gap-1 rounded-[10px] px-2.5 py-1.5 text-[11.5px] font-semibold transition-opacity hover:opacity-85',
                           stampSolid(),
                         )}
                       >
@@ -1808,7 +1808,7 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
                               <button
                                 type="button"
                                 onClick={createNewPage}
-                                class={cn('inline-flex items-center gap-1.5 rounded-[6px] px-3 py-1.5 text-[11.5px] font-semibold transition-opacity hover:opacity-85', stampSolid())}
+                                class={cn('inline-flex items-center gap-1.5 rounded-[10px] px-3 py-1.5 text-[11.5px] font-semibold transition-opacity hover:opacity-85', stampSolid())}
                               >
                                 <Plus class="size-3" aria-hidden="true" /> Create first page
                               </button>
@@ -1823,12 +1823,12 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
                                 type="button"
                                 onClick={() => goToSpread(spreadIdx)}
                                 class={cn(
-                                  'group w-full flex items-center gap-2.5 py-2.5 px-1.5 text-left transition-colors rounded-[5px]',
+                                  'group w-full flex items-center gap-2.5 py-2.5 px-1.5 text-left transition-colors rounded-[8px]',
                                   isIvory() ? 'hover:bg-neutral-900/[0.06]' : 'hover:bg-white/[0.06]',
                                 )}
                               >
-                                <span class={cn('font-mono text-[10.5px] tabular w-6 shrink-0', inkSubtle())}>
-                                  {String(idx + 1).padStart(2, '0')}
+                                <span class={cn('text-[12px] font-medium tabular-nums w-6 shrink-0', inkSubtle())}>
+                                  {idx + 1}.
                                 </span>
                                 <span class="flex-1 min-w-0">
                                   <span class="flex items-center gap-1.5 text-[13px] font-semibold truncate">
@@ -1837,7 +1837,7 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
                                     </Show>
                                     <span class="truncate">{note.title || 'Untitled note'}</span>
                                   </span>
-                                  <span class={cn('block font-mono text-[9.5px] uppercase tracking-[0.06em] mt-0.5 truncate', inkSubtle())}>
+                                  <span class={cn('block text-[11px] mt-0.5 truncate', inkSubtle())}>
                                     {note.subject} · {formatDate(note.updatedAt)}
                                   </span>
                                 </span>
@@ -1850,16 +1850,16 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
                     </div>
 
                     <div class={cn('mt-3 pt-2.5 border-t flex items-center justify-between', hairline())}>
-                      <span class={cn('font-mono text-[9.5px] uppercase tracking-[0.08em]', inkSubtle())}>
+                      <span class={cn('text-[11px]', inkSubtle())}>
                         Drag corners or press →
                       </span>
                       <Show when={orderedNotes().length > 0}>
                         <button
                           type="button"
                           onClick={() => goToSpread(2)}
-                          class="inline-flex items-center gap-1 font-mono text-[10.5px] font-semibold uppercase tracking-[0.08em] hover:underline"
+                          class="inline-flex items-center gap-1 text-[11.5px] font-semibold hover:underline"
                         >
-                          Open P.01 <ChevronRight class="size-3" aria-hidden="true" />
+                          Open Page 1 <ChevronRight class="size-3" aria-hidden="true" />
                         </button>
                       </Show>
                     </div>
@@ -1876,8 +1876,8 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
                       <div class={cn('relative flex flex-col justify-between md:h-full md:min-h-0 md:overflow-y-auto scroll-thin p-7 sm:p-8 lg:p-10 md:pl-12 border-b md:border-b-0 md:border-r', hairline())}>
                         <div>
                           <div class="flex items-center justify-between gap-2 mb-4">
-                            <span class={cn('font-mono text-[10px] uppercase tracking-[0.12em]', inkMuted())}>
-                              P.{String(spread() - 1).padStart(2, '0')} · {draft().subject || 'General'}
+                            <span class={cn('text-[11.5px] font-medium tabular-nums', inkMuted())}>
+                              Page {spread() - 1} · {draft().subject || 'General'}
                             </span>
                             <div class="flex items-center gap-1">
                               <button
@@ -1887,7 +1887,7 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
                                   appStore.getState().setNotePinned(note().id, !note().pinned)
                                 }}
                                 aria-label={note().pinned ? 'Unpin page' : 'Pin page'}
-                                class={cn('grid place-items-center size-7 rounded-[6px] border transition-colors', note().pinned ? stampSolid() : stampBox())}
+                                class={cn('grid place-items-center size-7 rounded-[8px] border transition-colors', note().pinned ? stampSolid() : stampBox())}
                               >
                                 <Show when={note().pinned} fallback={<PinOff class="size-3" aria-hidden="true" />}>
                                   <Pin class="size-3 fill-current" aria-hidden="true" />
@@ -1897,7 +1897,7 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
                                 type="button"
                                 onClick={copyNote}
                                 aria-label="Copy note"
-                                class={cn('grid place-items-center size-7 rounded-[6px] border transition-opacity hover:opacity-80', stampBox())}
+                                class={cn('grid place-items-center size-7 rounded-[8px] border transition-opacity hover:opacity-80', stampBox())}
                               >
                                 <Copy class="size-3" aria-hidden="true" />
                               </button>
@@ -1905,7 +1905,7 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
                                 type="button"
                                 onClick={exportNote}
                                 aria-label="Export note"
-                                class={cn('grid place-items-center size-7 rounded-[6px] border transition-opacity hover:opacity-80', stampBox())}
+                                class={cn('grid place-items-center size-7 rounded-[8px] border transition-opacity hover:opacity-80', stampBox())}
                               >
                                 <Download class="size-3" aria-hidden="true" />
                               </button>
@@ -1916,7 +1916,7 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
                                   props.onRequestDelete(note())
                                 }}
                                 aria-label="Delete page"
-                                class={cn('grid place-items-center size-7 rounded-[6px] border transition-opacity hover:opacity-80', stampBox())}
+                                class={cn('grid place-items-center size-7 rounded-[8px] border transition-opacity hover:opacity-80', stampBox())}
                               >
                                 <Trash2 class="size-3" aria-hidden="true" />
                               </button>
@@ -1926,11 +1926,11 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
                           <p
                             aria-hidden="true"
                             class={cn(
-                              'font-heading text-[80px] sm:text-[98px] lg:text-[112px] font-bold leading-[0.86] tracking-[-0.05em] tabular select-none mb-3',
+                              'font-heading text-[72px] sm:text-[90px] lg:text-[104px] font-bold leading-[0.88] tracking-[-0.04em] tabular-nums select-none mb-3',
                               isIvory() ? 'text-neutral-900/90' : 'text-white/90',
                             )}
                           >
-                            {String(spread() - 1).padStart(2, '0')}
+                            {spread() - 1}
                           </p>
 
                           <input
@@ -1947,7 +1947,7 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
 
                           <div class="mt-4 space-y-2.5">
                             <div class="flex items-center gap-2">
-                              <span class={cn('font-mono text-[9.5px] uppercase tracking-[0.1em] w-14 shrink-0', inkSubtle())}>
+                              <span class={cn('text-[11px] font-medium w-14 shrink-0', inkSubtle())}>
                                 Subject
                               </span>
                               <select
@@ -1975,7 +1975,7 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
                                   }
                                 }}
                                 aria-label="Note subject"
-                                class={cn('rounded-[5px] border px-2 py-1 font-mono text-[11px] outline-none', stampBox())}
+                                class={cn('rounded-[8px] border px-2 py-1 text-[11.5px] outline-none', stampBox())}
                               >
                                 <For each={subjectNames().includes(draft().subject) ? subjectNames() : [draft().subject, ...subjectNames()]}>
                                   {(s) => (
@@ -1987,7 +1987,7 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
                               </select>
                             </div>
                             <div class="flex items-center gap-2">
-                              <span class={cn('font-mono text-[9.5px] uppercase tracking-[0.1em] w-14 shrink-0 inline-flex items-center gap-1', inkSubtle())}>
+                              <span class={cn('text-[11px] font-medium w-14 shrink-0 inline-flex items-center gap-1', inkSubtle())}>
                                 <Tag class="size-2.5" aria-hidden="true" /> Tags
                               </span>
                               <input
@@ -1996,7 +1996,7 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
                                 placeholder="formula, chapter-1"
                                 aria-label="Note tags"
                                 class={cn(
-                                  'flex-1 min-w-0 bg-transparent font-mono text-[11px] outline-none border-b pb-0.5',
+                                  'flex-1 min-w-0 bg-transparent text-[11.5px] outline-none border-b pb-0.5',
                                   hairline(),
                                   isIvory() ? 'placeholder:text-neutral-400' : 'placeholder:text-neutral-500',
                                 )}
@@ -2009,10 +2009,10 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
                           {/* Live Page Outline (from H1/H2/H3 blocks) */}
                           <Show when={pageOutline().length > 0}>
                             <div>
-                              <p class={cn('font-mono text-[9.5px] uppercase tracking-[0.1em] mb-1.5', inkSubtle())}>
+                              <p class={cn('text-[11px] font-medium mb-1.5', inkSubtle())}>
                                 Outline
                               </p>
-                              <div class={cn('space-y-0.5 rounded-[7px] border p-2 max-h-[150px] overflow-y-auto scroll-thin', hairline(), isIvory() ? 'bg-neutral-900/[0.02]' : 'bg-white/[0.02]')}>
+                              <div class={cn('space-y-0.5 rounded-[10px] border p-2 max-h-[150px] overflow-y-auto scroll-thin', hairline(), isIvory() ? 'bg-neutral-900/[0.02]' : 'bg-white/[0.02]')}>
                                 <For each={pageOutline()}>
                                   {(entry) => (
                                     <button
@@ -2022,7 +2022,7 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
                                         editorApi?.focusBlock(entry.blockId)
                                       }}
                                       class={cn(
-                                        'w-full text-left text-[11.5px] truncate rounded-[4px] px-1.5 py-0.5 transition-colors',
+                                        'w-full text-left text-[11.5px] truncate rounded-[8px] px-1.5 py-0.5 transition-colors',
                                         entry.level === 2 && 'pl-3.5 opacity-85',
                                         entry.level === 3 && 'pl-6 opacity-70 text-[11px]',
                                         entry.level === 1 && 'font-semibold',
@@ -2040,7 +2040,7 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
                           {/* Linked [[Wiki Pages]] */}
                           <Show when={pageLinks().length > 0}>
                             <div>
-                              <p class={cn('font-mono text-[9.5px] uppercase tracking-[0.1em] mb-1.5', inkSubtle())}>
+                              <p class={cn('text-[11px] font-medium mb-1.5', inkSubtle())}>
                                 Linked Pages
                               </p>
                               <div class="flex flex-wrap gap-1.5">
@@ -2049,7 +2049,7 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
                                     <button
                                       type="button"
                                       onClick={() => openOrCreateWikiLink(linkTitle)}
-                                      class={cn('rounded-[5px] border px-2 py-0.5 font-mono text-[10px] hover:opacity-75 transition-opacity', stampBox())}
+                                      class={cn('rounded-[8px] border px-2 py-0.5 text-[11px] hover:opacity-75 transition-opacity', stampBox())}
                                     >
                                       ↗ {linkTitle}
                                     </button>
@@ -2062,7 +2062,7 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
                           {/* Backlinks (incoming [[links]]) */}
                           <Show when={backlinkInfo().backlinks.length > 0}>
                             <div>
-                              <p class={cn('font-mono text-[9.5px] uppercase tracking-[0.1em] mb-1.5', inkSubtle())}>
+                              <p class={cn('text-[11px] font-medium mb-1.5', inkSubtle())}>
                                 Backlinks · {backlinkInfo().backlinks.length}
                               </p>
                               <div class="flex flex-wrap gap-1.5">
@@ -2071,7 +2071,7 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
                                     <button
                                       type="button"
                                       onClick={() => jumpToNoteInBook(src.id)}
-                                      class={cn('rounded-[5px] border px-2 py-0.5 font-mono text-[10px] hover:opacity-75 transition-opacity truncate max-w-full', stampBox())}
+                                      class={cn('rounded-[8px] border px-2 py-0.5 text-[11px] hover:opacity-75 transition-opacity truncate max-w-full', stampBox())}
                                     >
                                       ↙ {src.title || 'Untitled note'}
                                     </button>
@@ -2084,13 +2084,13 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
                           {/* Unlinked Mentions with one-click + Link */}
                           <Show when={backlinkInfo().unlinkedMentions.length > 0}>
                             <div>
-                              <p class={cn('font-mono text-[9.5px] uppercase tracking-[0.1em] mb-1.5', inkSubtle())}>
+                              <p class={cn('text-[11px] font-medium mb-1.5', inkSubtle())}>
                                 Unlinked Mentions · {backlinkInfo().unlinkedMentions.length}
                               </p>
-                              <div class={cn('space-y-1 rounded-[7px] border p-2', hairline(), isIvory() ? 'bg-neutral-900/[0.02]' : 'bg-white/[0.02]')}>
+                              <div class={cn('space-y-1 rounded-[10px] border p-2', hairline(), isIvory() ? 'bg-neutral-900/[0.02]' : 'bg-white/[0.02]')}>
                                 <For each={backlinkInfo().unlinkedMentions}>
                                   {(src) => (
-                                    <div class="flex items-center justify-between gap-2 text-[11px]">
+                                    <div class="flex items-center justify-between gap-2 text-[11.5px]">
                                       <button
                                         type="button"
                                         onClick={() => jumpToNoteInBook(src.id)}
@@ -2101,7 +2101,7 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
                                       <button
                                         type="button"
                                         onClick={() => linkUnlinkedMention(src)}
-                                        class={cn('shrink-0 rounded-[4px] border px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.06em] hover:opacity-75 transition-opacity', stampBox())}
+                                        class={cn('shrink-0 rounded-[7px] border px-1.5 py-0.5 text-[10px] font-medium hover:opacity-75 transition-opacity', stampBox())}
                                       >
                                         + Link
                                       </button>
@@ -2114,7 +2114,7 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
 
                           {/* One-Click Notion Page Templates */}
                           <div>
-                            <p class={cn('font-mono text-[9.5px] uppercase tracking-[0.1em] mb-2', inkSubtle())}>
+                            <p class={cn('text-[11px] font-medium mb-2', inkSubtle())}>
                               Page Templates
                             </p>
                             <div class="flex flex-wrap gap-1.5">
@@ -2124,7 +2124,7 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
                                     type="button"
                                     title={tpl.description}
                                     onClick={() => applyTemplate(tpl)}
-                                    class={cn('rounded-[5px] border px-2 py-1 font-mono text-[10px] font-medium transition-opacity hover:opacity-75 active:scale-95', stampBox())}
+                                    class={cn('rounded-[8px] border px-2 py-1 text-[11px] font-medium transition-opacity hover:opacity-75 active:scale-95', stampBox())}
                                   >
                                     + {tpl.label}
                                   </button>
@@ -2137,11 +2137,11 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
                             <button
                               type="button"
                               onClick={() => goToSpread(spread() - 1)}
-                              class="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.08em] font-semibold hover:underline"
+                              class="inline-flex items-center gap-1 text-[11.5px] font-semibold hover:underline"
                             >
                               <ChevronLeft class="size-3" aria-hidden="true" /> Turn back
                             </button>
-                            <span class={cn('font-mono text-[9.5px] tabular', inkSubtle())}>
+                            <span class={cn('text-[11px] tabular-nums', inkSubtle())}>
                               Updated {formatDate(note().updatedAt)}
                             </span>
                           </div>
@@ -2162,7 +2162,7 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
                                   }}
                                   aria-pressed={pattern() === p ? 'true' : 'false'}
                                   class={cn(
-                                    'rounded-[4px] border px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.06em] transition-colors',
+                                    'rounded-[8px] border px-2 py-0.5 text-[10.5px] font-medium capitalize transition-colors',
                                     pattern() === p ? stampSolid() : stampBox(),
                                   )}
                                 >
@@ -2173,7 +2173,7 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
                           </div>
                           <span
                             class={cn(
-                              'inline-flex items-center gap-1 font-mono text-[9.5px] uppercase tracking-[0.1em] px-2 py-0.5 rounded-[4px] border transition-opacity',
+                              'inline-flex items-center gap-1 text-[10.5px] font-medium px-2 py-0.5 rounded-[8px] border transition-opacity',
                               savedFlash() ? stampSolid() : stampBox(),
                             )}
                           >
@@ -2197,13 +2197,13 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
                         />
 
                         <div class={cn('mt-3 pt-2.5 border-t flex items-center justify-between gap-2', hairline())}>
-                          <span class={cn('font-mono text-[9.5px] tabular', inkSubtle())}>
+                          <span class={cn('text-[11px] tabular-nums', inkSubtle())}>
                             {draft().content.trim() ? draft().content.trim().split(/\s+/).length : 0} words · {draft().content.length} chars
                           </span>
                           <button
                             type="button"
                             onClick={() => goToSpread(spread() + 1)}
-                            class="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.08em] font-semibold hover:underline"
+                            class="inline-flex items-center gap-1 text-[11.5px] font-semibold hover:underline"
                           >
                             {spread() === orderedNotes().length + 1 ? 'Close cover' : 'Turn page'}{' '}
                             <ChevronRight class="size-3" aria-hidden="true" />
@@ -2222,8 +2222,8 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
       {/* Bottom drafting-mat thumb scrubber ruler (visible inside a subject volume) */}
       <Show when={activeSubject()}>
         <div class="relative z-20 flex items-center gap-3 px-4 sm:px-6 py-2 border-t border-white/[0.07] bg-black/35 backdrop-blur-sm shrink-0">
-          <span class="font-mono text-[9.5px] uppercase tracking-[0.1em] text-white/45 shrink-0">
-            Thumb Flip
+          <span class="text-[11px] font-medium text-white/50 shrink-0">
+            Thumb flip
           </span>
           <input
             type="range"
@@ -2238,7 +2238,7 @@ export default function NotesBook(props: NotesBookProps): JSX.Element {
             aria-label="Scrub notebook pages"
             class="flex-1 min-w-0 h-1 accent-white cursor-pointer"
           />
-          <span class="font-mono text-[10px] tabular text-white/60 shrink-0 w-16 text-right">
+          <span class="text-[11px] tabular-nums text-white/60 shrink-0 w-16 text-right">
             {spread() + 1} / {totalSpreads()}
           </span>
         </div>

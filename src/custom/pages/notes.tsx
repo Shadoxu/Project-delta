@@ -312,7 +312,7 @@ export default function Notes(props?: { embedded?: boolean }): JSX.Element {
                                                                 {filtered().length} note{filtered().length === 1 ? '' : 's'}
                                                         </span>
                                                 </div>
-                                                <button onClick={createNote} class="inline-flex items-center gap-1 rounded-[6px] btn-tint-solid px-2.5 py-1 text-[11.5px] font-medium shrink-0">
+                                                <button onClick={createNote} class="inline-flex items-center gap-1 rounded-[10px] btn-tint-solid px-2.5 py-1 text-[11.5px] font-medium shrink-0">
                                                         <Plus class="size-3.5" aria-hidden="true" /> New
                                                 </button>
                                         </div>
@@ -322,7 +322,7 @@ export default function Notes(props?: { embedded?: boolean }): JSX.Element {
                                                 'w-full lg:w-[308px] shrink-0 flex flex-col overflow-hidden',
                                                 props?.embedded ? 'bg-white/[0.012]' : 'glass rounded-[14px] elev-1',
                                         )}>
-                                                <div class="p-3.5 border-b border-white/[0.075] space-y-2.5">
+                                                <div class="p-3.5 border-b border-white/[0.08] space-y-2.5">
                                                         <SearchInput value={query()} onInput={setQuery} placeholder="Search notes, tags…" />
                                                         <div class="flex items-center gap-1 flex-wrap">
                                                                 <For each={subjectFilters()}>
@@ -349,14 +349,14 @@ export default function Notes(props?: { embedded?: boolean }): JSX.Element {
                                                                                                 </Show>
                                                                                                 <div class="flex items-baseline justify-between gap-2">
                                                                                                         <p class={cn('font-heading text-[13.5px] font-semibold tracking-tight truncate', n.id === activeId() ? 'text-foreground' : 'text-foreground/90', n.pinned && 'pr-5')}>{n.title}</p>
-                                                                                                        <span class="font-mono text-[10.5px] tabular text-muted-foreground/80 shrink-0">{relTime(n.updatedAt)}</span>
+                                                                                                        <span class="text-[11px] tabular-nums text-muted-foreground/80 shrink-0">{relTime(n.updatedAt)}</span>
                                                                                                 </div>
                                                                                                 <p class="text-[12px] text-muted-foreground line-clamp-2 mt-1 leading-snug">{n.content || 'No content yet'}</p>
                                                                                                 <div class="flex items-center gap-1.5 flex-wrap mt-2 text-[11px] text-muted-foreground">
                                                                                                         <span class="font-medium text-foreground/75" style={subjectColorMap().get(n.subject) ? `color: ${subjectColorMap().get(n.subject)}` : undefined}>{n.subject}</span>
                                                                                                         <Show when={n.pinned}>
                                                                                                                 <span aria-hidden="true" class="text-white/20">·</span>
-                                                                                                                <span class="inline-flex items-center gap-1 text-foreground/80 font-mono text-[10.5px]">
+                                                                                                                <span class="inline-flex items-center gap-1 text-foreground/80 text-[11px]">
                                                                                                                         <Pin class="size-2.5" /> Pinned
                                                                                                                 </span>
                                                                                                         </Show>
@@ -364,7 +364,7 @@ export default function Notes(props?: { embedded?: boolean }): JSX.Element {
                                                                                                                 {(t) => (
                                                                                                                         <>
                                                                                                                                 <span aria-hidden="true" class="text-white/20">·</span>
-                                                                                                                                <span class="font-mono text-[10.5px] text-muted-foreground/80">#{t}</span>
+                                                                                                                                <span class="text-[11px] text-muted-foreground/80">#{t}</span>
                                                                                                                         </>
                                                                                                                 )}
                                                                                                         </For>
@@ -388,7 +388,7 @@ export default function Notes(props?: { embedded?: boolean }): JSX.Element {
                                                                                                                 }
                                                                                                         }}
                                                                                                         class={cn(
-                                                                                                                'absolute top-2.5 right-2.5 grid place-items-center size-5 rounded-[5px] transition-all',
+                                                                                                                'absolute top-2.5 right-2.5 grid place-items-center size-5 rounded-[8px] transition-all',
                                                                                                                 'opacity-100 lg:opacity-0 lg:group-hover:opacity-100',
                                                                                                                 n.pinned
                                                                                                                         ? 'bg-primary/20 text-primary'
@@ -407,6 +407,29 @@ export default function Notes(props?: { embedded?: boolean }): JSX.Element {
                                                                         title={query().trim() ? 'No matches' : 'No notes found'}
                                                                         hint={query().trim() ? `Nothing in your notes matches “${query().trim()}”.` : 'Create one to get started.'}
                                                                         icon={<StickyNote class="size-6" />}
+                                                                        cta={
+                                                                                <div class="flex items-center justify-center gap-2 flex-wrap">
+                                                                                        <button
+                                                                                                type="button"
+                                                                                                onClick={createNote}
+                                                                                                class="rounded-[10px] btn-tint-solid px-3.5 py-1.5 text-[12px] font-semibold inline-flex items-center gap-1"
+                                                                                        >
+                                                                                                <Plus class="size-3.5" aria-hidden="true" /> Create note
+                                                                                        </button>
+                                                                                        <Show when={Boolean(query().trim()) || subjectFilter() !== 'All'}>
+                                                                                                <button
+                                                                                                        type="button"
+                                                                                                        onClick={() => {
+                                                                                                                setQuery('')
+                                                                                                                setSubjectFilter('All')
+                                                                                                        }}
+                                                                                                        class="rounded-[10px] btn-surface-cta px-3.5 py-1.5 text-[12px] font-medium"
+                                                                                                >
+                                                                                                        Reset filters
+                                                                                                </button>
+                                                                                        </Show>
+                                                                                </div>
+                                                                        }
                                                                 />
                                                         </Show>
                                                 </div>
@@ -420,12 +443,25 @@ export default function Notes(props?: { embedded?: boolean }): JSX.Element {
                                                 <Show
                                                         when={active()}
                                                         fallback={
-                                                                <EmptyState title="No note selected" hint="Pick a note from the list or create a new one." icon={<FileText class="size-6" />} />
+                                                                <EmptyState
+                                                                        title="No note selected"
+                                                                        hint="Pick a note from the list or create a new one."
+                                                                        icon={<FileText class="size-6" />}
+                                                                        cta={
+                                                                                <button
+                                                                                        type="button"
+                                                                                        onClick={createNote}
+                                                                                        class="rounded-[10px] btn-tint-solid px-4 py-2 text-[12.5px] font-semibold inline-flex items-center gap-1.5"
+                                                                                >
+                                                                                        <Plus class="size-3.5" aria-hidden="true" /> Create note
+                                                                                </button>
+                                                                        }
+                                                                />
                                                         }
                                                 >
                                                         {(note) => (
                                                                 <>
-                                                                        <div class="flex items-center justify-between gap-2.5 px-6 py-4 border-b border-white/[0.075]">
+                                                                        <div class="flex items-center justify-between gap-2.5 px-6 py-4 border-b border-white/[0.08]">
                                                                                 <input
                                                                                         ref={(el) => (titleRef = el)}
                                                                                         value={draft().title}
@@ -451,7 +487,7 @@ export default function Notes(props?: { embedded?: boolean }): JSX.Element {
                                                                                 </IconButton>
                                                                                 <button
                                                                                         onClick={() => setConfirmDelete(true)}
-                                                                                        class="grid place-items-center size-8 rounded-[7px] btn-surface-cta text-muted-foreground hover:text-foreground"
+                                                                                        class="grid place-items-center size-8 rounded-[10px] btn-surface-cta text-muted-foreground hover:text-foreground"
                                                                                         aria-label="Delete note"
                                                                                 >
                                                                                         <Trash2 class="size-3.5" />
@@ -465,7 +501,7 @@ export default function Notes(props?: { embedded?: boolean }): JSX.Element {
                                                                                                         toast('Clipboard unavailable')
                                                                                                 }
                                                                                         }}
-                                                                                        class="grid place-items-center size-8 rounded-[7px] btn-surface-cta text-muted-foreground hover:text-foreground"
+                                                                                        class="grid place-items-center size-8 rounded-[10px] btn-surface-cta text-muted-foreground hover:text-foreground"
                                                                                         aria-label="Copy note"
                                                                                 >
                                                                                         <Copy class="size-3.5" />
@@ -481,21 +517,21 @@ export default function Notes(props?: { embedded?: boolean }): JSX.Element {
                                                                                                 URL.revokeObjectURL(url)
                                                                                                 toast('Exported as .txt')
                                                                                         }}
-                                                                                        class="grid place-items-center size-8 rounded-[7px] btn-surface-cta text-muted-foreground hover:text-foreground"
+                                                                                        class="grid place-items-center size-8 rounded-[10px] btn-surface-cta text-muted-foreground hover:text-foreground"
                                                                                         aria-label="Export note as text file"
                                                                                 >
                                                                                         <Download class="size-3.5" />
                                                                                 </button>
                                                                         </div>
 
-                                                                        <div class="flex items-center gap-4 px-6 py-2.5 border-b border-white/[0.075] bg-white/[0.01] flex-wrap">
+                                                                        <div class="flex items-center gap-4 px-6 py-2.5 border-b border-white/[0.08] bg-white/[0.01] flex-wrap">
                                                                                 <div class="flex items-center gap-2">
                                                                                         <span class="kicker">Subject</span>
                                                                                         <select
                                                                                                 value={draft().subject}
                                                                                                 onChange={(e) => setDraft((d) => ({ ...d, subject: e.currentTarget.value }))}
                                                                                                 aria-label="Note subject"
-                                                                                                class="rounded-[7px] bg-white/[0.04] border border-white/[0.09] px-2.5 py-1 text-[12px] outline-none focus:border-white/30"
+                                                                                                class="rounded-[10px] bg-white/[0.04] border border-white/[0.08] px-2.5 py-1 text-[12px] outline-none focus:border-white/30"
                                                                                         >
                                                                                                 <For each={subjectNames().includes(draft().subject) ? subjectNames() : [draft().subject, ...subjectNames()]}>
                                                                                                         {(s) => <option value={s} class="bg-card">{s}</option>}
@@ -510,7 +546,7 @@ export default function Notes(props?: { embedded?: boolean }): JSX.Element {
                                                                                                 onInput={(e) => setDraft((d) => ({ ...d, tags: e.currentTarget.value }))}
                                                                                                 placeholder="comma, separated, tags"
                                                                                                 aria-label="Note tags"
-                                                                                                class="flex-1 bg-transparent font-mono text-[11.5px] outline-none placeholder:text-muted-foreground/60"
+                                                                                                class="flex-1 bg-transparent text-[12px] outline-none placeholder:text-muted-foreground/60"
                                                                                         />
                                                                                 </div>
                                                                         </div>
@@ -530,7 +566,7 @@ export default function Notes(props?: { embedded?: boolean }): JSX.Element {
                                                                                 <div class="px-6 py-3 border-t border-white/[0.075] bg-white/[0.015] space-y-2.5 max-h-[168px] overflow-y-auto scroll-thin shrink-0">
                                                                                         <Show when={backlinkInfo().backlinks.length > 0}>
                                                                                                 <div>
-                                                                                                        <p class="font-mono text-[10px] uppercase tracking-[0.09em] text-muted-foreground mb-1.5">
+                                                                                                        <p class="text-[11px] font-medium text-muted-foreground mb-1.5">
                                                                                                                 Linked Mentions · {backlinkInfo().backlinks.length}
                                                                                                         </p>
                                                                                                         <div class="flex flex-wrap gap-1.5">
@@ -539,7 +575,7 @@ export default function Notes(props?: { embedded?: boolean }): JSX.Element {
                                                                                                                                 <button
                                                                                                                                         type="button"
                                                                                                                                         onClick={() => openNote(src.id)}
-                                                                                                                                        class="inline-flex items-center gap-1 rounded-[5px] border border-white/[0.12] bg-white/[0.04] hover:bg-white/[0.1] px-2 py-0.5 font-mono text-[10.5px] text-foreground/90 transition-colors"
+                                                                                                                                        class="inline-flex items-center gap-1 rounded-[8px] border border-white/[0.09] bg-white/[0.04] hover:bg-white/[0.1] px-2 py-0.5 text-[11px] text-foreground/90 transition-colors"
                                                                                                                                 >
                                                                                                                                         ↙ {src.title || 'Untitled note'}
                                                                                                                                 </button>
@@ -550,13 +586,13 @@ export default function Notes(props?: { embedded?: boolean }): JSX.Element {
                                                                                         </Show>
                                                                                         <Show when={backlinkInfo().unlinkedMentions.length > 0}>
                                                                                                 <div>
-                                                                                                        <p class="font-mono text-[10px] uppercase tracking-[0.09em] text-muted-foreground mb-1.5">
+                                                                                                        <p class="text-[11px] font-medium text-muted-foreground mb-1.5">
                                                                                                                 Unlinked Mentions · {backlinkInfo().unlinkedMentions.length}
                                                                                                         </p>
                                                                                                         <div class="flex flex-wrap gap-1.5">
                                                                                                                 <For each={backlinkInfo().unlinkedMentions}>
                                                                                                                         {(src) => (
-                                                                                                                                <span class="inline-flex items-center gap-1 rounded-[5px] border border-dashed border-white/[0.16] bg-white/[0.025] pl-2 pr-1 py-0.5 font-mono text-[10.5px] text-muted-foreground">
+                                                                                                                                <span class="inline-flex items-center gap-1 rounded-[8px] border border-dashed border-white/[0.14] bg-white/[0.025] pl-2 pr-1 py-0.5 text-[11px] text-muted-foreground">
                                                                                                                                         <button
                                                                                                                                                 type="button"
                                                                                                                                                 onClick={() => openNote(src.id)}
@@ -567,7 +603,7 @@ export default function Notes(props?: { embedded?: boolean }): JSX.Element {
                                                                                                                                         <button
                                                                                                                                                 type="button"
                                                                                                                                                 onClick={() => handleLinkMention(src.id)}
-                                                                                                                                                class="rounded-[3px] border border-white/[0.14] bg-white/[0.06] hover:bg-white/[0.16] px-1 py-0 text-[9px] uppercase tracking-[0.05em] text-foreground transition-colors"
+                                                                                                                                                class="rounded-[7px] border border-white/[0.12] bg-white/[0.06] hover:bg-white/[0.16] px-1.5 py-0 text-[10px] font-medium text-foreground transition-colors"
                                                                                                                                         >
                                                                                                                                                 + Link
                                                                                                                                         </button>
@@ -579,7 +615,7 @@ export default function Notes(props?: { embedded?: boolean }): JSX.Element {
                                                                                         </Show>
                                                                                 </div>
                                                                         </Show>
-                                                                        <div class="px-6 py-2.5 border-t border-white/[0.075] bg-white/[0.01] font-mono text-[11px] tabular text-muted-foreground flex items-center gap-4 shrink-0">
+                                                                        <div class="px-6 py-2.5 border-t border-white/[0.075] bg-white/[0.01] text-[11.5px] tabular-nums text-muted-foreground flex items-center gap-4 shrink-0">
                                                                                 <span>{draft().content.length} chars</span>
                                                                                 <span aria-hidden="true" class="text-white/20">·</span>
                                                                                 <span>{draft().content.trim() ? draft().content.trim().split(/\s+/).length : 0} words</span>
@@ -587,14 +623,14 @@ export default function Notes(props?: { embedded?: boolean }): JSX.Element {
                                                                                         <button
                                                                                                 type="button"
                                                                                                 onClick={() => setBacklinksOpen((v) => !v)}
-                                                                                                class="rounded-[4px] border border-white/[0.1] bg-white/[0.03] hover:bg-white/[0.09] px-2 py-0.5 text-[10px] uppercase tracking-[0.06em] text-muted-foreground hover:text-foreground transition-colors"
+                                                                                                class="rounded-[8px] border border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.09] px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground hover:text-foreground transition-colors"
                                                                                         >
                                                                                                 {backlinkInfo().backlinks.length} backlinks · {backlinkInfo().unlinkedMentions.length} unlinked
                                                                                         </button>
                                                                                         <button
                                                                                                 type="button"
                                                                                                 onClick={() => handleOpenNoteFromView(note().id, 'book')}
-                                                                                                class="rounded-[4px] border border-white/[0.1] bg-white/[0.03] hover:bg-white/[0.09] px-2 py-0.5 text-[10px] uppercase tracking-[0.06em] text-muted-foreground hover:text-foreground transition-colors"
+                                                                                                class="rounded-[8px] border border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.09] px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground hover:text-foreground transition-colors"
                                                                                         >
                                                                                                 Open in Book
                                                                                         </button>
@@ -610,10 +646,10 @@ export default function Notes(props?: { embedded?: boolean }): JSX.Element {
                                 <Show when={editorOpen() && active()}>
                                         {(note) => (
                                                 <GlassCard class={cn('lg:hidden absolute inset-0 z-20 flex flex-col overflow-hidden', props?.embedded ? 'rounded-none border-0' : 'rounded-[14px]')}>
-                                                        <div class="flex items-center gap-2 p-3 border-b border-border">
+                                                        <div class="flex items-center gap-2 p-3 border-b border-white/[0.08]">
                                                                 <button
                                                                         onClick={closeEditor}
-                                                                        class="grid place-items-center size-9 rounded-lg bg-white/[0.05] ring-1 ring-inset ring-white/[0.08] text-muted-foreground hover:text-foreground hover:bg-white/[0.1] shrink-0"
+                                                                        class="grid place-items-center size-9 rounded-[10px] bg-white/[0.05] border border-white/[0.08] text-muted-foreground hover:text-foreground hover:bg-white/[0.1] shrink-0"
                                                                         aria-label="Back to notes list"
                                                                 >
                                                                         <ChevronLeft class="size-4" />
@@ -631,7 +667,7 @@ export default function Notes(props?: { embedded?: boolean }): JSX.Element {
                                                                 </span>
                                                                 <button
                                                                         onClick={() => setConfirmDelete(true)}
-                                                                        class="grid place-items-center size-9 rounded-lg bg-white/[0.05] ring-1 ring-inset ring-white/[0.08] text-muted-foreground hover:text-foreground hover:bg-white/[0.1] shrink-0"
+                                                                        class="grid place-items-center size-9 rounded-[10px] bg-white/[0.05] ring-1 ring-inset ring-white/[0.08] text-muted-foreground hover:text-foreground hover:bg-white/[0.1] shrink-0"
                                                                         aria-label="Delete note"
                                                                 >
                                                                         <Trash2 class="size-4" />
@@ -644,7 +680,7 @@ export default function Notes(props?: { embedded?: boolean }): JSX.Element {
                                                                                 value={draft().subject}
                                                                                 onChange={(e) => setDraft((d) => ({ ...d, subject: e.currentTarget.value }))}
                                                                                 aria-label="Note subject"
-                                                                                class="rounded-lg bg-white/5 border border-border px-2.5 py-1.5 text-xs outline-none"
+                                                                                class="rounded-[10px] bg-white/5 border border-border px-2.5 py-1.5 text-xs outline-none"
                                                                         >
                                                                                 <For each={subjectNames().includes(draft().subject) ? subjectNames() : [draft().subject, ...subjectNames()]}>
                                                                                         {(s) => <option value={s} class="bg-card">{s}</option>}
@@ -672,7 +708,7 @@ export default function Notes(props?: { embedded?: boolean }): JSX.Element {
                                                         <div class="px-4 py-2.5 border-t border-border text-[12px] text-muted-foreground flex items-center gap-3">
                                                                 <button
                                                                         onClick={() => appStore.getState().setNotePinned(note().id, !note().pinned)}
-                                                                        class={cn('flex items-center gap-1.5 rounded-lg px-2.5 py-1 border transition-colors', note().pinned ? 'btn-tint-soft border-transparent' : 'bg-white/[0.05] border-border text-muted-foreground hover:text-foreground')}
+                                                                        class={cn('flex items-center gap-1.5 rounded-[10px] px-2.5 py-1 border transition-colors', note().pinned ? 'btn-tint-soft border-transparent' : 'bg-white/[0.05] border-border text-muted-foreground hover:text-foreground')}
                                                                         aria-label={note().pinned ? 'Unpin note' : 'Pin note'}
                                                                 >
                                                                         <Show when={note().pinned} fallback={<PinOff class="size-3" />}>
@@ -703,12 +739,12 @@ export default function Notes(props?: { embedded?: boolean }): JSX.Element {
                                         tabindex="-1"
                                 >
                                         <div
-                                                class="w-[min(400px,92vw)] glass-strong rounded-2xl elev-3 p-5"
+                                                class="w-[min(400px,92vw)] glass-strong rounded-[14px] elev-3 p-5"
                                                 onClick={(e) => e.stopPropagation()}
                                                 role="presentation"
                                         >
                                                 <div class="flex items-start gap-3">
-                                                        <span class="grid place-items-center size-10 rounded-xl bg-white/5 border border-border text-muted-foreground shrink-0">
+                                                        <span class="grid place-items-center size-10 rounded-[10px] bg-white/5 border border-white/[0.08] text-muted-foreground shrink-0">
                                                                 <Trash2 class="size-4" />
                                                         </span>
                                                         <div class="min-w-0">
@@ -720,13 +756,13 @@ export default function Notes(props?: { embedded?: boolean }): JSX.Element {
                                                         <button
                                                                 ref={(el) => (cancelRef = el)}
                                                                 onClick={() => setConfirmDelete(false)}
-                                                                class="rounded-lg px-4 py-2 text-xs font-medium text-muted-foreground hover:text-foreground bg-white/[0.06] ring-1 ring-inset ring-white/[0.08] hover:bg-white/[0.11] transition-colors"
+                                                                class="rounded-[10px] px-4 py-2 text-xs font-medium text-muted-foreground hover:text-foreground bg-white/[0.06] border border-white/[0.08] hover:bg-white/[0.11] transition-colors"
                                                         >
                                                                 Cancel
                                                         </button>
                                                         <button
                                                                 onClick={doDelete}
-                                                                class="rounded-lg px-4 py-2 text-xs font-semibold btn-tint-solid transition-opacity"
+                                                                class="rounded-[10px] px-4 py-2 text-xs font-semibold btn-tint-solid transition-opacity"
                                                         >
                                                                 Delete note
                                                         </button>

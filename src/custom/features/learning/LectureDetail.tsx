@@ -309,7 +309,7 @@ export default function LectureDetail(props: LectureDetailProps): JSX.Element {
                                                                         <button
                                                                                 type="button"
                                                                                 onClick={onCompleted}
-                                                                                class={cn('flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold hover:opacity-90 transition-opacity whitespace-nowrap shrink-0', focusRing)}
+                                                                                class={cn('flex items-center gap-1.5 rounded-[10px] px-3 py-1.5 text-xs font-semibold hover:opacity-90 transition-opacity whitespace-nowrap shrink-0', focusRing)}
                                                                                 style="background: var(--tint-signal); color: var(--tint-signal-foreground)"
                                                                         >
                                                                                 <Check class="size-3.5" aria-hidden="true" /> Mark complete (+XP)
@@ -336,7 +336,7 @@ export default function LectureDetail(props: LectureDetailProps): JSX.Element {
                                                         <button
                                                                 type="button"
                                                                 disabled
-                                                                class="flex min-w-0 cursor-not-allowed flex-col rounded-xl border border-dashed border-white/15 px-3 py-2 text-left opacity-50"
+                                                                class="flex min-w-0 cursor-not-allowed flex-col rounded-[12px] border border-dashed border-white/[0.11] px-3 py-2 text-left opacity-50"
                                                         >
                                                                 <span class="text-[12px] uppercase tracking-wider text-muted-foreground">Previous</span>
                                                                 <span class="mt-0.5 text-[13px] text-muted-foreground">Start of the course</span>
@@ -347,7 +347,7 @@ export default function LectureDetail(props: LectureDetailProps): JSX.Element {
                                                         <button
                                                                 type="button"
                                                                 onClick={() => onNavigate(prev)}
-                                                                class={cn('flex min-w-0 flex-col rounded-xl border border-border bg-white/[0.03] px-3 py-2 text-left transition-colors hover:bg-white/[0.08]', focusRing)}
+                                                                class={cn('flex min-w-0 flex-col rounded-[12px] border border-border bg-white/[0.03] px-3 py-2 text-left transition-colors hover:bg-white/[0.08]', focusRing)}
                                                         >
                                                                 <span class="flex items-center gap-1 text-[12px] uppercase tracking-wider text-muted-foreground">
                                                                         <ChevronLeft class="size-3 shrink-0" aria-hidden="true" /> Previous
@@ -364,7 +364,7 @@ export default function LectureDetail(props: LectureDetailProps): JSX.Element {
                                                         <button
                                                                 type="button"
                                                                 disabled
-                                                                class="flex min-w-0 cursor-not-allowed flex-col rounded-xl border border-dashed border-white/15 px-3 py-2 text-right opacity-50"
+                                                                class="flex min-w-0 cursor-not-allowed flex-col rounded-[12px] border border-dashed border-white/[0.11] px-3 py-2 text-right opacity-50"
                                                         >
                                                                 <span class="text-[12px] uppercase tracking-wider text-muted-foreground">Next</span>
                                                                 <span class="mt-0.5 text-[13px] text-muted-foreground">End of the course</span>
@@ -375,7 +375,7 @@ export default function LectureDetail(props: LectureDetailProps): JSX.Element {
                                                         <button
                                                                 type="button"
                                                                 onClick={() => onNavigate(next)}
-                                                                class={cn('flex min-w-0 flex-col rounded-xl border border-border bg-white/[0.03] px-3 py-2 text-right transition-colors hover:bg-white/[0.08]', focusRing)}
+                                                                class={cn('flex min-w-0 flex-col rounded-[12px] border border-border bg-white/[0.03] px-3 py-2 text-right transition-colors hover:bg-white/[0.08]', focusRing)}
                                                         >
                                                                 <span class="flex items-center justify-end gap-1 text-[12px] uppercase tracking-wider text-muted-foreground">
                                                                         Next <ChevronRight class="size-3 shrink-0" aria-hidden="true" />
@@ -400,7 +400,7 @@ export default function LectureDetail(props: LectureDetailProps): JSX.Element {
                                         <button
                                                 type="button"
                                                 onClick={addLectureNote}
-                                                class={cn('self-start flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-opacity hover:opacity-90 whitespace-nowrap', focusRing)}
+                                                class={cn('self-start flex items-center gap-1.5 rounded-[10px] px-3.5 py-1.5 text-xs font-semibold transition-opacity hover:opacity-90 whitespace-nowrap', focusRing)}
                                                 style="background: var(--tint-signal); color: var(--tint-signal-foreground)"
                                         >
                                                 <Plus class="size-3.5" aria-hidden="true" /> Add note for this lecture
@@ -411,7 +411,7 @@ export default function LectureDetail(props: LectureDetailProps): JSX.Element {
                                                         <ul class="flex flex-col gap-1.5">
                                                                 <For each={lectureNotes().slice(0, 5)}>
                                                                         {(n) => (
-                                                                                <li class="min-w-0 rounded-xl surface-well px-3 py-2">
+                                                                                <li class="min-w-0 rounded-[12px] surface-well px-3 py-2">
                                                                                         <p class="truncate text-[13px] font-medium">{n.title}</p>
                                                                                         <p class="mt-0.5 text-[12px] text-muted-foreground">
                                                                                                 {n.content.trim() ? 'Has content' : 'Empty — open in Notes to write'} · {timeAgo(n.updatedAt)}
@@ -448,12 +448,12 @@ export default function LectureDetail(props: LectureDetailProps): JSX.Element {
                                                                 type="text"
                                                                 placeholder="Label (optional)"
                                                                 aria-label="Bookmark label"
-                                                                class="h-8 min-w-0 flex-1 rounded-lg border border-border bg-white/5 px-3 text-[13px] text-foreground placeholder:text-muted-foreground/60 outline-none transition-all focus:border-white/25 focus:ring-2 focus:ring-white/10"
+                                                                class="h-8 min-w-0 flex-1 rounded-[10px] border border-border bg-white/5 px-3 text-[13px] text-foreground placeholder:text-muted-foreground/60 outline-none transition-all focus:border-white/25 focus:ring-2 focus:ring-white/10"
                                                         />
                                                         <button
                                                                 type="button"
                                                                 onClick={addBm}
-                                                                class={cn('flex shrink-0 items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold tabular transition-opacity hover:opacity-90 whitespace-nowrap', focusRing)}
+                                                                class={cn('flex shrink-0 items-center gap-1.5 rounded-[10px] px-3.5 py-1.5 text-xs font-semibold tabular transition-opacity hover:opacity-90 whitespace-nowrap', focusRing)}
                                                                 style="background: var(--tint-signal); color: var(--tint-signal-foreground)"
                                                         >
                                                                 <Bookmark class="size-3.5" aria-hidden="true" /> {fmtClock(pPos())}
@@ -470,7 +470,7 @@ export default function LectureDetail(props: LectureDetailProps): JSX.Element {
                                                                                                         type="button"
                                                                                                         onClick={() => doSeek(bm.positionSec)}
                                                                                                         title={`Jump to ${fmtClock(bm.positionSec)}`}
-                                                                                                        class={cn('flex min-w-0 flex-1 items-center justify-between gap-2 rounded-xl surface-well px-3 py-2 transition-colors hover:bg-white/[0.08]', focusRing)}
+                                                                                                        class={cn('flex min-w-0 flex-1 items-center justify-between gap-2 rounded-[12px] surface-well px-3 py-2 transition-colors hover:bg-white/[0.08]', focusRing)}
                                                                                                 >
                                                                                                         <span class="truncate text-[13px] font-medium">{bm.label}</span>
                                                                                                         <span class="shrink-0 tabular text-[12px] text-muted-foreground">{fmtClock(bm.positionSec)}</span>
@@ -479,7 +479,7 @@ export default function LectureDetail(props: LectureDetailProps): JSX.Element {
                                                                                                         type="button"
                                                                                                         onClick={() => removeBookmark(sessionLecture.id, bm.id)}
                                                                                                         aria-label={`Remove bookmark ${bm.label}`}
-                                                                                                        class={cn('grid size-8 shrink-0 place-items-center rounded-lg surface-well text-muted-foreground transition-colors hover:bg-white/10 hover:text-foreground', focusRing)}
+                                                                                                        class={cn('grid size-8 shrink-0 place-items-center rounded-[8px] surface-well text-muted-foreground transition-colors hover:bg-white/10 hover:text-foreground', focusRing)}
                                                                                                 >
                                                                                                         <X class="size-3.5" aria-hidden="true" />
                                                                                                 </button>

@@ -4,8 +4,8 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-heading: 'Plus Jakarta Sans', system-ui, sans-serif;
-  --font-sans: 'DM Sans', system-ui, sans-serif;
+  --font-heading: 'Red Hat Display', system-ui, sans-serif;
+  --font-sans: 'Red Hat Text', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
   --color-background: var(--background);
@@ -48,7 +48,7 @@
 
 :root {
   color-scheme: dark;
-  --radius: 0.5rem;
+  --radius: 0.875rem;
 
   /* Pure monochrome black ground (#0a0a0a) */
   --background: oklch(0.105 0 0);
@@ -87,8 +87,8 @@
   --tint-wash: oklch(1 0 0 / 6.5%);
   --tint-ring: oklch(1 0 0 / 78%);
 
-  --border: oklch(1 0 0 / 9%);
-  --input: oklch(1 0 0 / 14%);
+  --border: oklch(1 0 0 / 0.08);
+  --input: oklch(1 0 0 / 0.11);
   --ring: oklch(1 0 0);
 
   /* Chart palette — strict monochrome ladder */
@@ -192,129 +192,125 @@ html[data-tint='violet'] {
 }
 
 @layer utilities {
-  /* Tier 2 — Standard crisp architectural dark surface (single-elevation,
-     no muddy blur haze on static tiles). */
+  /* Flat matte dark surface — crisp hairline contours, no muddy haze */
   .glass {
-    background: linear-gradient(
-      180deg,
-      color-mix(in oklab, var(--card) 96%, oklch(1 0 0) 2%),
-      color-mix(in oklab, var(--card) 94%, oklch(0 0 0) 4%)
-    );
+    background: oklch(0.145 0 0);
   }
   .glass-strong {
-    background: color-mix(in oklab, oklch(0.175 0 0) 97%, transparent);
+    background: color-mix(in oklab, oklch(0.155 0 0) 97%, transparent);
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
   }
 
-  /* Tier 3 — Focal / Hero surface with crisp top specular lip + gentle wash */
+  /* Elevated instrument / focal panel — flat step with soft contour */
   .glass-focal {
-    background:
-      radial-gradient(85% 95% at 94% -12%, var(--tint-wash), transparent 58%),
-      linear-gradient(180deg, oklch(0.188 0 0), oklch(0.152 0 0));
-    box-shadow:
-      inset 0 1px 0 oklch(1 0 0 / 0.15),
-      0 0 0 1px oklch(1 0 0 / 0.115),
-      0 10px 28px -18px oklch(0 0 0 / 0.65);
+    background: oklch(0.162 0 0);
+    box-shadow: 0 0 0 1px oklch(1 0 0 / 0.11);
   }
 
   /* Tier 1 — Quiet recessed surface for subtle inset inputs & tracks */
   .surface-well {
-    background: oklch(0.125 0 0 / 0.85);
-    box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.065);
+    background: oklch(0.118 0 0);
+    box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.07);
   }
 
-  /* Swiss typographic kicker — disciplined mono micro-label */
+  /* Quiet section label in the body typeface (no uppercase mono shouting) */
   .kicker {
-    font-family: var(--font-mono, ui-monospace, monospace);
-    font-size: 10.5px;
+    font-family: var(--font-sans, 'Red Hat Text', system-ui, sans-serif);
+    font-size: 12.5px;
     font-weight: 500;
-    line-height: 1.2;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: color-mix(in oklab, var(--muted-foreground) 90%, transparent);
+    line-height: 1.3;
+    letter-spacing: 0;
+    text-transform: none;
+    color: color-mix(in oklab, var(--muted-foreground) 94%, transparent);
   }
 
-  /* Inner desktop workspace canvas with whisper-quiet top luminance */
+  /* Pure flat dark matte workspace ground */
   .canvas-surface {
-    background:
-      radial-gradient(58% 24% at 50% 0%, color-mix(in oklab, var(--tint-wash) 75%, transparent), transparent 70%),
-      oklch(0.112 0 0);
+    background: oklch(0.105 0 0);
   }
 
-  /* Single-elevation contour system — crisp hairlines over muddy shadows */
+  /* Single-elevation contour system — soft 1px contours */
   .elev-1 {
-    box-shadow:
-      inset 0 1px 0 oklch(1 0 0 / 0.065),
-      0 0 0 1px oklch(1 0 0 / 0.078),
-      0 1px 2px oklch(0 0 0 / 0.2);
+    box-shadow: 0 0 0 1px oklch(1 0 0 / 0.08);
   }
   .elev-2 {
     box-shadow:
-      inset 0 1px 0 oklch(1 0 0 / 0.095),
-      0 0 0 1px oklch(1 0 0 / 0.1),
-      0 12px 32px -14px oklch(0 0 0 / 0.62);
+      inset 0 1px 0 oklch(1 0 0 / 0.06),
+      0 0 0 1px oklch(1 0 0 / 0.09),
+      0 12px 32px -14px oklch(0 0 0 / 0.58);
   }
   .elev-3 {
     box-shadow:
-      inset 0 1px 0 oklch(1 0 0 / 0.12),
-      0 0 0 1px oklch(1 0 0 / 0.12),
-      0 24px 64px -18px oklch(0 0 0 / 0.78);
+      inset 0 1px 0 oklch(1 0 0 / 0.08),
+      0 0 0 1px oklch(1 0 0 / 0.11),
+      0 24px 64px -18px oklch(0 0 0 / 0.74);
   }
 
   /* Shared tint-reactive button & filter primitives */
   .btn-tint-solid {
     background: var(--tint-signal);
     color: var(--tint-signal-foreground);
-    box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.28), 0 1px 2px oklch(0 0 0 / 0.24);
-    transition: opacity 0.16s cubic-bezier(0.16, 1, 0.3, 1), transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: opacity 0.16s cubic-bezier(0.23, 1, 0.32, 1), transform 0.14s cubic-bezier(0.23, 1, 0.32, 1);
   }
-  .btn-tint-solid:hover:not(:disabled) {
-    opacity: 0.91;
+  @media (hover: hover) and (pointer: fine) {
+    .btn-tint-solid:hover:not(:disabled) {
+      opacity: 0.9;
+    }
   }
   .btn-tint-solid:active:not(:disabled) {
-    transform: scale(0.985);
+    transform: scale(0.97);
   }
-  /* Tactile secondary instrument CTA — crisp contrast without stealing primary focus */
+  /* Tactile secondary instrument CTA — soft 1px contour */
   .btn-instrument {
-    background: oklch(1 0 0 / 0.09);
+    background: oklch(1 0 0 / 0.075);
     color: var(--foreground);
-    box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.16), inset 0 0 0 1px oklch(1 0 0 / 0.24);
-    transition: background-color 0.16s cubic-bezier(0.16, 1, 0.3, 1), color 0.16s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.16s cubic-bezier(0.16, 1, 0.3, 1), transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.16);
+    transition: background-color 0.16s cubic-bezier(0.23, 1, 0.32, 1), color 0.16s cubic-bezier(0.23, 1, 0.32, 1), transform 0.14s cubic-bezier(0.23, 1, 0.32, 1);
   }
-  .btn-instrument:hover:not(:disabled) {
-    background: var(--tint-signal);
-    color: var(--tint-signal-foreground);
-    box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.28);
+  @media (hover: hover) and (pointer: fine) {
+    .btn-instrument:hover:not(:disabled) {
+      background: var(--tint-signal);
+      color: var(--tint-signal-foreground);
+      box-shadow: none;
+    }
   }
   .btn-instrument:active:not(:disabled) {
-    transform: scale(0.985);
+    transform: scale(0.97);
   }
   .btn-tint-soft {
     background: color-mix(in oklab, var(--tint-signal) 13%, transparent);
     color: var(--tint-signal);
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--tint-signal) 28%, transparent);
-    transition: background-color 0.16s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.16s cubic-bezier(0.16, 1, 0.3, 1), color 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--tint-signal) 24%, transparent);
+    transition: background-color 0.16s cubic-bezier(0.23, 1, 0.32, 1), color 0.16s cubic-bezier(0.23, 1, 0.32, 1), transform 0.14s cubic-bezier(0.23, 1, 0.32, 1);
   }
-  .btn-tint-soft:hover:not(:disabled) {
-    background: color-mix(in oklab, var(--tint-signal) 20%, transparent);
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--tint-signal) 42%, transparent);
+  @media (hover: hover) and (pointer: fine) {
+    .btn-tint-soft:hover:not(:disabled) {
+      background: color-mix(in oklab, var(--tint-signal) 20%, transparent);
+      box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--tint-signal) 36%, transparent);
+    }
+  }
+  .btn-tint-soft:active:not(:disabled) {
+    transform: scale(0.97);
   }
   .btn-surface-cta {
-    background: oklch(1 0 0 / 0.045);
+    background: transparent;
     color: var(--foreground);
-    box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.07), inset 0 0 0 1px oklch(1 0 0 / 0.11);
-    transition: background-color 0.16s cubic-bezier(0.16, 1, 0.3, 1), color 0.16s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.13);
+    transition: background-color 0.16s cubic-bezier(0.23, 1, 0.32, 1), color 0.16s cubic-bezier(0.23, 1, 0.32, 1), transform 0.14s cubic-bezier(0.23, 1, 0.32, 1);
   }
   .group:hover .btn-surface-cta {
-    background: oklch(1 0 0 / 0.095);
-    box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.12), inset 0 0 0 1px oklch(1 0 0 / 0.2);
+    background: oklch(1 0 0 / 0.08);
+    box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.19);
   }
   .btn-surface-cta:hover:not(:disabled),
   .btn-surface-cta:focus-visible {
     background: var(--tint-signal) !important;
     color: var(--tint-signal-foreground) !important;
-    box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.28) !important;
+    box-shadow: none !important;
+  }
+  .btn-surface-cta:active:not(:disabled) {
+    transform: scale(0.97);
   }
   .scroll-fade-r {
     mask-image: linear-gradient(to right, black calc(100% - 28px), transparent 100%);
@@ -325,23 +321,17 @@ html[data-tint='violet'] {
     text-wrap: balance;
   }
 
-  /* Lecture thumbnails — monochrome technical monograph drafting sheet */
+  /* Lecture thumbnails — clean dark tinted surface without graph-paper lines */
   .thumb-surface {
     background-color: oklch(0.128 0 0);
     background-image:
       radial-gradient(90% 95% at 96% 4%, color-mix(in oklab, var(--thumb-color, var(--tint-signal)) 16%, transparent), transparent 60%),
-      linear-gradient(180deg, oklch(1 0 0 / 0.03) 0%, transparent 42%, oklch(0.05 0 0 / 0.72) 100%),
-      linear-gradient(to right, oklch(1 0 0 / 0.032) 1px, transparent 1px),
-      linear-gradient(to bottom, oklch(1 0 0 / 0.032) 1px, transparent 1px),
-      linear-gradient(to right, oklch(1 0 0 / 0.055) 1px, transparent 1px),
-      linear-gradient(to bottom, oklch(1 0 0 / 0.055) 1px, transparent 1px);
-    background-size: 100% 100%, 100% 100%, 20px 20px, 20px 20px, 100px 100px, 100px 100px;
+      linear-gradient(180deg, oklch(1 0 0 / 0.03) 0%, transparent 42%, oklch(0.05 0 0 / 0.72) 100%);
   }
 
-  /* Precision blueprint dot grid */
+  /* Plain dark recessed surface (replaces dot-grid texture) */
   .dot-grid {
-    background-image: radial-gradient(circle, oklch(1 0 0 / 0.08) 1px, transparent 1px);
-    background-size: 18px 18px;
+    background-image: none;
   }
 
   /* Ambient page glow — soft tint-reactive atmospheric top wash */
@@ -373,9 +363,9 @@ html[data-tint='violet'] {
   .card-hover:hover {
     transform: translateY(-1.5px);
     box-shadow:
-      inset 0 1px 0 oklch(1 0 0 / 0.13),
-      0 0 0 1px oklch(1 0 0 / 0.16),
-      0 10px 24px -14px oklch(0 0 0 / 0.6);
+      inset 0 1px 0 oklch(1 0 0 / 0.1),
+      0 0 0 1px oklch(1 0 0 / 0.13),
+      0 10px 24px -14px oklch(0 0 0 / 0.56);
   }
   /* Quiet contour highlight for non-navigating static tiles */
   .card-edge-hover {
@@ -383,9 +373,9 @@ html[data-tint='violet'] {
   }
   .card-edge-hover:hover {
     box-shadow:
-      inset 0 1px 0 oklch(1 0 0 / 0.1),
-      0 0 0 1px oklch(1 0 0 / 0.125),
-      0 1px 2px oklch(0 0 0 / 0.22);
+      inset 0 1px 0 oklch(1 0 0 / 0.08),
+      0 0 0 1px oklch(1 0 0 / 0.105),
+      0 1px 2px oklch(0 0 0 / 0.2);
   }
 
   /* Scrollbars are permanently hidden across all components, pages, and widgets
@@ -419,10 +409,9 @@ html[data-tint='violet'] {
     font-variant-numeric: tabular-nums;
   }
 
-  /* Plus Jakarta Sans uses a narrow space glyph; give headings crisp word
-     separation when paired with tight tracking and the default 0.9 UI scale. */
+  /* Red Hat Display headings: balanced wrap, crisp natural word spacing */
   .font-heading {
-    word-spacing: 0.09em;
+    text-wrap: balance;
   }
 }
 
@@ -481,16 +470,10 @@ html[data-tint='violet'] {
   }
 }
 
-/* Layout containment for below-the-fold Telemetry Board so widget updates
-   don't force global page reflows. */
+/* Layout containment for the Telemetry Board so widget updates don't force
+   global page reflows without paint-clipping outer borders or jumping scroll height. */
 .telemetry-contain {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 640px;
-}
-@supports not (content-visibility: auto) {
-  .telemetry-contain {
-    contain: layout style paint;
-  }
+  contain: layout style;
 }
 
 /* Desktop app shell chrome (lg+) — the floating "device" frame sits directly
@@ -501,10 +484,10 @@ html[data-tint='violet'] {
 @media (min-width: 1024px) {
   .desktop-frame {
     background: oklch(0.132 0 0);
-    border: 1px solid oklch(1 0 0 / 0.095);
+    border: 1px solid oklch(1 0 0 / 0.08);
     box-shadow:
-      inset 0 1px 0 oklch(1 0 0 / 0.065),
-      0 24px 64px -24px oklch(0 0 0 / 0.68);
+      inset 0 1px 0 oklch(1 0 0 / 0.05),
+      0 24px 64px -24px oklch(0 0 0 / 0.66);
   }
 }
 
@@ -521,11 +504,11 @@ html {
 /* Interface density — honours the Settings > Appearance segmented control. */
 html.density-compact {
   font-size: 14.75px;
-  --radius: 0.375rem;
+  --radius: 0.75rem;
 }
 html.density-spacious {
   font-size: 16.75px;
-  --radius: 0.625rem;
+  --radius: 0.875rem;
 }
 
 /* Numeric alignment preset — Settings > Appearance. Mono keeps instrument-grade
@@ -601,43 +584,32 @@ html[data-numeric='sans'] .tabular-nums {
   animation: skillEdgeFlow 1.4s linear infinite;
 }
 
-/* Interactive Notes Book — pure monochrome cutting mat, cloth cover, paper & 3D flip */
+/* Interactive Notes Book — clean dark matte surface, cloth cover, paper & 3D flip */
 .book-mat {
   background-color: oklch(0.095 0 0);
   background-image:
-    radial-gradient(65% 55% at 22% 18%, oklch(1 0 0 / 0.04), transparent 65%),
-    radial-gradient(50% 45% at 82% 80%, oklch(1 0 0 / 0.03), transparent 65%),
-    linear-gradient(to right, oklch(1 0 0 / 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, oklch(1 0 0 / 0.035) 1px, transparent 1px),
-    linear-gradient(to right, oklch(1 0 0 / 0.085) 1px, transparent 1px),
-    linear-gradient(to bottom, oklch(1 0 0 / 0.085) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 24px 24px, 24px 24px, 120px 120px, 120px 120px;
+    radial-gradient(65% 55% at 22% 18%, oklch(1 0 0 / 0.035), transparent 65%),
+    radial-gradient(50% 45% at 82% 80%, oklch(1 0 0 / 0.025), transparent 65%);
 }
 
 .book-cloth {
-  background-color: oklch(0.155 0 0);
+  background-color: oklch(0.15 0 0);
   background-image:
-    radial-gradient(oklch(1 0 0 / 0.065) 0.75px, transparent 0.75px),
-    radial-gradient(oklch(0 0 0 / 0.35) 0.75px, transparent 0.75px),
-    linear-gradient(135deg, oklch(1 0 0 / 0.045) 0%, transparent 45%, oklch(0 0 0 / 0.25) 100%);
-  background-size: 4px 4px, 4px 4px, 100% 100%;
-  background-position: 0 0, 2px 2px, 0 0;
+    linear-gradient(145deg, oklch(1 0 0 / 0.045) 0%, transparent 42%, oklch(0 0 0 / 0.28) 100%);
 }
 
 .book-paper-ivory {
   background-color: oklch(0.935 0 0);
   color: oklch(0.14 0 0);
   background-image:
-    radial-gradient(oklch(0 0 0 / 0.028) 0.7px, transparent 0.7px);
-  background-size: 6px 6px;
+    linear-gradient(180deg, oklch(1 0 0 / 0.04) 0%, transparent 100%);
 }
 
 .book-paper-slate {
   background-color: oklch(0.162 0 0);
   color: oklch(0.94 0 0);
   background-image:
-    radial-gradient(oklch(1 0 0 / 0.04) 0.7px, transparent 0.7px);
-  background-size: 8px 8px;
+    linear-gradient(180deg, oklch(1 0 0 / 0.025) 0%, transparent 100%);
 }
 
 .book-ruled-ivory {

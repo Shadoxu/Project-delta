@@ -69,7 +69,7 @@ export default function AnalysisView(props: AnalysisViewProps): JSX.Element {
 		<div class="h-full overflow-y-auto scroll-area">
 			<div class="max-w-5xl mx-auto flex flex-col gap-4 py-1">
 				<div class="flex items-center gap-3">
-					<button onClick={() => props.onBack()} class="grid place-items-center size-9 rounded-lg surface-well hover:bg-white/10 shrink-0" aria-label="Back">
+					<button onClick={() => props.onBack()} class="grid place-items-center size-9 rounded-[10px] surface-well hover:bg-white/10 shrink-0" aria-label="Back">
 						<ArrowLeft class="size-4" />
 					</button>
 					<p class="text-sm text-muted-foreground">{props.result?.test.name ?? props.row?.name ?? 'Test review'}</p>
@@ -156,7 +156,7 @@ export default function AnalysisView(props: AnalysisViewProps): JSX.Element {
 														type="button"
 														onClick={() => setReviewFilter(opt.id)}
 														class={cn(
-															'rounded-lg px-2.5 py-1 text-[12px] font-medium transition-colors tabular whitespace-nowrap shrink-0',
+															'rounded-[10px] px-2.5 py-1 text-[12px] font-medium transition-colors tabular whitespace-nowrap shrink-0',
 															active() ? 'font-semibold' : 'surface-well text-muted-foreground hover:text-foreground',
 														)}
 														style={active() ? 'background: var(--tint-signal); color: var(--tint-signal-foreground)' : undefined}
@@ -184,10 +184,10 @@ export default function AnalysisView(props: AnalysisViewProps): JSX.Element {
 												const isCorrect = () => userAns() === q.correctIndex
 												const attempted = () => userAns() !== undefined
 												return (
-													<div class="rounded-xl surface-well p-3.5">
+													<div class="rounded-[12px] surface-well p-3.5">
 														<div class="flex items-start gap-3">
 															<span class={cn(
-																'grid place-items-center size-6 rounded-lg shrink-0 mt-0.5',
+																'grid place-items-center size-6 rounded-[8px] shrink-0 mt-0.5',
 																!attempted() ? 'bg-white/10 text-muted-foreground' : isCorrect() ? 'bg-white/15 text-white' : 'bg-white/5 text-white/50'
 															)}>
 																<Show when={!attempted()} fallback={

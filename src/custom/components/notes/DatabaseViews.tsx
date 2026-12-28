@@ -186,13 +186,13 @@ export default function DatabaseViews(props: DatabaseViewProps): JSX.Element {
       <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-white/[0.08] bg-black/50 shrink-0">
         <div class="flex items-center gap-2.5 flex-wrap min-w-0">
           <Show when={props.viewBar}>{props.viewBar}</Show>
-          <span class="font-mono text-[10.5px] tabular text-white/45">
+          <span class="text-[11.5px] tabular-nums text-white/50">
             {filteredNotes().length} {filteredNotes().length === 1 ? 'entry' : 'entries'}
           </span>
         </div>
 
         <div class="flex items-center gap-2 flex-wrap">
-          <div class="flex items-center gap-1.5 border border-white/[0.1] bg-white/[0.03] rounded-[6px] px-2 py-1">
+          <div class="flex items-center gap-1.5 border border-white/[0.08] bg-white/[0.03] rounded-[10px] px-2.5 py-1">
             <Search class="size-3 text-white/45" aria-hidden="true" />
             <input
               value={query()}
@@ -208,7 +208,7 @@ export default function DatabaseViews(props: DatabaseViewProps): JSX.Element {
               value={subjectFilter()}
               onChange={(e) => setSubjectFilter(e.currentTarget.value)}
               aria-label="Filter by subject"
-              class="rounded-[6px] border border-white/[0.1] bg-white/[0.04] px-2 py-1 font-mono text-[10.5px] text-white/80 outline-none"
+              class="rounded-[10px] border border-white/[0.08] bg-white/[0.04] px-2.5 py-1 text-[11.5px] text-white/80 outline-none"
             >
               <option value="All" class="bg-neutral-900">All subjects</option>
               <For each={subjects()}>
@@ -218,7 +218,7 @@ export default function DatabaseViews(props: DatabaseViewProps): JSX.Element {
           </Show>
 
           <Show when={props.mode === 'board'}>
-            <div class="inline-flex items-center rounded-[6px] border border-white/[0.1] bg-white/[0.03] p-0.5">
+            <div class="inline-flex items-center rounded-[10px] border border-white/[0.08] bg-white/[0.03] p-0.5">
               <For each={['subject', 'status'] as const}>
                 {(g) => (
                   <button
@@ -228,7 +228,7 @@ export default function DatabaseViews(props: DatabaseViewProps): JSX.Element {
                       setBoardGroup(g)
                     }}
                     class={cn(
-                      'px-2 py-0.5 rounded-[4px] font-mono text-[9.5px] uppercase tracking-[0.06em] transition-colors',
+                      'px-2.5 py-0.5 rounded-[8px] text-[11px] font-medium capitalize transition-colors',
                       boardGroup() === g ? 'bg-white text-neutral-950 font-semibold' : 'text-white/55 hover:text-white',
                     )}
                   >
@@ -242,7 +242,7 @@ export default function DatabaseViews(props: DatabaseViewProps): JSX.Element {
           <button
             type="button"
             onClick={() => addNote()}
-            class="inline-flex items-center gap-1 rounded-[6px] btn-tint-solid px-2.5 py-1 text-[11.5px] font-medium"
+            class="inline-flex items-center gap-1 rounded-[10px] btn-tint-solid px-2.5 py-1 text-[11.5px] font-medium"
           >
             <Plus class="size-3.5" aria-hidden="true" /> New
           </button>
@@ -252,10 +252,10 @@ export default function DatabaseViews(props: DatabaseViewProps): JSX.Element {
       {/* TABLE VIEW */}
       <Show when={props.mode === 'table'}>
         <div class="flex-1 min-h-0 overflow-auto scroll-thin p-4">
-          <div class="rounded-[10px] border border-white/[0.1] bg-white/[0.015] overflow-x-auto">
+          <div class="rounded-[14px] border border-white/[0.08] bg-white/[0.015] overflow-x-auto">
             <table class="w-full min-w-[740px] border-collapse text-left">
               <thead>
-                <tr class="border-b border-white/[0.1] bg-white/[0.03] font-mono text-[10px] uppercase tracking-[0.1em] text-white/50">
+                <tr class="border-b border-white/[0.08] bg-white/[0.03] text-[11.5px] font-medium text-white/55">
                   <th class="w-10 px-3 py-2.5 text-center">Pin</th>
                   <th class="px-3 py-2.5">
                     <button type="button" onClick={() => toggleSort('title')} class="hover:text-white">
@@ -302,7 +302,7 @@ export default function DatabaseViews(props: DatabaseViewProps): JSX.Element {
                               appStore.getState().setNotePinned(n.id, !n.pinned)
                             }}
                             class={cn(
-                              'grid place-items-center mx-auto size-6 rounded-[4px] transition-colors',
+                              'grid place-items-center mx-auto size-6 rounded-[8px] transition-colors',
                               n.pinned ? 'bg-white text-neutral-950' : 'text-white/35 hover:text-white hover:bg-white/10',
                             )}
                           >
@@ -323,7 +323,7 @@ export default function DatabaseViews(props: DatabaseViewProps): JSX.Element {
                               class="flex-1 min-w-0 bg-transparent font-medium text-white outline-none border-b border-transparent focus:border-white/35"
                             />
                             <Show when={checklist().total > 0}>
-                              <span class="font-mono text-[9.5px] tabular text-white/45 border border-white/10 rounded-[4px] px-1 py-0.5 shrink-0">
+                              <span class="text-[10.5px] tabular-nums text-white/50 border border-white/[0.08] rounded-[8px] px-1.5 py-0.5 shrink-0">
                                 ☑ {checklist().done}/{checklist().total}
                               </span>
                             </Show>
@@ -337,7 +337,7 @@ export default function DatabaseViews(props: DatabaseViewProps): JSX.Element {
                               toast(`Moved to ${e.currentTarget.value}`)
                             }}
                             aria-label="Change note subject"
-                            class="w-full rounded-[5px] border border-white/[0.1] bg-white/[0.03] px-2 py-1 font-mono text-[10.5px] text-white/85 outline-none"
+                            class="w-full rounded-[8px] border border-white/[0.08] bg-white/[0.03] px-2 py-1 text-[11.5px] text-white/85 outline-none"
                           >
                             <For each={subjects().includes(n.subject) ? subjects() : [n.subject, ...subjects()]}>
                               {(s) => <option value={s} class="bg-neutral-900">{s}</option>}
@@ -348,20 +348,20 @@ export default function DatabaseViews(props: DatabaseViewProps): JSX.Element {
                           <div class="flex flex-wrap gap-1">
                             <For each={n.tags.slice(0, 3)}>
                               {(t) => (
-                                <span class="rounded-[4px] border border-white/[0.1] bg-white/[0.04] px-1.5 py-0.5 font-mono text-[9.5px] text-white/70">
+                                <span class="rounded-[8px] border border-white/[0.08] bg-white/[0.04] px-1.5 py-0.5 text-[10.5px] text-white/70">
                                   #{t}
                                 </span>
                               )}
                             </For>
                           </div>
                         </td>
-                        <td class="px-3 py-2 text-right font-mono text-[11px] tabular text-white/60">
+                        <td class="px-3 py-2 text-right text-[11.5px] tabular-nums text-white/60">
                           {wordCount(n.content).toLocaleString()}
                         </td>
-                        <td class="px-3 py-2 text-right font-mono text-[11px] tabular text-white/60">
+                        <td class="px-3 py-2 text-right text-[11.5px] tabular-nums text-white/60">
                           {links()}
                         </td>
-                        <td class="px-3 py-2 text-right font-mono text-[11px] tabular text-white/50">
+                        <td class="px-3 py-2 text-right text-[11.5px] tabular-nums text-white/50">
                           {formatDate(n.updatedAt)}
                         </td>
                         <td class="px-3 py-2 text-right">
@@ -370,7 +370,7 @@ export default function DatabaseViews(props: DatabaseViewProps): JSX.Element {
                               type="button"
                               onClick={() => props.onOpenNote(n.id, 'ledger')}
                               aria-label="Open note"
-                              class="grid place-items-center size-6 rounded-[4px] border border-white/10 bg-white/[0.04] hover:bg-white hover:text-neutral-950 transition-colors"
+                              class="grid place-items-center size-6 rounded-[8px] border border-white/[0.08] bg-white/[0.04] hover:bg-white hover:text-neutral-950 transition-colors"
                             >
                               <ArrowUpRight class="size-3" aria-hidden="true" />
                             </button>
@@ -378,7 +378,7 @@ export default function DatabaseViews(props: DatabaseViewProps): JSX.Element {
                               type="button"
                               onClick={() => props.onRequestDelete(n)}
                               aria-label="Delete note"
-                              class="grid place-items-center size-6 rounded-[4px] border border-white/10 bg-white/[0.03] text-white/50 hover:text-white hover:bg-white/15 transition-colors"
+                              class="grid place-items-center size-6 rounded-[8px] border border-white/[0.08] bg-white/[0.03] text-white/50 hover:text-white hover:bg-white/15 transition-colors"
                             >
                               <Trash2 class="size-3" aria-hidden="true" />
                             </button>
@@ -394,7 +394,7 @@ export default function DatabaseViews(props: DatabaseViewProps): JSX.Element {
             <button
               type="button"
               onClick={() => addNote()}
-              class="w-full flex items-center gap-1.5 px-4 py-2.5 border-t border-white/[0.07] font-mono text-[10.5px] uppercase tracking-[0.08em] text-white/45 hover:text-white hover:bg-white/[0.03] transition-colors"
+              class="w-full flex items-center gap-1.5 px-4 py-2.5 border-t border-white/[0.07] text-[12px] font-medium text-white/55 hover:text-white hover:bg-white/[0.03] transition-colors"
             >
               <Plus class="size-3.5" aria-hidden="true" /> New row
             </button>
@@ -442,15 +442,15 @@ export default function DatabaseViews(props: DatabaseViewProps): JSX.Element {
                           handleBoardDrop(col.key)
                         }}
                         class={cn(
-                          'flex-1 min-w-[200px] max-w-[300px] shrink-0 xl:shrink max-h-full flex flex-col rounded-[10px] border bg-white/[0.02] p-2.5 transition-colors',
-                          dropColKey() === col.key ? 'border-white/55 bg-white/[0.05]' : 'border-white/[0.09]',
+                          'flex-1 min-w-[200px] max-w-[300px] shrink-0 xl:shrink max-h-full flex flex-col rounded-[14px] border bg-white/[0.02] p-2.5 transition-colors',
+                          dropColKey() === col.key ? 'border-white/50 bg-white/[0.05]' : 'border-white/[0.08]',
                         )}
                       >
                         <div class="flex items-center justify-between gap-2 px-1 pb-2.5 mb-1 border-b border-white/[0.07]">
                           <span class="font-heading text-[13px] font-semibold text-white truncate">
                             {col.label}
                           </span>
-                          <span class="font-mono text-[10px] tabular text-white/45 border border-white/[0.1] rounded-[4px] px-1.5 py-0.5 shrink-0">
+                          <span class="text-[11px] tabular-nums text-white/50 border border-white/[0.08] rounded-[8px] px-1.5 py-0.5 shrink-0">
                             {col.notes.length}
                           </span>
                         </div>
@@ -470,7 +470,7 @@ export default function DatabaseViews(props: DatabaseViewProps): JSX.Element {
                                   }}
                                   onClick={() => props.onOpenNote(n.id, 'ledger')}
                                   class={cn(
-                                    'group rounded-[8px] border border-white/[0.09] bg-[#111111] hover:border-white/30 hover:bg-[#171717] p-3 cursor-pointer transition-colors',
+                                    'group rounded-[10px] border border-white/[0.08] bg-[#111111] hover:border-white/25 hover:bg-[#171717] p-3 cursor-pointer transition-colors',
                                     dragNoteId() === n.id && 'opacity-40',
                                   )}
                                 >
@@ -485,7 +485,7 @@ export default function DatabaseViews(props: DatabaseViewProps): JSX.Element {
                                   <p class="text-[11.5px] text-white/50 line-clamp-2 mt-1 leading-relaxed">
                                     {n.content.trim() || 'Empty page — click to write'}
                                   </p>
-                                  <div class="flex items-center justify-between gap-2 mt-2.5 pt-2 border-t border-white/[0.06] font-mono text-[9.5px] tabular text-white/45">
+                                  <div class="flex items-center justify-between gap-2 mt-2.5 pt-2 border-t border-white/[0.06] text-[10.5px] tabular-nums text-white/45">
                                     <div class="flex items-center gap-2">
                                       <span>{wordCount(n.content)}w</span>
                                       <Show when={checklist().total > 0}>
@@ -510,7 +510,7 @@ export default function DatabaseViews(props: DatabaseViewProps): JSX.Element {
                               ? addNote(col.key)
                               : addNote(undefined, col.key === 'pinned')
                           }
-                          class="mt-2 w-full inline-flex items-center justify-center gap-1 rounded-[6px] border border-dashed border-white/[0.12] hover:border-white/30 py-1.5 font-mono text-[10px] uppercase tracking-[0.06em] text-white/50 hover:text-white transition-colors"
+                          class="mt-2 w-full inline-flex items-center justify-center gap-1 rounded-[10px] border border-dashed border-white/[0.11] hover:border-white/25 py-1.5 text-[11.5px] font-medium text-white/55 hover:text-white transition-colors"
                         >
                           <Plus class="size-3" aria-hidden="true" /> Add card
                         </button>

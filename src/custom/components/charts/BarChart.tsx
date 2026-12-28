@@ -140,7 +140,7 @@ export default function BarChart(props: BarChartProps) {
         {/* Tooltip (legacy WeekTip) */}
         <Show when={hover() >= 0 && bars()[hover()] && props.data[hover()]}>
           <div
-            class="pointer-events-none absolute z-50 glass-strong rounded-lg px-3 py-2 text-xs elev-2 whitespace-nowrap"
+            class="pointer-events-none absolute z-50 glass-strong rounded-[10px] px-3 py-2 text-xs elev-2 whitespace-nowrap"
             style={`left: ${bars()[hover()]!.x + barW() / 2}px; top: ${bars()[hover()]!.y}px; transform: translate(-50%, -120%)`}
           >
             <p class="text-muted-foreground">{props.tooltipLabel ? props.tooltipLabel(props.data[hover()]!) : String(props.data[hover()]![props.xKey ?? 'label'] ?? '')}</p>

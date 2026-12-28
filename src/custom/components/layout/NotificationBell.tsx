@@ -148,7 +148,7 @@ export default function NotificationBell(props: { placement?: 'top' | 'rail'; co
                                 )}
                         >
                                 {!n.read ? <span class="absolute left-1.5 top-1/2 -translate-y-1/2 size-1.5 rounded-full bg-primary"></span> : null}
-                                <span class="grid place-items-center size-8 rounded-lg bg-white/5 border border-border shrink-0 mt-0.5">
+                                <span class="grid place-items-center size-8 rounded-[8px] bg-white/5 border border-border shrink-0 mt-0.5">
                                         <Icon class="size-4 text-primary" />
                                 </span>
                                 <span class="min-w-0 flex-1">
@@ -195,7 +195,7 @@ export default function NotificationBell(props: { placement?: 'top' | 'rail'; co
                                         role="dialog"
                                         aria-label="Notification center"
                                         class={cn(
-                                                'fixed left-3 right-3 top-[60px] z-[95] glass-strong rounded-2xl elev-3 border border-border overflow-hidden animate-[notifPanel_0.22s_cubic-bezier(0.22,1,0.36,1)]',
+                                                'fixed left-3 right-3 top-[60px] z-[95] glass-strong rounded-[14px] elev-3 border border-border overflow-hidden animate-[notifPanel_0.22s_cubic-bezier(0.22,1,0.36,1)]',
                                                 props.placement === 'rail'
                                                         ? 'lg:absolute lg:left-[calc(100%+12px)] lg:right-auto lg:top-auto lg:bottom-0 lg:w-[380px] origin-bottom-left'
                                                         : 'sm:absolute sm:left-auto sm:right-0 sm:top-11 sm:w-[min(380px,calc(100vw-24px))] origin-top-right',
@@ -244,7 +244,7 @@ export default function NotificationBell(props: { placement?: 'top' | 'rail'; co
                                                 when={app.notifications.length !== 0}
                                                 fallback={
                                                         <div class="flex flex-col items-center gap-2.5 text-center px-8 py-10 text-muted-foreground">
-                                                                <span class="grid place-items-center size-12 rounded-2xl bg-white/5 border border-border">
+                                                                <span class="grid place-items-center size-12 rounded-[12px] bg-white/5 border border-border">
                                                                         <BellOff class="size-5" />
                                                                 </span>
                                                                 <p class="text-sm font-medium text-foreground">You're all caught up</p>
@@ -258,7 +258,7 @@ export default function NotificationBell(props: { placement?: 'top' | 'rail'; co
                                                         <For each={groups()}>
                                                                 {(g) => (
                                                                         <div>
-                                                                                <p class="sticky top-0 z-10 px-4 py-1.5 text-[12px] uppercase tracking-widest text-muted-foreground font-medium bg-background/85 backdrop-blur-sm border-b border-border/60">
+                                                                                <p class="sticky top-0 z-10 px-4 py-1.5 text-[12px] text-muted-foreground font-medium bg-background/85 backdrop-blur-sm border-b border-border/60">
                                                                                         {g.label}
                                                                                 </p>
                                                                                 <For each={g.runs}>

@@ -21,8 +21,8 @@ export default function DeltaChip(props: DeltaChipProps): JSX.Element {
 			fallback={
 				<span
 					class={cn(
-						'inline-flex items-center gap-1 font-mono text-[11px] font-medium whitespace-nowrap tabular',
-						props.pill && 'rounded-[5px] px-1.5 py-0.5 ring-1 ring-inset ring-white/[0.09]'
+						'inline-flex items-center gap-1 text-[11px] font-medium whitespace-nowrap tabular',
+						props.pill && 'rounded-[8px] px-1.5 py-0.5 ring-1 ring-inset ring-white/[0.08]'
 					)}
 					style={`color: ${color()};${props.pill ? ' background: oklch(1 0 0 / 0.035);' : ''}`}
 				>
@@ -30,7 +30,7 @@ export default function DeltaChip(props: DeltaChipProps): JSX.Element {
 				</span>
 			}
 		>
-			<span class="font-mono text-[11px] text-muted-foreground">no prior data</span>
+			<span class="text-[11px] text-muted-foreground">no prior data</span>
 		</Show>
 	)
 }

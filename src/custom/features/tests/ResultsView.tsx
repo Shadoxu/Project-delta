@@ -76,7 +76,7 @@ export default function ResultsView(props: ResultsViewProps): JSX.Element {
                 <div class="h-full overflow-y-auto scroll-area">
                         <div class="max-w-4xl mx-auto flex flex-col gap-4 py-2">
                                 <div class="text-center py-4">
-                                        <span class="inline-grid place-items-center size-16 rounded-2xl bg-primary/15 text-primary mb-3">
+                                        <span class="inline-grid place-items-center size-16 rounded-[14px] bg-primary/15 text-primary mb-3">
                                                 <Trophy class="size-8" />
                                         </span>
                                         <p class="text-sm text-muted-foreground mt-1">{props.result.test.name}</p>
@@ -117,12 +117,12 @@ export default function ResultsView(props: ResultsViewProps): JSX.Element {
                                 <div class="flex items-center justify-center gap-3 pt-2">
                                         <button
                                                 onClick={() => props.onAnalysis()}
-                                                class="flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold hover:opacity-90 transition-opacity whitespace-nowrap"
+                                                class="flex items-center gap-2 rounded-[10px] px-5 py-2.5 text-sm font-semibold hover:opacity-90 transition-opacity whitespace-nowrap"
                                                 style="background: var(--tint-signal); color: var(--tint-signal-foreground)"
                                         >
                                                 <BarChart3 class="size-4" /> Review &amp; Analysis
                                         </button>
-                                        <button onClick={() => props.onBack()} class="flex items-center gap-2 rounded-lg surface-well px-5 py-2.5 text-sm hover:bg-white/10 transition-colors whitespace-nowrap">
+                                        <button onClick={() => props.onBack()} class="flex items-center gap-2 rounded-[10px] surface-well px-5 py-2.5 text-sm hover:bg-white/10 transition-colors whitespace-nowrap">
                                                 <RotateCcw class="size-4" /> Back to Tests
                                         </button>
                                 </div>

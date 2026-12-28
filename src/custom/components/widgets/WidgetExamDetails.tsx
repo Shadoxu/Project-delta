@@ -39,7 +39,7 @@ export default function WidgetExamDetails(): JSX.Element {
 						app.jumpToSettings()
 					}}
 					aria-label="Edit exam settings"
-					class="grid size-6 place-items-center rounded-md bg-white/5 text-muted-foreground transition-colors hover:bg-white/10 hover:text-foreground"
+					class="grid size-6 place-items-center rounded-[8px] bg-white/5 text-muted-foreground transition-colors hover:bg-white/10 hover:text-foreground"
 				>
 					<Pencil class="size-2.5" aria-hidden="true" />
 				</button>
@@ -47,7 +47,7 @@ export default function WidgetExamDetails(): JSX.Element {
 			<div class="mt-1 flex-1 min-h-0">
 				<For each={rows()}>
 					{(r) => (
-						<div class="flex items-center justify-between border-b border-white/[0.05] py-[5.5px]">
+						<div class="flex items-center justify-between border-b border-white/[0.07] py-[5.5px]">
 							<span class="text-[12px] text-muted-foreground">{r.k}</span>
 							<span class="text-[12px] font-medium tabular truncate max-w-[60%] text-right">{r.v}</span>
 						</div>
@@ -58,9 +58,10 @@ export default function WidgetExamDetails(): JSX.Element {
 				<span class="text-[12px] text-muted-foreground">Status</span>
 				<span
 					class={cn(
-						'rounded-md px-2 py-0.5 text-[12px] font-medium',
-						ledger().pct >= 0.75 ? 'bg-primary text-primary-foreground elev-1' : 'bg-white/[0.08] text-white/80'
+						'rounded-[8px] px-2 py-0.5 text-[12px] font-medium',
+						ledger().pct < 0.75 && 'bg-[oklch(0.118_0_0)] border border-white/[0.08] text-muted-foreground'
 					)}
+					style={ledger().pct >= 0.75 ? 'background: var(--tint-signal); color: var(--tint-signal-foreground)' : undefined}
 				>
 					{status()}
 				</span>

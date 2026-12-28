@@ -106,7 +106,7 @@ export default function StudyHeatmap(props: StudyHeatmapProps): JSX.Element {
                                                 </Show>
                                                 <For each={SUN_ROW_LABELS}>
                                                         {(lbl) => (
-                                                                <span class="h-[16px] sm:h-[19px] xl:h-[22px] flex items-center font-mono text-[9.5px] text-muted-foreground/65 leading-none">
+                                                                <span class="h-[16px] sm:h-[19px] xl:h-[22px] flex items-center text-[10px] text-muted-foreground/65 leading-none">
                                                                         {lbl}
                                                                 </span>
                                                         )}
@@ -120,7 +120,7 @@ export default function StudyHeatmap(props: StudyHeatmapProps): JSX.Element {
                                                         {(w, wi) => (
                                                                 <div class={cn('flex flex-col', gapCls())}>
                                                                         <Show when={showMonths()}>
-                                                                                <span class="h-[14px] font-mono text-[9.5px] text-muted-foreground/70 leading-none whitespace-nowrap overflow-visible select-none">
+                                                                                <span class="h-[14px] text-[10px] text-muted-foreground/70 leading-none whitespace-nowrap overflow-visible select-none">
                                                                                         {monthLabels()[wi()] ?? ''}
                                                                                 </span>
                                                                         </Show>
@@ -171,11 +171,11 @@ export default function StudyHeatmap(props: StudyHeatmapProps): JSX.Element {
                                                                 class={cn('size-[6px] rounded-[1.5px]', !app.streakWeek[i()] && 'bg-white/20')}
                                                                 style={app.streakWeek[i()] ? 'background: var(--tint-signal); opacity: 0.85' : undefined}
                                                         ></span>
-                                                        <span class={cn('font-mono text-[10.5px]', i() === todayIdx ? 'text-foreground font-semibold' : 'text-muted-foreground/80')}>{d}</span>
+                                                        <span class={cn('text-[10.5px]', i() === todayIdx ? 'text-foreground font-semibold' : 'text-muted-foreground/80')}>{d}</span>
                                                 </span>
                                         )}
                                 </For>
-                                <span class="font-mono text-[10px] uppercase tracking-[0.06em] text-muted-foreground/60 ml-0.5">· plan</span>
+                                <span class="text-[10.5px] text-muted-foreground/60 ml-0.5">· plan</span>
                         </div>
                 </div>
         )

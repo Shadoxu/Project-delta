@@ -52,7 +52,7 @@ export default function WidgetStreak(): JSX.Element {
                                                                         setDraft([...app.streakWeek])
                                                                         setEditing(true)
                                                                 }}
-                                                                class="grid place-items-center size-6 rounded-md bg-white/[0.05] text-muted-foreground hover:text-foreground hover:bg-white/[0.1] transition-colors"
+                                                                class="grid place-items-center size-6 rounded-[8px] bg-white/[0.05] text-muted-foreground hover:text-foreground hover:bg-white/[0.1] transition-colors"
                                                                 aria-label="Edit study days"
                                                         >
                                                                 <Pencil class="size-3" aria-hidden="true" />
@@ -84,11 +84,11 @@ export default function WidgetStreak(): JSX.Element {
                                                                                 aria-pressed={active() ? 'true' : 'false'}
                                                                                 aria-label={`Toggle ${d} study day`}
                                                                                 class={cn(
-                                                                                        'flex items-center justify-center h-6 w-full rounded-[5px] text-[10.5px] font-mono font-medium transition-colors duration-150',
+                                                                                        'flex items-center justify-center h-6 w-full rounded-[7px] text-[11px] font-medium transition-colors duration-150',
                                                                                         active()
-                                                                                                ? 'bg-white/[0.15] text-foreground ring-1 ring-inset ring-white/[0.22]'
-                                                                                                : 'bg-white/[0.03] text-muted-foreground/75 hover:bg-white/[0.08] hover:text-foreground',
-                                                                                        isToday() && 'ring-1 ring-white/70 ring-offset-1 ring-offset-[oklch(0.14_0_0)]'
+                                                                                                ? 'bg-[oklch(0.185_0_0)] text-foreground ring-1 ring-inset ring-white/[0.22]'
+                                                                                                : 'bg-[oklch(0.118_0_0)] text-muted-foreground/75 hover:bg-white/[0.08] hover:text-foreground',
+                                                                                        isToday() && 'ring-1 ring-inset ring-[var(--tint-ring)]'
                                                                                 )}
                                                                         >
                                                                                 {d}
@@ -113,7 +113,7 @@ export default function WidgetStreak(): JSX.Element {
                                                                         setDraft(draft().map((v, j) => (j === i() ? !v : v)))
                                                                 }}
                                                                 class={cn(
-                                                                        'flex flex-col items-center gap-1 rounded-lg py-1.5 transition-colors',
+                                                                        'flex flex-col items-center gap-1 rounded-[10px] py-1.5 transition-colors',
                                                                         draft()[i()] ? 'bg-white/10' : 'bg-white/[0.03] hover:bg-white/[0.07]'
                                                                 )}
                                                                 aria-pressed={draft()[i()] ? 'true' : 'false'}
@@ -121,9 +121,10 @@ export default function WidgetStreak(): JSX.Element {
                                                         >
                                                                 <span
                                                                         class={cn(
-                                                                                'size-5 rounded-md transition-colors',
-                                                                                draft()[i()] ? 'bg-primary' : 'bg-white/[0.14]'
+                                                                                'size-5 rounded-[7px] transition-colors',
+                                                                                !draft()[i()] && 'bg-white/[0.12]'
                                                                         )}
+                                                                        style={draft()[i()] ? 'background: var(--tint-signal)' : undefined}
                                                                 ></span>
                                                                 <span class="text-[12px] text-muted-foreground">{d}</span>
                                                         </button>
@@ -131,8 +132,8 @@ export default function WidgetStreak(): JSX.Element {
                                         </For>
                                 </div>
                                 <div class="flex items-center gap-1.5">
-                                        <button onClick={save} class="flex-1 rounded-lg btn-tint-solid py-1.5 text-[12px] font-semibold">Save</button>
-                                        <button onClick={() => setEditing(false)} class="flex-1 rounded-lg bg-white/[0.06] py-1.5 text-[12px] text-muted-foreground hover:text-foreground">Cancel</button>
+                                        <button onClick={save} class="flex-1 rounded-[10px] btn-tint-solid py-1.5 text-[12px] font-semibold">Save</button>
+                                        <button onClick={() => setEditing(false)} class="flex-1 rounded-[10px] bg-white/[0.06] py-1.5 text-[12px] text-muted-foreground hover:text-foreground">Cancel</button>
                                 </div>
                         </div>
                 </Show>

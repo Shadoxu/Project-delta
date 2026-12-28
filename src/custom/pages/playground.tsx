@@ -184,7 +184,7 @@ export default function PlaygroundPage(): JSX.Element {
         })
 
         const toolbarBtn =
-                'flex items-center gap-1.5 rounded-[7px] bg-white/[0.04] border border-white/[0.09] px-3 py-1.5 text-xs hover:bg-white/[0.09] transition-colors whitespace-nowrap'
+                'flex items-center gap-1.5 rounded-[10px] bg-white/[0.04] border border-white/[0.08] px-3 py-1.5 text-xs hover:bg-white/[0.09] transition-colors whitespace-nowrap'
 
         const previewFrameClass = createMemo(() => {
                 const w = previewWidth()
@@ -235,12 +235,12 @@ export default function PlaygroundPage(): JSX.Element {
 
                                         <button
                                                 onClick={() => app.setTab('home')}
-                                                class="flex items-center gap-1.5 rounded-[7px] btn-tint-solid px-3 py-1.5 text-xs font-medium whitespace-nowrap"
+                                                class="flex items-center gap-1.5 rounded-[10px] btn-tint-solid px-3 py-1.5 text-xs font-medium whitespace-nowrap"
                                         >
                                                 <Eye class="size-3.5" aria-hidden="true" /> View Dashboard
                                         </button>
 
-                                        <p class="ml-auto hidden lg:flex items-center gap-2 font-mono text-[11px] tabular text-muted-foreground">
+                                        <p class="ml-auto hidden lg:flex items-center gap-2 text-[11.5px] tabular-nums text-muted-foreground">
                                                 <span class="size-1.5 rounded-full bg-white/70" aria-hidden="true"></span>
                                                 {app.widgets.length} {app.widgets.length === 1 ? 'tile' : 'tiles'} · live sync with Home
                                         </p>
@@ -263,21 +263,14 @@ export default function PlaygroundPage(): JSX.Element {
                                                 <Show
                                                         when={app.widgets.length === 0}
                                                         fallback={
-                                                                <div class="relative w-full">
-                                                                        <Show when={app.gridMode}>
-                                                                                <div
-                                                                                        aria-hidden="true"
-                                                                                        class="pointer-events-none absolute -inset-4 rounded-2xl"
-                                                                                        style="background-image: radial-gradient(rgba(255, 255, 255, 0.13) 1px, transparent 1.4px); background-size: 22px 22px;"
-                                                                                ></div>
-                                                                        </Show>
+                                                                <div class="relative w-full min-w-0">
                                                                         <BentoGrid
                                                                                 widgets={app.widgets}
                                                                                 overlay={(w: WidgetState) => (
                                                                                         <>
                                                                                                 <Show when={app.gridMode}>
-                                                                                                        <div aria-hidden="true" class="pointer-events-none absolute inset-1.5 rounded-xl border border-dashed border-white/20"></div>
-                                                                                                        <span class="pointer-events-none absolute bottom-2 left-2.5 z-[5] rounded-[5px] bg-black/60 px-1.5 py-0.5 font-mono text-[10.5px] text-muted-foreground backdrop-blur-sm">
+                                                                                                        <div aria-hidden="true" class="pointer-events-none absolute inset-1.5 rounded-[10px] border border-dashed border-white/[0.14]"></div>
+                                                                                                        <span class="pointer-events-none absolute bottom-2 left-2.5 z-[5] rounded-[8px] bg-black/60 border border-white/[0.08] px-2 py-0.5 text-[10.5px] text-muted-foreground backdrop-blur-sm">
                                                                                                                 {w.type}
                                                                                                         </span>
                                                                                                 </Show>
@@ -286,7 +279,7 @@ export default function PlaygroundPage(): JSX.Element {
                                                                                                         onClick={() => app.removeWidget(w.id)}
                                                                                                         aria-label={`Remove ${WIDGET_REGISTRY[w.type]?.title ?? w.type}`}
                                                                                                         class={cn(
-                                                                                                                'absolute top-1.5 right-1.5 z-10 grid place-items-center size-6 rounded-md text-muted-foreground hover:bg-white/15 hover:text-foreground transition-opacity',
+                                                                                                                'absolute top-1.5 right-1.5 z-10 grid place-items-center size-6 rounded-[8px] text-muted-foreground hover:bg-white/15 hover:text-foreground transition-opacity',
                                                                                                                 app.gridMode
                                                                                                                         ? 'opacity-100'
                                                                                                                         : 'opacity-0 group-hover:opacity-100 pointer-coarse:opacity-100 pointer-coarse:size-8',
@@ -307,7 +300,7 @@ export default function PlaygroundPage(): JSX.Element {
                                                                         icon={<LayoutGrid class="size-6" aria-hidden="true" />}
                                                                         cta={
                                                                                 <div class="flex items-center justify-center gap-2 mt-2 flex-wrap">
-                                                                                        <button onClick={openPicker} class="flex items-center gap-1.5 rounded-[7px] btn-tint-solid px-4 py-2 text-xs font-medium">
+                                                                                        <button onClick={openPicker} class="flex items-center gap-1.5 rounded-[10px] btn-tint-solid px-4 py-2 text-xs font-medium">
                                                                                                 <Plus class="size-3.5" aria-hidden="true" /> Add your first widget
                                                                                         </button>
                                                                                         <button onClick={openConfirm} class={toolbarBtn + ' px-4 py-2'}>
@@ -330,7 +323,7 @@ export default function PlaygroundPage(): JSX.Element {
                                                                                 <Package class="size-3.5 text-primary" aria-hidden="true" />
                                                                                 Widget Packages
                                                                         </p>
-                                                                        <span class="font-mono text-[10.5px] tabular text-muted-foreground">
+                                                                        <span class="text-[11px] tabular-nums text-muted-foreground">
                                                                                 {widgetPackages().filter((p) => p.enabled).length}/{widgetPackages().length} on
                                                                         </span>
                                                                 </div>
@@ -341,16 +334,16 @@ export default function PlaygroundPage(): JSX.Element {
                                                                                         return (
                                                                                                 <div
                                                                                                         class={cn(
-                                                                                                                'rounded-[9px] border p-3 transition-colors',
+                                                                                                                'rounded-[12px] border p-3 transition-colors',
                                                                                                                 pkg.enabled
-                                                                                                                        ? 'border-white/[0.09] bg-white/[0.02]'
+                                                                                                                        ? 'border-white/[0.08] bg-white/[0.02]'
                                                                                                                         : 'border-white/[0.05] bg-white/[0.008] opacity-75',
                                                                                                         )}
                                                                                                 >
                                                                                                         <div class="flex items-start justify-between gap-2">
                                                                                                                 <div class="min-w-0">
                                                                                                                         <p class="text-[12.5px] font-semibold truncate">{pkg.manifest.name}</p>
-                                                                                                                        <p class="font-mono text-[10px] text-muted-foreground/80 mt-0.5">
+                                                                                                                        <p class="text-[10.5px] tabular-nums text-muted-foreground/80 mt-0.5">
                                                                                                                                 v{pkg.version} · {list().length} widget{list().length === 1 ? '' : 's'}
                                                                                                                         </p>
                                                                                                                 </div>
@@ -370,9 +363,9 @@ export default function PlaygroundPage(): JSX.Element {
                                                                                                                                                 onClick={() => setSandboxType(w.type)}
                                                                                                                                                 aria-pressed={selected() ? 'true' : 'false'}
                                                                                                                                                 class={cn(
-                                                                                                                                                        'rounded-[5px] border px-2 py-0.5 text-[11px] transition-colors',
+                                                                                                                                                        'rounded-[8px] border px-2 py-0.5 text-[11px] transition-colors',
                                                                                                                                                         selected()
-                                                                                                                                                                ? 'bg-white/[0.14] border-white/30 text-foreground font-medium'
+                                                                                                                                                                ? 'bg-white/[0.14] border-white/[0.24] text-foreground font-medium'
                                                                                                                                                                 : 'bg-white/[0.02] border-white/[0.08] text-muted-foreground hover:text-foreground hover:bg-white/[0.06]',
                                                                                                                                                 )}
                                                                                                                                         >
@@ -414,7 +407,7 @@ export default function PlaygroundPage(): JSX.Element {
                                                                                                         description: 'Added to your Telemetry Board.',
                                                                                                 })
                                                                                         }}
-                                                                                        class="flex items-center gap-1.5 rounded-[7px] btn-tint-solid px-3 py-1.5 text-xs font-medium"
+                                                                                        class="flex items-center gap-1.5 rounded-[10px] btn-tint-solid px-3 py-1.5 text-xs font-medium"
                                                                                 >
                                                                                         <Plus class="size-3.5" aria-hidden="true" /> Add to Board
                                                                                 </button>
@@ -422,30 +415,29 @@ export default function PlaygroundPage(): JSX.Element {
                                                                 </div>
 
                                                                 {/* Monochrome blueprint preview stage */}
-                                                                <div class="relative rounded-[11px] border border-white/[0.08] bg-[oklch(0.105_0_0)] p-5 sm:p-6 min-h-[320px] flex items-center justify-center overflow-x-auto">
-                                                                        <div aria-hidden="true" class="pointer-events-none absolute inset-0 dot-grid opacity-45" />
-                                                                        <GlassCard class={cn('relative z-10 p-5 transition-all duration-200', previewFrameClass())}>
+                                                                <div class="relative rounded-[14px] border border-white/[0.08] bg-[oklch(0.105_0_0)] p-5 sm:p-6 min-h-[320px] flex items-center justify-center overflow-hidden">
+                                                                        <GlassCard class={cn('relative z-10 min-w-0 max-w-full overflow-hidden p-5 transition-all duration-200', previewFrameClass())}>
                                                                                 <WidgetContent type={sandboxType()} />
                                                                         </GlassCard>
                                                                 </div>
 
                                                                 {/* Live manifest specs & quick package switch */}
                                                                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                                                                        <div class="rounded-[8px] border border-white/[0.075] bg-white/[0.02] px-3 py-2">
+                                                                        <div class="rounded-[10px] border border-white/[0.08] bg-white/[0.02] px-3 py-2">
                                                                                 <p class="kicker mb-0.5">Default Span</p>
-                                                                                <p class="font-mono text-[12px] tabular text-foreground">{spanLabel(sandboxType())}</p>
+                                                                                <p class="text-[12.5px] font-medium tabular-nums text-foreground">{spanLabel(sandboxType())}</p>
                                                                         </div>
-                                                                        <div class="rounded-[8px] border border-white/[0.075] bg-white/[0.02] px-3 py-2">
+                                                                        <div class="rounded-[10px] border border-white/[0.08] bg-white/[0.02] px-3 py-2">
                                                                                 <p class="kicker mb-0.5">Mobile Floor</p>
-                                                                                <p class="font-mono text-[12px] tabular text-foreground">{activeManifest()?.mobileMinH ?? 200}px</p>
+                                                                                <p class="text-[12.5px] font-medium tabular-nums text-foreground">{activeManifest()?.mobileMinH ?? 200}px</p>
                                                                         </div>
-                                                                        <div class="rounded-[8px] border border-white/[0.075] bg-white/[0.02] px-3 py-2">
+                                                                        <div class="rounded-[10px] border border-white/[0.08] bg-white/[0.02] px-3 py-2">
                                                                                 <p class="kicker mb-0.5">On Board</p>
-                                                                                <p class="font-mono text-[12px] tabular text-foreground">{typeCounts()[sandboxType()] ?? 0}×</p>
+                                                                                <p class="text-[12.5px] font-medium tabular-nums text-foreground">{typeCounts()[sandboxType()] ?? 0}×</p>
                                                                         </div>
-                                                                        <div class="rounded-[8px] border border-white/[0.075] bg-white/[0.02] px-3 py-2">
+                                                                        <div class="rounded-[10px] border border-white/[0.08] bg-white/[0.02] px-3 py-2">
                                                                                 <p class="kicker mb-0.5">Package Status</p>
-                                                                                <p class="flex items-center gap-1.5 font-mono text-[12px] text-foreground">
+                                                                                <p class="flex items-center gap-1.5 text-[12.5px] font-medium text-foreground">
                                                                                         <Show
                                                                                                 when={activePackage()?.enabled !== false}
                                                                                                 fallback={<span class="text-muted-foreground">Disabled</span>}
@@ -499,11 +491,11 @@ export default function PlaygroundPage(): JSX.Element {
                                                                 {([type, def]) => (
                                                                         <button
                                                                                 onClick={() => addFromPicker(type)}
-                                                                                class="rounded-[9px] border border-white/[0.09] bg-white/[0.03] p-3 text-left hover:bg-white/[0.08] hover:border-white/[0.2] transition-colors"
+                                                                                class="rounded-[10px] border border-white/[0.08] bg-white/[0.03] p-3 text-left hover:bg-white/[0.08] hover:border-white/[0.18] transition-colors"
                                                                         >
                                                                                 <div class="flex items-center justify-between gap-2">
                                                                                         <p class="text-[13px] font-medium truncate">{def.title}</p>
-                                                                                        <span class="shrink-0 rounded-[5px] border border-white/[0.1] bg-white/[0.04] px-1.5 py-0.5 font-mono text-[10.5px] tabular text-muted-foreground" title="Tile size on the dashboard grid">
+                                                                                        <span class="shrink-0 rounded-[8px] border border-white/[0.08] bg-white/[0.04] px-1.5 py-0.5 text-[10.5px] tabular-nums text-muted-foreground" title="Tile size on the dashboard grid">
                                                                                                 {spanLabel(type)}
                                                                                         </span>
                                                                                 </div>
@@ -528,9 +520,9 @@ export default function PlaygroundPage(): JSX.Element {
                                         }}
                                         role="presentation"
                                 >
-                                        <div role="dialog" aria-modal="true" aria-label="Reset layout confirmation" tabindex={-1} class="w-[min(400px,92vw)] glass-strong rounded-2xl elev-3 p-5">
+                                        <div role="dialog" aria-modal="true" aria-label="Reset layout confirmation" tabindex={-1} class="w-[min(400px,92vw)] glass-strong rounded-[14px] elev-3 p-5">
                                                 <div class="flex items-start gap-3">
-                                                        <span class="grid place-items-center size-10 rounded-xl bg-white/5 border border-border text-muted-foreground shrink-0">
+                                                        <span class="grid place-items-center size-10 rounded-[10px] bg-white/5 border border-white/[0.08] text-muted-foreground shrink-0">
                                                                 <RotateCcw class="size-4" aria-hidden="true" />
                                                         </span>
                                                         <div class="min-w-0">
@@ -544,13 +536,13 @@ export default function PlaygroundPage(): JSX.Element {
                                                         <button
                                                                 ref={(e) => (cancelRef = e)}
                                                                 onClick={closeConfirm}
-                                                                class="btn-surface-cta rounded-[7px] px-4 py-2 text-xs font-medium"
+                                                                class="btn-surface-cta rounded-[10px] px-4 py-2 text-xs font-medium"
                                                         >
                                                                 Cancel
                                                         </button>
                                                         <button
                                                                 onClick={doReset}
-                                                                class="rounded-[7px] px-4 py-2 text-xs font-medium btn-tint-solid"
+                                                                class="rounded-[10px] px-4 py-2 text-xs font-medium btn-tint-solid"
                                                         >
                                                                 Reset layout
                                                         </button>

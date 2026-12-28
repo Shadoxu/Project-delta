@@ -64,7 +64,7 @@ export function Toaster(props: { position?: 'bottom-right' | 'top-center' }): JS
               class="pointer-events-auto animate-[fadeUp_0.2s_ease] max-w-sm rounded-[14px] px-4 py-3 shadow-lg"
               style={{
                 background: 'oklch(0.16 0 0)',
-                border: '1px solid oklch(1 0 0 / 0.14)',
+                border: '1px solid oklch(1 0 0 / 0.1)',
                 color: 'oklch(0.97 0 0)',
                 'font-size': '13px',
               }}

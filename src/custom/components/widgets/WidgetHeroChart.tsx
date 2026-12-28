@@ -91,7 +91,7 @@ export default function WidgetHeroChart(): JSX.Element {
                                                 </div>
                                                 <div class="flex items-center gap-2">
                                                         <DeltaChip pct={pctDelta(total(), prevTotal())} pill tail={`over last ${days()} days`} />
-                                                        <div class="flex items-center gap-0.5 rounded-lg bg-white/[0.045] ring-1 ring-inset ring-white/[0.08] p-0.5">
+                                                        <div class="flex items-center gap-0.5 rounded-[10px] bg-[oklch(0.118_0_0)] border border-white/[0.08] p-0.5">
                                                                 <For each={DAY_OPTIONS}>
                                                                         {(p) => (
                                                                                 <button
@@ -101,9 +101,9 @@ export default function WidgetHeroChart(): JSX.Element {
                                                                                         }}
                                                                                         aria-pressed={days() === p ? 'true' : 'false'}
                                                                                         class={cn(
-                                                                                                'rounded-md px-2 py-0.5 text-[11.5px] font-medium transition-colors',
+                                                                                                'rounded-[8px] px-2 py-0.5 text-[11.5px] font-medium transition-colors',
                                                                                                 days() === p
-                                                                                                        ? 'bg-white/[0.14] text-foreground shadow-[inset_0_1px_0_oklch(1_0_0/0.14)]'
+                                                                                                        ? 'bg-white/[0.12] text-foreground ring-1 ring-inset ring-white/[0.14]'
                                                                                                         : 'text-muted-foreground hover:text-foreground'
                                                                                         )}
                                                                                 >
@@ -159,13 +159,13 @@ export default function WidgetHeroChart(): JSX.Element {
                                                                         <span aria-hidden="true" class="absolute top-0 bottom-0 w-px bg-white/20" style={`left: ${(p.x / W) * 100}%`}></span>
                                                                         <span
                                                                                 aria-hidden="true"
-                                                                                class="absolute size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-cream ring-4 ring-cream/15"
-                                                                                style={`left: ${(p.x / W) * 100}%; top: ${(p.y / H) * 100}%`}
+                                                                                class="absolute size-2 -translate-x-1/2 -translate-y-1/2 rounded-full"
+                                                                                style={`left: ${(p.x / W) * 100}%; top: ${(p.y / H) * 100}%; background: var(--tint-signal); box-shadow: 0 0 0 4px color-mix(in oklch, var(--tint-signal) 18%, transparent)`}
                                                                         ></span>
                                                                         {/* white pill tooltip — the reference's signature inverted probe,
                                                                                 same cream language as the "today" axis pill */}
                                                                         <div
-                                                                                class="absolute top-1 z-10 whitespace-nowrap rounded-lg glass-strong py-1 px-2.5 text-[12px] font-medium text-foreground elev-2"
+                                                                                class="absolute top-1 z-10 whitespace-nowrap rounded-[10px] glass-strong py-1 px-2.5 text-[12px] font-medium text-foreground elev-2"
                                                                                 style={`left: clamp(64px, ${(p.x / W) * 100}%, calc(100% - 64px)); transform: translateX(-50%)`}
                                                                         >
                                                                                 <span class="text-muted-foreground">{dayLong(hc()!.date)}</span>
@@ -177,7 +177,7 @@ export default function WidgetHeroChart(): JSX.Element {
                                                 </Show>
                                         </div>
 
-                                        <div class="relative mt-2 flex items-center justify-between font-mono text-[10.5px] text-muted-foreground/80 tabular">
+                                        <div class="relative mt-2 flex items-center justify-between text-[11px] text-muted-foreground/80 tabular">
                                                 <span>{dayShort(displayCells()[0]?.date ?? '')}</span>
                                                 <span class="hidden sm:block">{dayShort(displayCells()[Math.floor((displayCells().length - 1) / 3)]?.date ?? '')}</span>
                                                 <span class="hidden sm:block">{dayShort(displayCells()[Math.floor(((displayCells().length - 1) * 2) / 3)]?.date ?? '')}</span>
@@ -190,7 +190,7 @@ export default function WidgetHeroChart(): JSX.Element {
                 >
                         <div class="flex flex-col h-full" aria-busy="true" aria-live="polite">
                                 <div class="h-8 w-40 rounded bg-white/10 animate-pulse"></div>
-                                <div class="flex-1 mt-3 rounded-xl bg-white/[0.03] animate-pulse"></div>
+                                <div class="flex-1 mt-3 rounded-[12px] bg-white/[0.03] animate-pulse"></div>
                         </div>
                 </Show>
         )

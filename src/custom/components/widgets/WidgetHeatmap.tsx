@@ -41,7 +41,7 @@ export default function WidgetHeatmap(): JSX.Element {
 						title="Study Consistency · 15 weeks"
 						icon={<CalendarDays class="size-3.5" aria-hidden="true" />}
 						action={
-							<div class="hidden @min-[420px]:flex items-center gap-1 font-mono text-[10px] text-muted-foreground shrink-0">
+							<div class="hidden @min-[420px]:flex items-center gap-1 text-[10.5px] text-muted-foreground shrink-0">
 								<span>Less</span>
 								<span class="size-[10px] rounded-[2px]" style="background: oklch(1 0 0 / 0.055)"></span>
 								<span class="size-[10px] rounded-[2px]" style="background: color-mix(in oklch, var(--tint-signal) 22%, transparent)"></span>

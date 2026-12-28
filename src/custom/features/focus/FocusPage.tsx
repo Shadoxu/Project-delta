@@ -89,13 +89,13 @@ const focusRing = 'focus-visible:outline-none focus-visible:ring-2 focus-visible
 const ANIM = 'animate-[fadeUp_0.22s_cubic-bezier(0.16,1,0.3,1)_both]'
 
 const primaryBtn =
-  'btn-tint-solid flex items-center gap-1.5 rounded-[7px] px-4 py-2 text-xs font-semibold transition-transform active:scale-95 whitespace-nowrap'
+  'btn-tint-solid flex items-center gap-1.5 rounded-[10px] px-4 py-2 text-xs font-semibold transition-transform active:scale-95 whitespace-nowrap'
 const ghostBtn =
-  'btn-surface-cta flex items-center gap-1.5 rounded-[7px] px-3.5 py-2 text-xs font-medium whitespace-nowrap'
+  'btn-surface-cta flex items-center gap-1.5 rounded-[10px] px-3.5 py-2 text-xs font-medium whitespace-nowrap'
 const iconBtn =
-  'btn-surface-cta grid place-items-center size-8 rounded-[7px]'
+  'btn-surface-cta grid place-items-center size-8 rounded-[10px]'
 const inputCls =
-  'w-14 rounded-[6px] border border-white/[0.1] bg-white/[0.03] px-2 py-1 text-center font-mono text-xs tabular text-foreground outline-none focus:border-white/30'
+  'w-14 rounded-[10px] border border-white/[0.08] bg-white/[0.03] px-2 py-1 text-center font-mono text-xs tabular text-foreground outline-none focus:border-white/30'
 
 const MODES: { id: FocusModeId; label: string }[] = [
   { id: 'deep', label: 'Deep Work' },
@@ -114,7 +114,7 @@ function StatTile(props: {
   const Ic = props.icon
   const barPct = () => props.barPct ?? 0
   return (
-    <div class="p-4 sm:p-5">
+    <div class="bg-[oklch(0.132_0_0)] p-4 sm:p-5">
       <span class="flex items-center gap-1.5 kicker">
         <Ic class="size-3.5 text-primary/75 shrink-0" aria-hidden="true" /> {props.label}
       </span>
@@ -123,12 +123,12 @@ function StatTile(props: {
           {props.value}
         </span>
         <Show when={props.suffix}>
-          <span class="font-mono text-[11px] font-medium text-muted-foreground">{props.suffix}</span>
+          <span class="text-[11.5px] font-medium text-muted-foreground">{props.suffix}</span>
         </Show>
       </div>
       <Show when={props.barPct !== null}>
         <div
-          class="mt-3 h-1 overflow-hidden rounded-[2px] bg-white/[0.07]"
+          class="mt-3 h-1 overflow-hidden rounded-full bg-white/[0.07]"
           role="progressbar"
           aria-valuemin={0}
           aria-valuemax={100}
@@ -136,7 +136,7 @@ function StatTile(props: {
           aria-label={`${props.label} progress`}
         >
           <div
-            class="h-full rounded-[2px] transition-all"
+            class="h-full rounded-full transition-all"
             style={`width: ${Math.min(100, Math.max(0, barPct()))}%; background: var(--tint-signal)`}
           ></div>
         </div>
@@ -301,7 +301,7 @@ export default function FocusStudioPage(props?: { embedded?: boolean; horizontal
       fallback={
         <div class="grid place-items-center py-24">
           <GlassCard class="flex w-[92vw] max-w-md flex-col items-center gap-3 p-8 text-center">
-            <span class="grid place-items-center size-12 rounded-2xl border border-border bg-white/5 text-muted-foreground">
+            <span class="grid place-items-center size-12 rounded-[12px] border border-white/[0.08] bg-white/5 text-muted-foreground">
               <Puzzle class="size-6" aria-hidden="true" />
             </span>
             <h2 class="text-lg font-light">Focus Studio is disabled</h2>
@@ -487,7 +487,7 @@ export default function FocusStudioPage(props?: { embedded?: boolean; horizontal
               </span>
             </div>
             <div class="flex items-center gap-3">
-              <span class="flex items-center gap-1.5 font-mono text-[11px] text-muted-foreground tabular-nums">
+              <span class="flex items-center gap-1.5 text-[11.5px] text-muted-foreground tabular-nums">
                 <Show when={app.focusRunning || focusStudio.break.running}>
                   <span
                     class={cn('live-dot size-2 rounded-full', inBreak() && 'bg-white/80 text-white/80')}
@@ -504,7 +504,7 @@ export default function FocusStudioPage(props?: { embedded?: boolean; horizontal
                 type="button"
                 onClick={toggleZen}
                 class={cn(
-                  'btn-surface-cta flex items-center gap-1.5 rounded-[7px] px-2.5 py-1.5 text-[12px] font-medium whitespace-nowrap',
+                  'btn-surface-cta flex items-center gap-1.5 rounded-[10px] px-2.5 py-1.5 text-[12px] font-medium whitespace-nowrap',
                   focusRing,
                 )}
                 title="Open distraction-free Zen Mode"
@@ -523,7 +523,7 @@ export default function FocusStudioPage(props?: { embedded?: boolean; horizontal
               placeholder="Optional session intention (e.g., Electrostatics Ch. 4)…"
               maxlength={80}
               aria-label="Session intention"
-              class="w-full max-w-md bg-transparent rounded-none border-b border-white/[0.12] focus:border-white/35 px-2 py-2 text-center text-[13px] text-foreground placeholder:text-muted-foreground/55 outline-none transition-colors"
+              class="w-full max-w-md bg-transparent rounded-none border-b border-white/[0.09] focus:border-white/30 px-2 py-2 text-center text-[13px] text-foreground placeholder:text-muted-foreground/55 outline-none transition-colors"
             />
           </div>
 
@@ -602,7 +602,7 @@ export default function FocusStudioPage(props?: { embedded?: boolean; horizontal
           </div>
 
           <div class="mt-4 flex flex-col items-center gap-3">
-            <div class="inline-flex flex-wrap items-center justify-center gap-0.5 rounded-[8px] border border-white/[0.08] bg-white/[0.025] p-0.5" role="group" aria-label="Focus mode">
+            <div class="inline-flex flex-wrap items-center justify-center gap-0.5 rounded-[10px] border border-white/[0.08] bg-white/[0.025] p-0.5" role="group" aria-label="Focus mode">
               <For each={MODES}>
                 {(m) => {
                   const active = () => focusStudio.mode === m.id
@@ -615,7 +615,7 @@ export default function FocusStudioPage(props?: { embedded?: boolean; horizontal
                       disabled={app.focusRunning}
                       aria-pressed={active() ? 'true' : 'false'}
                       class={cn(
-                        'rounded-[6px] px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap',
+                        'rounded-[8px] px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap',
                         active()
                           ? 'bg-white/[0.12] text-foreground'
                           : 'text-muted-foreground hover:text-foreground',
@@ -758,7 +758,7 @@ export default function FocusStudioPage(props?: { embedded?: boolean; horizontal
         >
           {/* ================= 2 · Today strip ================= */}
           <GlassCard class={cn('overflow-hidden', ANIM)} style="animation-delay: 40ms">
-            <div class={cn('grid grid-cols-2 -mb-px -mr-px [&>*]:border-b [&>*]:border-r [&>*]:border-white/[0.075]', !props?.horizontal && 'lg:grid-cols-4')}>
+            <div class={cn('grid grid-cols-2 gap-px bg-white/[0.075]', !props?.horizontal && 'lg:grid-cols-4')}>
               <StatTile icon={Clock} label="Focus today" value={String(stats().todayMin)} suffix="min" barPct={null} />
               <StatTile icon={Target} label="Daily goal" value={`${stats().todayMin} / ${goalMin()}`} suffix="min" barPct={goalPct()} />
               <StatTile icon={ListChecks} label="Sessions today" value={String(app.focusSessionsToday)} suffix="" barPct={null} />
@@ -775,11 +775,10 @@ export default function FocusStudioPage(props?: { embedded?: boolean; horizontal
                   <Activity class="size-4 text-primary" aria-hidden="true" /> Focus minutes
                 </p>
               </div>
-              <span class="font-mono text-[11px] tabular text-muted-foreground">{stats().weekMin} min · last 7 days</span>
+              <span class="text-[11.5px] tabular text-muted-foreground">{stats().weekMin} min · last 7 days</span>
             </div>
             <div
-              class="relative -mx-5 border-y border-white/[0.075] px-5 pt-6 pb-3.5 overflow-hidden"
-              style="background-color: oklch(0.118 0 0 / 0.65); background-image: radial-gradient(circle, oklch(1 0 0 / 0.065) 1px, transparent 1px), repeating-linear-gradient(-45deg, transparent 0px, transparent 10px, oklch(1 0 0 / 0.022) 10px, oklch(1 0 0 / 0.022) 11px); background-size: 16px 16px, auto"
+              class="relative -mx-5 border-y border-white/[0.08] bg-[oklch(0.118_0_0)] px-5 pt-6 pb-3.5 overflow-hidden"
               role="img"
               aria-label={chartSummary()}
             >
@@ -787,10 +786,10 @@ export default function FocusStudioPage(props?: { embedded?: boolean; horizontal
                 {/* Dashed target reference line */}
                 <div
                   aria-hidden="true"
-                  class="pointer-events-none absolute inset-x-0 border-t border-dashed border-white/[0.24] flex justify-end"
+                  class="pointer-events-none absolute inset-x-0 border-t border-dashed border-white/[0.22] flex justify-end"
                   style={`bottom: ${targetLineBottomPct()}%`}
                 >
-                  <span class="-mt-4 bg-[oklch(0.12_0_0/0.9)] px-1.5 font-mono text-[9.5px] uppercase tracking-[0.06em] text-muted-foreground/85 tabular-nums">
+                  <span class="-mt-4 bg-[oklch(0.118_0_0)] px-1.5 text-[10.5px] text-muted-foreground tabular-nums">
                     {targetLineMin()}m target
                   </span>
                 </div>
@@ -808,14 +807,14 @@ export default function FocusStudioPage(props?: { embedded?: boolean; horizontal
                           fallback={
                             <span
                               class={cn(
-                                'w-full max-w-[28px] h-[3px] rounded-t-[1px]',
+                                'w-full max-w-[28px] h-[3px] rounded-t-full',
                                 p.isToday ? 'bg-white/35' : 'bg-white/[0.11]',
                               )}
                             ></span>
                           }
                         >
                           <div
-                            class={cn('w-full max-w-[28px] rounded-t-[2px] rounded-b-none transition-all', !p.isToday && 'bg-white/28')}
+                            class={cn('w-full max-w-[28px] rounded-t-[4px] rounded-b-none transition-all', !p.isToday && 'bg-white/28')}
                             style={p.isToday ? `height: ${h()}%; background: var(--tint-signal)` : `height: ${h()}%`}
                           ></div>
                         </Show>
@@ -827,7 +826,7 @@ export default function FocusStudioPage(props?: { embedded?: boolean; horizontal
               <div class="mt-2.5 flex items-center gap-2 sm:gap-3">
                 <For each={stats().series}>
                   {(p) => (
-                    <span class={cn('flex-1 text-center font-mono text-[11px]', p.isToday ? 'text-foreground font-semibold' : 'text-muted-foreground')}>
+                    <span class={cn('flex-1 text-center text-[11px]', p.isToday ? 'text-foreground font-semibold' : 'text-muted-foreground')}>
                       {p.label}
                     </span>
                   )}
@@ -836,15 +835,15 @@ export default function FocusStudioPage(props?: { embedded?: boolean; horizontal
             </div>
 
             <Show when={stats().weekMin === 0}>
-              <div class="mt-3.5 pt-3 border-b border-white/[0.065] pb-3.5 flex flex-col gap-2.5">
+              <div class="mt-3.5 pt-3 border-b border-white/[0.08] pb-3.5 flex flex-col gap-2.5">
                 <div class="flex items-center justify-between gap-2">
                   <span class="kicker">Quick Session-Intention Checklist</span>
-                  <span class="font-mono text-[10.5px] text-muted-foreground tabular-nums">
+                  <span class="text-[11px] text-muted-foreground tabular-nums">
                     {checklist().filter((i) => i.done).length}/{checklist().length} checked
                   </span>
                 </div>
 
-                <ul class="divide-y divide-white/[0.055]">
+                <ul class="divide-y divide-white/[0.07]">
                   <For each={checklist()}>
                     {(item) => (
                       <li class="group flex items-center gap-2.5 py-2 first:pt-0.5 last:pb-0.5">
@@ -854,7 +853,7 @@ export default function FocusStudioPage(props?: { embedded?: boolean; horizontal
                           aria-pressed={item.done ? 'true' : 'false'}
                           aria-label={item.done ? `Mark "${item.text}" incomplete` : `Mark "${item.text}" complete`}
                           class={cn(
-                            'grid place-items-center size-4 rounded-[3px] border shrink-0 transition-colors',
+                            'grid place-items-center size-4 rounded-[7px] border shrink-0 transition-colors',
                             item.done
                               ? 'border-white/70 bg-white/85 text-[oklch(0.1_0_0)]'
                               : 'border-white/25 bg-transparent hover:border-white/55',
@@ -896,11 +895,11 @@ export default function FocusStudioPage(props?: { embedded?: boolean; horizontal
                     placeholder="Add a quick focus task…"
                     maxlength={70}
                     aria-label="New focus checklist task"
-                    class="flex-1 bg-transparent border-b border-white/[0.1] focus:border-white/35 py-1 text-[12px] text-foreground placeholder:text-muted-foreground/50 outline-none transition-colors"
+                    class="flex-1 bg-transparent border-b border-white/[0.08] focus:border-white/30 py-1 text-[12px] text-foreground placeholder:text-muted-foreground/50 outline-none transition-colors"
                   />
                   <button
                     type="submit"
-                    class="inline-flex items-center gap-1 rounded-[6px] btn-surface-cta px-2.5 py-1 text-[11px] font-medium whitespace-nowrap shrink-0"
+                    class="inline-flex items-center gap-1 rounded-[10px] btn-surface-cta px-2.5 py-1 text-[11px] font-medium whitespace-nowrap shrink-0"
                   >
                     <Plus class="size-3" aria-hidden="true" />
                     <span>Add</span>
@@ -908,7 +907,7 @@ export default function FocusStudioPage(props?: { embedded?: boolean; horizontal
                 </form>
               </div>
             </Show>
-            <div class="mt-3.5 flex flex-wrap items-center justify-between gap-3 font-mono text-[11px] text-muted-foreground">
+            <div class="mt-3.5 flex flex-wrap items-center justify-between gap-3 text-[11.5px] text-muted-foreground">
               <span>
                 Avg block <span class="tabular text-foreground">{stats().avgMin}m</span> · completed only
               </span>

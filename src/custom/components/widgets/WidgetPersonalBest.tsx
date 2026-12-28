@@ -30,13 +30,13 @@ export default function WidgetPersonalBest(): JSX.Element {
                                                 <>
                                                         <div class="flex items-baseline gap-2.5 mt-2">
                                                                 <span class="font-heading text-[32px] font-bold tracking-[-0.03em] tabular leading-none">{Math.round(b().pct)}%</span>
-                                                                <span class="font-mono text-[11px] font-medium text-foreground/85 flex items-center gap-0.5">
+                                                                <span class="text-[11.5px] font-medium text-foreground/85 flex items-center gap-0.5 tabular-nums">
                                                                         <ArrowUpRight class="size-3" aria-hidden="true" />
                                                                         {`+${Math.max(0, Math.round(b().pct - avg()))} vs avg`}
                                                                 </span>
                                                         </div>
                                                         <p class="text-[12.5px] text-foreground/85 font-medium truncate mt-1" title={b().name}>{b().name}</p>
-                                                        <p class="font-mono text-[11px] text-muted-foreground mt-0.5 tabular">
+                                                        <p class="text-[11px] text-muted-foreground mt-0.5 tabular-nums">
                                                                 {b().daysAgo === 0 ? 'set today' : `set ${b().daysAgo}d ago`} · avg {Math.round(avg())}%
                                                         </p>
                                                 </>
@@ -46,7 +46,7 @@ export default function WidgetPersonalBest(): JSX.Element {
                         <div class="mt-auto pt-3 border-t border-white/[0.065]">
                                 <div class="flex items-center justify-between mb-2">
                                         <p class="kicker">Last {recent().length} attempts</p>
-                                        <span class="font-mono text-[10px] text-muted-foreground/75 tabular">avg {Math.round(avg())}%</span>
+                                        <span class="text-[10.5px] text-muted-foreground/75 tabular">avg {Math.round(avg())}%</span>
                                 </div>
                                 <div class="relative flex items-end gap-2.5 h-[56px]">
                                         <Show when={avg() > 0 && recent().length > 0}>
@@ -62,7 +62,7 @@ export default function WidgetPersonalBest(): JSX.Element {
                                                         const isBest = () => (best() ? pct() >= best()!.pct : false)
                                                         return (
                                                                 <span class="relative z-10 flex h-full w-10 flex-col items-center justify-end gap-1 md:w-12" title={`${h.name} · ${Math.round(pct())}%`}>
-                                                                        <span class={cn('font-mono text-[10.5px] leading-none tabular', isBest() ? 'text-foreground font-semibold' : 'text-muted-foreground/75')}>
+                                                                        <span class={cn('text-[10.5px] leading-none tabular', isBest() ? 'text-foreground font-semibold' : 'text-muted-foreground/75')}>
                                                                                 {Math.round(pct())}%
                                                                         </span>
                                                                         <span

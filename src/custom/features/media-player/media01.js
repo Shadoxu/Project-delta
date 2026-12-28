@@ -412,7 +412,7 @@ export function media01(scope = document) {
                 btn.className = "chapter-row";
                 const idx = document.createElement("span");
                 idx.className = "chapter-index";
-                idx.textContent = String(index + 1).padStart(2, "0");
+                idx.textContent = `${index + 1}.`;
 
                 const name = document.createElement("span");
                 name.className = "chapter-name";

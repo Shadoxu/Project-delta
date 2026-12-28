@@ -19,7 +19,7 @@ export default function Segmented<T extends string>(props: SegmentedProps<T>): J
 				props.blend
 					? 'gap-1 bg-transparent border-0 p-0'
 					: cn(
-							'rounded-[8px] bg-white/[0.035] ring-1 ring-inset ring-white/[0.08]',
+							'rounded-[10px] bg-[oklch(0.118_0_0)] border border-white/[0.08]',
 							props.compact ? 'gap-0.5 p-0.5' : 'gap-0.5 p-[3px]',
 						),
 				props.class,
@@ -43,11 +43,11 @@ export default function Segmented<T extends string>(props: SegmentedProps<T>): J
 												: 'text-muted-foreground font-medium hover:text-foreground/90',
 										)
 									: cn(
-											'rounded-[6px] font-medium',
+											'rounded-[8px] font-medium',
 											props.compact ? 'px-2.5 py-1 text-[11.5px]' : 'px-3 py-1.5 text-[12px]',
 											active()
-												? 'bg-white/[0.13] text-foreground shadow-[inset_0_1px_0_oklch(1_0_0/0.16)]'
-												: 'text-muted-foreground hover:text-foreground hover:bg-white/[0.04]',
+												? 'bg-white/[0.12] text-foreground ring-1 ring-inset ring-white/[0.14]'
+												: 'text-muted-foreground hover:text-foreground hover:bg-white/[0.05]',
 										),
 							)}
 						>

@@ -24,7 +24,7 @@ export default function WidgetGreeting(): JSX.Element {
                                         {dateLine} · <span class="text-foreground/70">Let's make today count.</span>
                                 </p>
                         </div>
-                        <div class="hidden lg:flex shrink-0 items-center gap-2 rounded-lg bg-white/[0.05] ring-1 ring-inset ring-white/[0.08] px-3.5 py-2">
+                        <div class="hidden lg:flex shrink-0 items-center gap-2 rounded-[10px] bg-[oklch(0.118_0_0)] border border-white/[0.08] px-3.5 py-2">
                                 <Flame class="size-4 text-foreground/85" aria-hidden="true" />
                                 <span class="text-sm font-medium text-foreground tabular">{app.streak} day streak</span>
                         </div>

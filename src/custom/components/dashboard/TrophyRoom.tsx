@@ -34,7 +34,10 @@ export default function TrophyRoom(props?: { horizontal?: boolean }): JSX.Elemen
       <GlassCard class="p-5 sm:p-6 flex flex-col gap-4">
         <div class="flex flex-wrap items-center justify-between gap-4">
           <div class="flex items-center gap-3.5 min-w-0">
-            <span class="grid place-items-center size-12 rounded-xl bg-white/[0.08] text-primary shrink-0">
+            <span
+              class="grid place-items-center size-12 rounded-[12px] shrink-0"
+              style="background: var(--tint-wash); color: var(--tint-signal)"
+            >
               <Crown class="size-6" aria-hidden="true" />
             </span>
             <div class="min-w-0">
@@ -49,17 +52,17 @@ export default function TrophyRoom(props?: { horizontal?: boolean }): JSX.Elemen
 
           <div class="flex items-center gap-4 flex-wrap text-[13px] tabular-nums">
             <div class="flex items-center gap-1.5">
-              <Zap class="size-4 text-primary shrink-0" aria-hidden="true" />
+              <Zap class="size-4 shrink-0" style="color: var(--tint-signal)" aria-hidden="true" />
               <span class="font-semibold text-foreground">{levelInfo().totalXp.toLocaleString()} XP</span>
             </div>
             <span aria-hidden="true" class="text-white/20">·</span>
             <div class="flex items-center gap-1.5">
-              <Flame class="size-4 text-primary shrink-0" aria-hidden="true" />
+              <Flame class="size-4 shrink-0" style="color: var(--tint-signal)" aria-hidden="true" />
               <span class="font-semibold text-foreground">{levelInfo().streakMultiplier}x Streak Bonus</span>
             </div>
             <span aria-hidden="true" class="text-white/20">·</span>
             <div class="flex items-center gap-1.5">
-              <Trophy class="size-4 text-primary shrink-0" aria-hidden="true" />
+              <Trophy class="size-4 shrink-0" style="color: var(--tint-signal)" aria-hidden="true" />
               <span class="font-semibold text-foreground">
                 {live.earnedCount}/{live.list.length} Trophies
               </span>
@@ -76,12 +79,12 @@ export default function TrophyRoom(props?: { horizontal?: boolean }): JSX.Elemen
               return (
                 <div
                   class={cn(
-                    'rounded-xl p-3 flex flex-col gap-1.5 ring-1 transition-colors',
+                    'rounded-[12px] p-3 flex flex-col gap-1.5 ring-1 transition-colors',
                     isCurrent()
-                      ? 'bg-white/[0.1] ring-white/30'
+                      ? 'bg-[oklch(0.185_0_0)] ring-[var(--tint-ring)]'
                       : unlocked()
-                        ? 'bg-white/[0.05] ring-white/15'
-                        : 'bg-white/[0.02] ring-white/[0.06] opacity-60',
+                        ? 'bg-[oklch(0.145_0_0)] ring-white/[0.12]'
+                        : 'bg-[oklch(0.118_0_0)] ring-white/[0.07] opacity-60',
                   )}
                 >
                   <div class="flex items-center justify-between gap-1">
@@ -89,7 +92,7 @@ export default function TrophyRoom(props?: { horizontal?: boolean }): JSX.Elemen
                       Lv. {tier.level}+
                     </span>
                     {unlocked() ? (
-                      <CheckCircle2 class="size-3.5 text-primary shrink-0" aria-hidden="true" />
+                      <CheckCircle2 class="size-3.5 shrink-0" style="color: var(--tint-signal)" aria-hidden="true" />
                     ) : null}
                   </div>
                   <p class="text-[13px] font-semibold text-foreground">{tier.title}</p>

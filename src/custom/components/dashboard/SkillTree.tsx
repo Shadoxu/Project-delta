@@ -24,18 +24,11 @@ import {
   Atom,
   BookOpen,
   Check,
-  CheckCircle2,
-  CircleDot,
-  Clock,
   Cpu,
   Dna,
   FlaskConical,
-  ListChecks,
-  Lock,
   Play,
-  PlayCircle,
   Sigma,
-  Zap,
 } from '@/components/icons'
 import type { LucideIconProps } from '@/components/icons'
 
@@ -60,31 +53,27 @@ const SUBJECT_ICONS: Record<SubjectId, IconComponent> = {
 
 const STATUS_META: Record<
   SkillNodeStatus,
-  { label: string; shortLabel: string; badgeClass: string; icon: IconComponent }
+  { label: string; shortLabel: string; badgeClass: string }
 > = {
   mastered: {
     label: 'Mastered',
     shortLabel: 'Mastered',
     badgeClass: 'text-foreground',
-    icon: CheckCircle2,
   },
   active: {
     label: 'In Progress',
     shortLabel: 'Active',
     badgeClass: 'text-foreground',
-    icon: PlayCircle,
   },
   unlocked: {
     label: 'Unlocked',
     shortLabel: 'Ready',
     badgeClass: 'text-foreground/80',
-    icon: CircleDot,
   },
   locked: {
     label: 'Locked',
     shortLabel: 'Locked',
     badgeClass: 'text-muted-foreground/75',
-    icon: Lock,
   },
 }
 
@@ -122,9 +111,6 @@ export default function SkillTree(props?: { horizontal?: boolean }): JSX.Element
   const [focusedStage, setFocusedStage] = createSignal<number | null>(null)
 
   const subjects = createMemo(() => app.subjects)
-  const activeSubjectColor = createMemo(
-    () => subjects().find((s) => s.id === selectedSubject())?.color ?? 'var(--tint-signal)',
-  )
 
   createEffect(
     () => app.subjects,
@@ -144,6 +130,9 @@ export default function SkillTree(props?: { horizontal?: boolean }): JSX.Element
     const vids = app.videos
     return buildChapterSkillGraph(subId, chs, vids, vp)
   })
+  const rowCount = createMemo(() =>
+    Math.max(3, ...graph().nodes.map((n) => n.laneIndex + 1)),
+  )
 
   const incomingIds = createMemo(() => new Set(graph().edges.map((e) => e.toId)))
   const outgoingIds = createMemo(() => new Set(graph().edges.map((e) => e.fromId)))
@@ -274,20 +263,22 @@ export default function SkillTree(props?: { horizontal?: boolean }): JSX.Element
       <div class="flex flex-col">
         <div class="flex flex-wrap items-end justify-between gap-3 px-5 sm:px-6 pt-5 pb-3.5">
           <div>
-            <p class="kicker mb-1">Mastery Map</p>
             <h3 class="font-heading text-[17px] font-semibold tracking-tight text-foreground leading-tight">
               Interactive Skill Tree
             </h3>
-            <p class="text-[12.5px] text-muted-foreground mt-1 tabular-nums">
-              <span class="text-foreground/90 font-medium">{masteredCount()}/{graph().nodes.length}</span> mastered ·{' '}
-              {readyCount()} ready · <span class="font-mono text-[11.5px]">{subjectCompletionPct()}%</span> track completion
+            <p class="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[12.5px] text-muted-foreground mt-1 tabular-nums">
+              <span>
+                <span class="text-foreground/90 font-medium">{masteredCount()}/{graph().nodes.length}</span> mastered
+              </span>
+              <span>{readyCount()} ready</span>
+              <span>{subjectCompletionPct()}% track completion</span>
             </p>
           </div>
 
           <div class="flex items-center gap-2 flex-wrap">
             {/* Node Status Spotlight Filter */}
             <div
-              class="inline-flex items-center gap-0.5 rounded-[8px] bg-white/[0.03] ring-1 ring-inset ring-white/[0.08] p-0.5"
+              class="inline-flex items-center gap-0.5 rounded-[10px] bg-[oklch(0.118_0_0)] border border-white/[0.08] p-0.5"
               role="group"
               aria-label="Filter skill nodes"
             >
@@ -303,9 +294,9 @@ export default function SkillTree(props?: { horizontal?: boolean }): JSX.Element
                         setStatusFilter(item.id)
                       }}
                       class={cn(
-                        'rounded-[6px] px-2.5 py-1 text-[11.5px] font-medium transition-colors duration-150 whitespace-nowrap shrink-0',
+                        'rounded-[8px] px-2.5 py-1 text-[11.5px] font-medium transition-colors duration-150 whitespace-nowrap shrink-0',
                         active()
-                          ? 'bg-white/[0.13] text-foreground shadow-[inset_0_1px_0_oklch(1_0_0/0.14)]'
+                          ? 'bg-white/[0.12] text-foreground ring-1 ring-inset ring-white/[0.14]'
                           : 'text-muted-foreground hover:text-foreground',
                       )}
                     >
@@ -322,9 +313,8 @@ export default function SkillTree(props?: { horizontal?: boolean }): JSX.Element
                 playActionTick(app.soundEnabled)
                 app.setTab('syllabus')
               }}
-              class="flex items-center gap-1.5 rounded-[7px] btn-surface-cta px-3 py-1.5 text-[12px] font-medium whitespace-nowrap shrink-0"
+              class="flex items-center gap-1.5 rounded-[10px] btn-surface-cta px-3 py-1.5 text-[12px] font-medium whitespace-nowrap shrink-0"
             >
-              <ListChecks class="size-3.5" aria-hidden="true" />
               <span>Full Syllabus</span>
             </button>
           </div>
@@ -337,7 +327,7 @@ export default function SkillTree(props?: { horizontal?: boolean }): JSX.Element
           showProgress={false}
           velocitySkew={false}
           itemGapClass="[&>*]:pr-1 [&>*:last-child]:pr-0"
-          class="rounded-none border-y border-white/[0.075] bg-white/[0.012]"
+          class="rounded-none border-y border-white/[0.08] bg-[oklch(0.145_0_0)]"
           trackClass="px-5 sm:px-6 items-center"
         >
           <div class="flex items-center shrink-0" role="tablist" aria-label="Subject skill tracks">
@@ -360,14 +350,14 @@ export default function SkillTree(props?: { horizontal?: boolean }): JSX.Element
                     )}
                   >
                     <Icon
-                      class="size-3.5 shrink-0"
-                      style={`color: ${sub.color}; opacity: ${active() ? 0.95 : 0.55}`}
+                      class={cn('size-3.5 shrink-0', !active() && 'text-muted-foreground/75')}
+                      style={active() ? 'color: var(--tint-signal)' : undefined}
                       aria-hidden="true"
                     />
                     <span>{sub.name}</span>
                     <span
                       class={cn(
-                        'font-mono tabular-nums text-[11px]',
+                        'tabular-nums text-[11.5px]',
                         active() ? 'text-foreground/80' : 'text-muted-foreground/65',
                       )}
                     >
@@ -398,7 +388,7 @@ export default function SkillTree(props?: { horizontal?: boolean }): JSX.Element
         {/* Left/Main Zone: 4-Stage Branching Blueprint Canvas */}
         <div
           class={cn(
-            'flex flex-col gap-3 p-4 sm:p-5 dot-grid bg-[oklch(0.12_0_0/0.65)]',
+            'flex flex-col gap-3 p-4 sm:p-5 bg-[oklch(0.118_0_0)]',
             props?.horizontal ? 'lg:col-span-8 min-h-0 overflow-y-auto md:overflow-hidden scroll-thin' : 'xl:col-span-8',
           )}
         >
@@ -418,14 +408,13 @@ export default function SkillTree(props?: { horizontal?: boolean }): JSX.Element
                         class={cn(
                           'w-full flex items-center gap-1.5 pb-1.5 border-b text-left transition-colors duration-150 whitespace-nowrap',
                           activeStage()
-                            ? 'border-white/75 text-foreground'
+                            ? 'border-white/70 text-foreground'
                             : focusedStage() !== null
-                              ? 'border-white/[0.06] text-muted-foreground/45 hover:text-foreground'
-                              : 'border-white/[0.09] text-muted-foreground hover:text-foreground hover:border-white/25',
+                              ? 'border-white/[0.05] text-muted-foreground/45 hover:text-foreground'
+                              : 'border-white/[0.08] text-muted-foreground hover:text-foreground hover:border-white/20',
                         )}
                       >
-                        <span class="font-mono text-[10px] opacity-65 tabular-nums">0{idx() + 1}</span>
-                        <span class="font-mono text-[10.5px] uppercase tracking-[0.08em] truncate">{stage}</span>
+                        <span class="text-[12px] font-medium truncate">{stage}</span>
                       </button>
                     </div>
                   )
@@ -436,17 +425,17 @@ export default function SkillTree(props?: { horizontal?: boolean }): JSX.Element
               <button
                 type="button"
                 onClick={clearFilters}
-                class="font-mono text-[10.5px] uppercase tracking-[0.06em] text-foreground underline underline-offset-4 whitespace-nowrap shrink-0 pr-1"
+                class="text-[12px] font-medium text-foreground underline underline-offset-4 whitespace-nowrap shrink-0 pr-1"
               >
                 Reset
               </button>
             </Show>
           </div>
 
-          {/* Desktop Branching Graph (4 columns x 3 rows with exact edge-to-edge SVG connectors) */}
+          {/* Desktop Branching Graph (4 columns x N rows with exact edge-to-edge SVG connectors) */}
           <div class="hidden md:block relative">
             <svg
-              viewBox="0 0 1000 390"
+              viewBox={`0 0 1000 ${rowCount() * ROW_H}`}
               preserveAspectRatio="none"
               aria-hidden="true"
               class="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
@@ -474,12 +463,12 @@ export default function SkillTree(props?: { horizontal?: boolean }): JSX.Element
                       style={
                         isConnected()
                           ? edge.unlocked
-                            ? `stroke: ${activeSubjectColor()}; opacity: 0.95;`
-                            : 'stroke: oklch(1 0 0 / 0.5);'
+                            ? 'stroke: var(--tint-signal); opacity: 0.92;'
+                            : 'stroke: oklch(1 0 0 / 0.45);'
                           : edge.mastered
-                            ? `stroke: ${activeSubjectColor()}; opacity: 0.52;`
+                            ? 'stroke: var(--tint-signal); opacity: 0.5;'
                             : edge.unlocked
-                              ? `stroke: ${activeSubjectColor()}; opacity: 0.28;`
+                              ? 'stroke: var(--tint-signal); opacity: 0.28;'
                               : 'stroke: oklch(1 0 0 / 0.14);'
                       }
                     />
@@ -488,7 +477,7 @@ export default function SkillTree(props?: { horizontal?: boolean }): JSX.Element
               </For>
             </svg>
 
-            <div class="relative z-10 grid grid-cols-4 grid-rows-3">
+            <div class="relative z-10 grid grid-cols-4" style={`grid-template-rows: repeat(${rowCount()}, minmax(0, 1fr));`}>
               <For each={graph().nodes} keyed={(n) => n.chapterId}>
                 {(node) => {
                   const isSelected = () => selectedNode()?.chapterId === node().chapterId
@@ -496,7 +485,6 @@ export default function SkillTree(props?: { horizontal?: boolean }): JSX.Element
                   const isNeighbor = () => !isSelected() && connectedNodeIds().has(node().chapterId)
                   const matches = () => nodeMatchesFilter(node())
                   const meta = () => STATUS_META[node().status]
-                  const sc = () => activeSubjectColor()
                   const hasIn = () => incomingIds().has(node().chapterId)
                   const hasOut = () => outgoingIds().has(node().chapterId)
                   const portLit = () => isSelected() || isHovered() || isNeighbor() || node().status === 'mastered'
@@ -512,21 +500,21 @@ export default function SkillTree(props?: { horizontal?: boolean }): JSX.Element
                         onMouseLeave={() => setHoveredChapterId((prev) => (prev === node().chapterId ? null : prev))}
                         aria-pressed={isSelected() ? 'true' : 'false'}
                         class={cn(
-                          'relative w-full min-h-[108px] rounded-[9px] p-2.5 sm:p-3 text-left flex flex-col justify-between gap-2 transition-all duration-150 active:scale-[0.985]',
+                          'relative w-full min-h-[108px] rounded-[11px] p-2.5 sm:p-3 text-left flex flex-col justify-between gap-2 transition-all duration-150 active:scale-[0.985]',
                           isSelected()
                             ? 'text-foreground'
                             : isHovered() || isNeighbor()
-                              ? 'bg-[oklch(0.19_0_0)] ring-1 ring-white/28'
+                              ? 'bg-[oklch(0.185_0_0)] ring-1 ring-white/[0.2]'
                               : node().status === 'locked'
-                                ? 'bg-[oklch(0.132_0_0)] ring-1 ring-white/[0.07] opacity-65 hover:opacity-95'
+                                ? 'bg-[oklch(0.128_0_0)] ring-1 ring-white/[0.07] opacity-70 hover:opacity-95'
                                 : node().status === 'mastered'
-                                  ? 'bg-[oklch(0.168_0_0)] ring-1 ring-white/[0.15] hover:bg-[oklch(0.19_0_0)]'
-                                  : 'bg-[oklch(0.158_0_0)] ring-1 ring-white/[0.095] hover:bg-[oklch(0.185_0_0)]',
+                                  ? 'bg-[oklch(0.145_0_0)] ring-1 ring-white/[0.14] hover:bg-[oklch(0.185_0_0)]'
+                                  : 'bg-[oklch(0.145_0_0)] ring-1 ring-white/[0.09] hover:bg-[oklch(0.185_0_0)]',
                           !matches() && !isSelected() && 'opacity-25 hover:opacity-80',
                         )}
                         style={
                           isSelected()
-                            ? 'background: oklch(0.205 0 0); box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.22), 0 0 0 1.5px var(--tint-signal)'
+                            ? 'background: oklch(0.185 0 0); box-shadow: 0 0 0 1.5px var(--tint-signal)'
                             : undefined
                         }
                       >
@@ -535,36 +523,32 @@ export default function SkillTree(props?: { horizontal?: boolean }): JSX.Element
                           <span
                             aria-hidden="true"
                             class={cn(
-                              'pointer-events-none absolute -left-[3.5px] top-1/2 -translate-y-1/2 size-[6px] rounded-full border border-[oklch(0.12_0_0)]',
-                              isSelected() ? 'bg-white scale-110' : portLit() ? 'bg-white/75' : 'bg-white/22',
+                              'pointer-events-none absolute -left-[3.5px] top-1/2 -translate-y-1/2 size-[6px] rounded-full border border-[oklch(0.118_0_0)]',
+                              isSelected() ? 'scale-110' : portLit() ? 'bg-white/75' : 'bg-white/22',
                             )}
+                            style={isSelected() ? 'background: var(--tint-signal)' : undefined}
                           />
                         </Show>
                         <Show when={hasOut()}>
                           <span
                             aria-hidden="true"
                             class={cn(
-                              'pointer-events-none absolute -right-[3.5px] top-1/2 -translate-y-1/2 size-[6px] rounded-full border border-[oklch(0.12_0_0)]',
-                              isSelected() ? 'bg-white scale-110' : portLit() ? 'bg-white/75' : 'bg-white/22',
+                              'pointer-events-none absolute -right-[3.5px] top-1/2 -translate-y-1/2 size-[6px] rounded-full border border-[oklch(0.118_0_0)]',
+                              isSelected() ? 'scale-110' : portLit() ? 'bg-white/75' : 'bg-white/22',
                             )}
+                            style={isSelected() ? 'background: var(--tint-signal)' : undefined}
                           />
                         </Show>
 
-                        <div class="flex items-center justify-between gap-1 text-[10.5px]">
-                          <span class="font-mono text-muted-foreground/80 tabular-nums">
-                            {String(node().number).padStart(2, '0')}
+                        <div class="flex items-center justify-between gap-1 text-[11px]">
+                          <span class="text-muted-foreground/80 tabular-nums">
+                            Ch. {node().number}
                           </span>
-                          <span class={cn('flex items-center gap-1 font-mono uppercase tracking-[0.04em] whitespace-nowrap', meta().badgeClass)}>
-                            <Show when={meta().icon} keyed>
-                              {(CurrentStatusIcon) => (
-                                <CurrentStatusIcon
-                                  class="size-3 shrink-0"
-                                  style={node().status === 'active' ? `color: ${sc()}` : undefined}
-                                  aria-hidden="true"
-                                />
-                              )}
-                            </Show>
-                            <span>{meta().shortLabel}</span>
+                          <span
+                            class={cn('font-medium whitespace-nowrap', meta().badgeClass)}
+                            style={node().status === 'active' ? 'color: var(--tint-signal)' : undefined}
+                          >
+                            {meta().shortLabel}
                           </span>
                         </div>
 
@@ -573,13 +557,13 @@ export default function SkillTree(props?: { horizontal?: boolean }): JSX.Element
                         </p>
 
                         <div class="flex flex-col gap-1 pt-0.5">
-                          <div class="h-[3px] w-full rounded-[1px] bg-white/[0.08] overflow-hidden">
+                          <div class="h-[3px] w-full rounded-full bg-white/[0.09] overflow-hidden">
                             <div
-                              class="h-full rounded-[1px] transition-[width] duration-300"
-                              style={`width: ${node().completionPct}%; background: ${node().status === 'mastered' ? 'var(--success)' : sc()}`}
+                              class="h-full rounded-full transition-[width] duration-300"
+                              style={`width: ${node().completionPct}%; background: var(--tint-signal)`}
                             ></div>
                           </div>
-                          <div class="flex items-center justify-between font-mono text-[10px] text-muted-foreground/85 tabular-nums">
+                          <div class="flex items-center justify-between text-[11px] text-muted-foreground/85 tabular-nums">
                             <span>
                               {node().completedVideos}/{node().totalVideos}
                             </span>
@@ -606,7 +590,7 @@ export default function SkillTree(props?: { horizontal?: boolean }): JSX.Element
                   <Show when={stageNodes().length > 0}>
                     <div class="flex flex-col gap-2">
                       <p class="kicker">
-                        0{idx() + 1} · {stage}
+                        {stage}
                       </p>
                       <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                         <For each={stageNodes()} keyed={(n) => n.chapterId}>
@@ -619,12 +603,12 @@ export default function SkillTree(props?: { horizontal?: boolean }): JSX.Element
                                 onClick={() => pickNode(node())}
                                 aria-pressed={isSelected() ? 'true' : 'false'}
                                 class={cn(
-                                  'rounded-[9px] p-3 text-left flex flex-col gap-2 transition-colors',
+                                  'rounded-[10px] p-3 text-left flex flex-col gap-2 transition-colors',
                                   isSelected()
-                                    ? 'bg-[oklch(0.2_0_0)]'
+                                    ? 'bg-[oklch(0.185_0_0)]'
                                     : node().status === 'locked'
-                                      ? 'bg-[oklch(0.135_0_0)] ring-1 ring-white/[0.06] opacity-70'
-                                      : 'bg-[oklch(0.162_0_0)] ring-1 ring-white/[0.09]',
+                                      ? 'bg-[oklch(0.128_0_0)] ring-1 ring-white/[0.07] opacity-70'
+                                      : 'bg-[oklch(0.145_0_0)] ring-1 ring-white/[0.09]',
                                 )}
                                 style={
                                   isSelected()
@@ -632,21 +616,16 @@ export default function SkillTree(props?: { horizontal?: boolean }): JSX.Element
                                     : undefined
                                 }
                               >
-                                <div class="flex items-center justify-between gap-2 text-[11px]">
-                                  <span class="font-mono text-muted-foreground tabular-nums">
-                                    {String(node().number).padStart(2, '0')}
+                                <div class="flex items-center justify-between gap-2 text-[11.5px]">
+                                  <span class="text-muted-foreground tabular-nums">
+                                    Ch. {node().number}
                                   </span>
-                                  <span class={cn('flex items-center gap-1 font-mono uppercase tracking-[0.04em]', meta().badgeClass)}>
-                                    <Show when={meta().icon} keyed>
-                                      {(CurrentStatusIcon) => (
-                                        <CurrentStatusIcon class="size-3 shrink-0" aria-hidden="true" />
-                                      )}
-                                    </Show>
-                                    <span>{meta().shortLabel}</span>
+                                  <span class={cn('font-medium', meta().badgeClass)}>
+                                    {meta().shortLabel}
                                   </span>
                                 </div>
                                 <p class="text-[13px] font-semibold text-foreground">{node().title}</p>
-                                <div class="flex items-center justify-between font-mono text-[10.5px] text-muted-foreground tabular-nums">
+                                <div class="flex items-center justify-between text-[11.5px] text-muted-foreground tabular-nums">
                                   <span>
                                     {node().completedVideos}/{node().totalVideos} lessons
                                   </span>
@@ -663,12 +642,12 @@ export default function SkillTree(props?: { horizontal?: boolean }): JSX.Element
               }}
             </For>
             <Show when={hasActiveFilter() && graph().nodes.every((n) => !nodeMatchesFilter(n))}>
-              <div class="rounded-[9px] p-4 text-center flex flex-col items-center gap-2">
+              <div class="rounded-[10px] p-4 text-center flex flex-col items-center gap-2">
                 <p class="text-[13px] text-muted-foreground">No chapters match this filter yet.</p>
                 <button
                   type="button"
                   onClick={clearFilters}
-                  class="rounded-[7px] btn-surface-cta px-3 py-1.5 text-[12px] font-medium"
+                  class="rounded-[10px] btn-surface-cta px-3 py-1.5 text-[12px] font-medium"
                 >
                   Show all chapters
                 </button>
@@ -680,7 +659,7 @@ export default function SkillTree(props?: { horizontal?: boolean }): JSX.Element
         {/* Right Zone: Integrated Hairline-Divided Node Inspector (no nested elevated box) */}
         <div
           class={cn(
-            'p-5 flex flex-col justify-between gap-4 border-t border-white/[0.075] bg-[oklch(0.15_0_0/0.6)]',
+            'p-5 flex flex-col justify-between gap-4 border-t border-white/[0.08] bg-[oklch(0.145_0_0)]',
             props?.horizontal
               ? 'lg:col-span-4 lg:border-t-0 lg:border-l min-h-0 overflow-hidden'
               : 'xl:col-span-4 xl:border-t-0 xl:border-l',
@@ -694,19 +673,13 @@ export default function SkillTree(props?: { horizontal?: boolean }): JSX.Element
                   <div class={cn('flex flex-col gap-3', props?.horizontal && 'min-h-0 flex-1 overflow-hidden')}>
                     <div class="flex items-center justify-between gap-2">
                       <span class="kicker">
-                        {node.stageLabel} · {String(node.number).padStart(2, '0')}
+                        {node.stageLabel}, Chapter {node.number}
                       </span>
-                      <span class={cn('flex items-center gap-1 font-mono text-[11px] uppercase tracking-[0.05em]', meta().badgeClass)}>
-                        <Show when={meta().icon} keyed>
-                          {(CurrentStatusIcon) => (
-                            <CurrentStatusIcon
-                              class="size-3 shrink-0"
-                              style={node.status === 'active' ? `color: ${activeSubjectColor()}` : undefined}
-                              aria-hidden="true"
-                            />
-                          )}
-                        </Show>
-                        <span>{meta().label}</span>
+                      <span
+                        class={cn('text-[12px] font-medium', meta().badgeClass)}
+                        style={node.status === 'active' ? 'color: var(--tint-signal)' : undefined}
+                      >
+                        {meta().label}
                       </span>
                     </div>
 
@@ -714,24 +687,16 @@ export default function SkillTree(props?: { horizontal?: boolean }): JSX.Element
                       <h4 class="font-heading text-[19px] font-semibold tracking-tight leading-snug text-foreground">
                         {node.title}
                       </h4>
-                      <div class="flex flex-wrap items-center gap-2 font-mono text-[11px] text-muted-foreground mt-1.5 tabular-nums">
-                        <span class="flex items-center gap-1">
-                          <Clock class="size-3" aria-hidden="true" />
-                          {node.durationMin}m
-                        </span>
-                        <span aria-hidden="true" class="text-white/20">·</span>
-                        <span class="flex items-center gap-1">
-                          <Zap class="size-3" style={`color: ${activeSubjectColor()}`} aria-hidden="true" />
-                          +{node.xpReward} XP
-                        </span>
-                        <span aria-hidden="true" class="text-white/20">·</span>
-                        <span>{node.completionPct}%</span>
+                      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-muted-foreground mt-1.5 tabular-nums">
+                        <span>{node.durationMin}m</span>
+                        <span class="text-foreground/85 font-medium">+{node.xpReward} XP</span>
+                        <span>{node.completionPct}% complete</span>
                       </div>
 
-                      <div class="h-1 w-full rounded-[2px] bg-white/[0.08] overflow-hidden mt-3">
+                      <div class="h-1 w-full rounded-full bg-white/[0.09] overflow-hidden mt-3">
                         <div
-                          class="h-full rounded-[2px] transition-[width] duration-300"
-                          style={`width: ${node.completionPct}%; background: ${node.status === 'mastered' ? 'var(--success)' : activeSubjectColor()}`}
+                          class="h-full rounded-full transition-[width] duration-300"
+                          style={`width: ${node.completionPct}%; background: var(--tint-signal)`}
                         ></div>
                       </div>
                     </div>
@@ -746,7 +711,8 @@ export default function SkillTree(props?: { horizontal?: boolean }): JSX.Element
                             <button
                               type="button"
                               onClick={() => jumpToChapter(prereqId())}
-                              class="text-primary underline underline-offset-4 font-medium whitespace-nowrap shrink-0"
+                              class="underline underline-offset-4 font-medium whitespace-nowrap shrink-0"
+                              style="color: var(--tint-signal)"
                             >
                               Trace prereq
                             </button>
@@ -758,20 +724,20 @@ export default function SkillTree(props?: { horizontal?: boolean }): JSX.Element
                     {/* Lesson Checklist inside Selected Skill Node */}
                     <div
                       class={cn(
-                        'flex flex-col gap-1 pt-3 border-t border-white/[0.075]',
+                        'flex flex-col gap-1 pt-3 border-t border-white/[0.08]',
                         props?.horizontal && 'min-h-0 flex-1 overflow-y-auto scroll-thin pr-0.5',
                       )}
                     >
                       <div class="flex items-center justify-between mb-1 shrink-0">
                         <p class="kicker">Node Lessons</p>
-                        <span class="font-mono text-[10.5px] text-muted-foreground tabular-nums">
+                        <span class="text-[11.5px] text-muted-foreground tabular-nums">
                           {node.completedVideos}/{node.totalVideos}
                         </span>
                       </div>
-                      <div class="divide-y divide-white/[0.06]">
+                      <div class="divide-y divide-white/[0.065]">
                         <For each={node.videos}>
                           {(v) => (
-                            <div class="flex items-center gap-2.5 py-2 first:pt-1 last:pb-0.5 hover:bg-white/[0.035] rounded-[6px] px-2 -mx-2 transition-colors duration-150">
+                            <div class="flex items-center gap-2.5 py-2 first:pt-1 last:pb-0.5 hover:bg-white/[0.035] rounded-[8px] px-2 -mx-2 transition-colors duration-150">
                               <button
                                 type="button"
                                 onClick={() => completeLessonQuick(v.id, v.title, v.completed)}
@@ -780,13 +746,16 @@ export default function SkillTree(props?: { horizontal?: boolean }): JSX.Element
                                     ? `Watch ${v.title}`
                                     : `Mark ${v.title} complete`
                                 }
-                                title={v.completed ? 'Completed — click to watch' : 'Mark lesson complete (+XP)'}
+                                title={v.completed ? 'Completed, click to watch' : 'Mark lesson complete (+XP)'}
                                 class={cn(
-                                  'grid place-items-center size-5 rounded-[5px] shrink-0 transition-all active:scale-90',
-                                  v.completed
-                                    ? 'bg-white text-black'
-                                    : 'bg-white/[0.04] ring-1 ring-inset ring-white/[0.14] text-muted-foreground/70 hover:text-foreground hover:bg-white/[0.12]',
+                                  'grid place-items-center size-5 rounded-[7px] shrink-0 transition-all active:scale-90',
+                                  !v.completed && 'bg-[oklch(0.118_0_0)] border border-white/[0.12] text-muted-foreground/70 hover:text-foreground hover:bg-white/[0.12]',
                                 )}
+                                style={
+                                  v.completed
+                                    ? 'background: var(--tint-signal); color: var(--tint-signal-foreground)'
+                                    : undefined
+                                }
                               >
                                 <Check class="size-3" aria-hidden="true" />
                               </button>
@@ -809,7 +778,7 @@ export default function SkillTree(props?: { horizontal?: boolean }): JSX.Element
                                 </span>
                               </button>
 
-                              <span class="font-mono text-[10.5px] text-muted-foreground/75 tabular-nums shrink-0">
+                              <span class="text-[11.5px] text-muted-foreground/75 tabular-nums shrink-0">
                                 {Math.round(v.durationSec / 60)}m
                               </span>
 
@@ -817,7 +786,7 @@ export default function SkillTree(props?: { horizontal?: boolean }): JSX.Element
                                 type="button"
                                 onClick={() => watchInTheater(v.id)}
                                 aria-label={`Play ${v.title}`}
-                                class="grid place-items-center size-6 rounded-[5px] text-muted-foreground hover:text-foreground hover:bg-white/[0.08] transition-colors shrink-0"
+                                class="grid place-items-center size-6 rounded-[8px] text-muted-foreground hover:text-foreground hover:bg-white/[0.08] transition-colors shrink-0"
                               >
                                 <Play class="size-3 fill-current" aria-hidden="true" />
                               </button>
@@ -834,7 +803,7 @@ export default function SkillTree(props?: { horizontal?: boolean }): JSX.Element
                       <button
                         type="button"
                         onClick={() => void openInLearning(node.nextVideoId)}
-                        class="w-full flex items-center justify-center gap-2 rounded-[8px] px-4 py-2.5 text-[13px] font-semibold btn-tint-solid whitespace-nowrap"
+                        class="w-full flex items-center justify-center gap-2 rounded-[10px] px-4 py-2.5 text-[13px] font-semibold btn-tint-solid whitespace-nowrap"
                       >
                         <span>
                           {node.status === 'mastered'
@@ -851,7 +820,7 @@ export default function SkillTree(props?: { horizontal?: boolean }): JSX.Element
                       <button
                         type="button"
                         onClick={() => jumpToChapter(prereqId())}
-                        class="w-full flex items-center justify-center gap-2 rounded-[8px] btn-instrument px-4 py-2.5 text-[13px] font-semibold whitespace-nowrap"
+                        class="w-full flex items-center justify-center gap-2 rounded-[10px] btn-instrument px-4 py-2.5 text-[13px] font-semibold whitespace-nowrap"
                       >
                         <span>Unlock via {node.prerequisiteTitles[0] ?? 'Prerequisite'}</span>
                         <ArrowRight class="size-4 shrink-0" aria-hidden="true" />

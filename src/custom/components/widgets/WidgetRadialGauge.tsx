@@ -43,21 +43,21 @@ export default function WidgetRadialGauge(): JSX.Element {
 							{gauge().hours}
 							<span class="text-sm font-medium text-muted-foreground ml-0.5">h</span>
 						</p>
-						<p class="font-mono text-[11px] text-muted-foreground tabular mt-2">
+						<p class="text-[11.5px] text-muted-foreground tabular mt-2">
 							of {gauge().target}h · {Math.round(gauge().pct * 100)}%
 						</p>
 					</div>
 				</div>
 			</div>
 			<div class="mt-2 w-full max-w-[260px] border-t border-white/[0.07] pt-2.5 flex items-center justify-between gap-3">
-				<div class="flex items-center gap-3 font-mono text-[10.5px] text-muted-foreground whitespace-nowrap">
+				<div class="flex items-center gap-3 text-[11px] text-muted-foreground whitespace-nowrap">
 					<span class="flex items-center gap-1.5"><span class="size-1.5 rounded-[1.5px]" style="background: var(--tint-signal)"></span>Done</span>
 					<span class="flex items-center gap-1.5"><span class="size-1.5 rounded-[1.5px] bg-white/18"></span>Left</span>
 				</div>
 				<button
 					type="button"
 					onClick={() => app.setTab('analytics')}
-					class="inline-flex items-center gap-1.5 rounded-[7px] btn-surface-cta px-3 py-1.5 text-[11.5px] font-medium whitespace-nowrap shrink-0"
+					class="inline-flex items-center gap-1.5 rounded-[10px] btn-surface-cta px-3 py-1.5 text-[11.5px] font-medium whitespace-nowrap shrink-0"
 				>
 					View Detail <ArrowRight class="size-3" aria-hidden="true" />
 				</button>

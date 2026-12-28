@@ -82,19 +82,19 @@ export default function WidgetAccuracyTrend(): JSX.Element {
 					>
 						<defs>
 							<linearGradient id="acc-trend-fill" x1="0" y1="0" x2="0" y2="1">
-								<stop offset="0%" stop-color="white" stop-opacity="0.22" />
-								<stop offset="100%" stop-color="white" stop-opacity="0" />
+								<stop offset="0%" stop-color="var(--tint-signal)" stop-opacity="0.22" />
+								<stop offset="100%" stop-color="var(--tint-signal)" stop-opacity="0" />
 							</linearGradient>
 						</defs>
 						<path d={areaPath()} fill="url(#acc-trend-fill)" stroke="none"></path>
-						<path d={path()} fill="none" stroke="white" stroke-width="1.6" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+						<path d={path()} fill="none" stroke="var(--tint-signal)" stroke-width="1.6" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
 						<For each={points()}>
 							{(p) => (
 								<circle
 									cx={p.x}
 									cy={p.y}
 									r={p.pct >= best() ? 2.6 : 1.7}
-									fill={p.pct >= best() ? 'white' : 'rgba(255,255,255,0.55)'}
+									fill={p.pct >= best() ? 'var(--tint-signal)' : 'oklch(1 0 0 / 0.5)'}
 								>
 									<title>{p.name} · {Math.round(p.pct)}%</title>
 								</circle>

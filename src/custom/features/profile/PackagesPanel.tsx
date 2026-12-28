@@ -141,7 +141,7 @@ export default function PackagesPanel(): JSX.Element {
                                         type="button"
                                         onClick={() => openInStudio()}
                                         class={cn(
-                                                'flex items-center gap-1.5 rounded-[7px] btn-tint-soft px-3 py-1.5 text-[12px] font-medium whitespace-nowrap',
+                                                'flex items-center gap-1.5 rounded-[10px] btn-tint-soft px-3 py-1.5 text-[12px] font-medium whitespace-nowrap',
                                                 focusRing,
                                         )}
                                 >
@@ -160,23 +160,23 @@ export default function PackagesPanel(): JSX.Element {
                                         onchange={setFilter}
                                 />
                                 <div class="flex flex-wrap items-center gap-2 ml-auto">
-                                        <span class="font-mono text-[11px] tabular px-2 py-1 rounded-[6px] border bg-white/[0.025] border-white/[0.08] text-muted-foreground">
+                                        <span class="text-[11.5px] font-medium tabular px-2.5 py-1 rounded-[8px] border bg-white/[0.025] border-white/[0.08] text-muted-foreground">
                                                 {stats().enabled}/{stats().total} enabled
                                         </span>
                                         <Show when={stats().updates > 0}>
-                                                <span class="font-mono text-[11px] tabular px-2 py-1 rounded-[6px] border bg-white/[0.09] border-white/[0.2] text-foreground">
+                                                <span class="text-[11.5px] font-medium tabular px-2.5 py-1 rounded-[8px] border bg-white/[0.09] border-white/[0.18] text-foreground">
                                                         {stats().updates} update{stats().updates === 1 ? '' : 's'}
                                                 </span>
                                         </Show>
                                         <Show when={stats().problems > 0}>
-                                                <span class="font-mono text-[11px] tabular px-2 py-1 rounded-[6px] border bg-white/[0.06] border-white/[0.16] text-white/80">
+                                                <span class="text-[11.5px] font-medium tabular px-2.5 py-1 rounded-[8px] border bg-white/[0.06] border-white/[0.15] text-white/80">
                                                         {stats().problems} warn
                                                 </span>
                                         </Show>
                                         <button
                                                 type="button"
                                                 onClick={onReset}
-                                                class={cn('flex items-center gap-1.5 rounded-[7px] btn-surface-cta px-2.5 py-1.5 text-[11.5px] font-medium', focusRing)}
+                                                class={cn('flex items-center gap-1.5 rounded-[10px] btn-surface-cta px-2.5 py-1.5 text-[11.5px] font-medium', focusRing)}
                                         >
                                                 <RotateCcw class="size-3" aria-hidden="true" /> Defaults
                                         </button>
@@ -198,9 +198,9 @@ export default function PackagesPanel(): JSX.Element {
                                                 return (
                                                         <div
                                                                 class={cn(
-                                                                        'flex flex-col rounded-[11px] border overflow-hidden transition-colors',
+                                                                        'flex flex-col rounded-[14px] border overflow-hidden transition-colors',
                                                                         pkg.enabled
-                                                                                ? 'border-white/[0.1] bg-white/[0.018]'
+                                                                                ? 'border-white/[0.08] bg-white/[0.018]'
                                                                                 : 'border-white/[0.06] bg-white/[0.008] opacity-80',
                                                                 )}
                                                         >
@@ -208,8 +208,8 @@ export default function PackagesPanel(): JSX.Element {
                                                                 <div class="flex items-start gap-2.5 p-3.5 pb-2.5">
                                                                         <span
                                                                                 class={cn(
-                                                                                        'grid place-items-center size-8 rounded-[7px] border shrink-0 transition-colors',
-                                                                                        pkg.enabled ? 'bg-white/[0.08] border-white/[0.16] text-foreground' : 'bg-white/[0.02] border-white/[0.07] text-muted-foreground',
+                                                                                        'grid place-items-center size-8 rounded-[8px] border shrink-0 transition-colors',
+                                                                                        pkg.enabled ? 'bg-white/[0.08] border-white/[0.14] text-foreground' : 'bg-white/[0.02] border-white/[0.07] text-muted-foreground',
                                                                                 )}
                                                                                 aria-hidden="true"
                                                                         >
@@ -218,7 +218,7 @@ export default function PackagesPanel(): JSX.Element {
                                                                         <div class="flex-1 min-w-0">
                                                                                 <div class="flex items-center gap-1.5 flex-wrap">
                                                                                         <p class="text-[13px] font-semibold tracking-tight truncate">{pkg.manifest.name}</p>
-                                                                                        <span class="font-mono text-[10.5px] tabular text-muted-foreground">
+                                                                                        <span class="text-[11px] tabular-nums text-muted-foreground">
                                                                                                 v{pkg.version}
                                                                                                 <Show when={pkg.updateAvailable}>
                                                                                                         <span class="text-foreground"> → v{pkg.manifest.latest}</span>
@@ -239,7 +239,7 @@ export default function PackagesPanel(): JSX.Element {
                                                                                         }
                                                                                 >
                                                                                         <span
-                                                                                                class="inline-flex items-center gap-1 rounded-[5px] border border-white/[0.1] bg-white/[0.03] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.06em] text-muted-foreground"
+                                                                                                class="inline-flex items-center gap-1 rounded-[8px] border border-white/[0.08] bg-white/[0.03] px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground"
                                                                                                 title="System packages cannot be disabled"
                                                                                         >
                                                                                                 <Check class="size-2.5" aria-hidden="true" /> Core
@@ -251,19 +251,12 @@ export default function PackagesPanel(): JSX.Element {
                                                                 {/* Live monochrome preview bay */}
                                                                 <Show when={previewType()}>
                                                                         {(type) => (
-                                                                                <div class="mx-3.5 mb-2.5 rounded-[8px] border border-white/[0.075] bg-[oklch(0.11_0_0)] relative overflow-hidden h-[112px]">
-                                                                                        <div
-                                                                                                aria-hidden="true"
-                                                                                                class="pointer-events-none absolute inset-0 dot-grid opacity-35"
-                                                                                        />
+                                                                                <div class="mx-3.5 mb-2.5 rounded-[10px] border border-white/[0.075] bg-[oklch(0.11_0_0)] relative overflow-hidden h-[112px]">
                                                                                         <Show
                                                                                                 when={pkg.enabled}
                                                                                                 fallback={
-                                                                                                        <div
-                                                                                                                class="absolute inset-0 flex items-center justify-center"
-                                                                                                                style="background-image: repeating-linear-gradient(-45deg, transparent, transparent 8px, rgba(255,255,255,0.025) 8px, rgba(255,255,255,0.025) 9px);"
-                                                                                                        >
-                                                                                                                <span class="rounded-[5px] border border-white/[0.12] bg-background/90 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-muted-foreground">
+                                                                                                        <div class="absolute inset-0 flex items-center justify-center bg-white/[0.015]">
+                                                                                                                <span class="rounded-[8px] border border-white/[0.08] bg-background/90 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
                                                                                                                         Disabled
                                                                                                                 </span>
                                                                                                         </div>
@@ -283,7 +276,7 @@ export default function PackagesPanel(): JSX.Element {
                                                                                                 type="button"
                                                                                                 onClick={() => openInStudio(type())}
                                                                                                 class={cn(
-                                                                                                        'absolute right-2 bottom-2 z-10 rounded-[5px] border border-white/[0.14] bg-background/85 backdrop-blur-sm px-2 py-0.5 font-mono text-[10px] text-foreground/85 hover:bg-white/[0.14] hover:text-foreground transition-colors',
+                                                                                                        'absolute right-2 bottom-2 z-10 rounded-[8px] border border-white/[0.12] bg-background/85 backdrop-blur-sm px-2 py-0.5 text-[11px] font-medium text-foreground/85 hover:bg-white/[0.14] hover:text-foreground transition-colors',
                                                                                                         focusRing,
                                                                                                 )}
                                                                                         >
@@ -310,7 +303,7 @@ export default function PackagesPanel(): JSX.Element {
                                                                                                                                 onClick={() => onSelectPreview(pkg.manifest.id, w.type)}
                                                                                                                                 aria-pressed={selected() ? 'true' : 'false'}
                                                                                                                                 class={cn(
-                                                                                                                                        'rounded-[5px] border px-1.5 py-0.5 font-mono text-[10px] transition-colors',
+                                                                                                                                                                       'rounded-[8px] border px-2 py-0.5 font-mono text-[10px] transition-colors',
                                                                                                                                         selected()
                                                                                                                                                 ? 'bg-white/[0.13] border-white/[0.28] text-foreground'
                                                                                                                                                 : 'bg-white/[0.02] border-white/[0.07] text-muted-foreground hover:text-foreground hover:bg-white/[0.06]',
@@ -333,7 +326,7 @@ export default function PackagesPanel(): JSX.Element {
 
                                                                         {/* Footer actions */}
                                                                         <div class="flex items-center justify-between gap-2 pt-2 border-t border-white/[0.06]">
-                                                                                <span class="font-mono text-[10.5px] tabular text-muted-foreground/80">
+                                                                                <span class="text-[11px] tabular-nums text-muted-foreground/80">
                                                                                         {pkgWidgets().length > 0
                                                                                                 ? `${pkgWidgets().length} widget${pkgWidgets().length === 1 ? '' : 's'}`
                                                                                                 : pkg.manifest.category}
@@ -348,7 +341,7 @@ export default function PackagesPanel(): JSX.Element {
                                                                                                         aria-label={`Roll ${pkg.manifest.name} back to v${pkg.history[0]}`}
                                                                                                         title={`Roll back to v${pkg.history[0]}`}
                                                                                                         class={cn(
-                                                                                                                'inline-flex items-center gap-1 rounded-[6px] border border-white/[0.09] bg-white/[0.03] px-2 py-1 text-[11px] text-muted-foreground hover:text-foreground hover:bg-white/[0.08] transition-colors',
+                                                                                                                'inline-flex items-center gap-1 rounded-[10px] border border-white/[0.08] bg-white/[0.03] px-2 py-1 text-[11px] text-muted-foreground hover:text-foreground hover:bg-white/[0.08] transition-colors',
                                                                                                                 focusRing,
                                                                                                         )}
                                                                                                 >
@@ -361,7 +354,7 @@ export default function PackagesPanel(): JSX.Element {
                                                                                                         onClick={() => onUpdate(pkg)}
                                                                                                         disabled={busyId() === pkg.manifest.id}
                                                                                                         class={cn(
-                                                                                                                'inline-flex items-center gap-1 rounded-[6px] btn-tint-solid px-2.5 py-1 text-[11px] font-medium',
+                                                                                                                'inline-flex items-center gap-1 rounded-[10px] btn-tint-solid px-2.5 py-1 text-[11px] font-medium',
                                                                                                                 focusRing,
                                                                                                         )}
                                                                                                 >

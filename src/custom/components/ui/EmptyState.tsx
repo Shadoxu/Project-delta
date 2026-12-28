@@ -11,7 +11,7 @@ interface EmptyStateProps {
 export default function EmptyState(props: EmptyStateProps): JSX.Element {
 	return (
 		<div class="flex flex-col items-center justify-center gap-3 text-center h-full text-muted-foreground">
-			<div class="grid place-items-center size-14 rounded-2xl bg-white/5 border border-border">{props.icon}</div>
+			<div class="grid place-items-center size-14 rounded-[14px] bg-white/5 border border-white/[0.08]">{props.icon}</div>
 			<div>
 				<p class="text-sm font-medium text-foreground">{props.title}</p>
 				<Show when={props.hint}>

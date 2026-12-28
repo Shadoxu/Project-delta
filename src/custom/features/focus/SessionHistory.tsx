@@ -29,7 +29,7 @@ export default function SessionHistory(props: SessionHistoryProps): JSX.Element 
         <p class="font-heading text-[14px] font-semibold tracking-tight flex items-center gap-2">
           <History class="size-4 text-primary" aria-hidden="true" /> Session history
         </p>
-        <span class="font-mono text-[11px] text-muted-foreground tabular-nums">{props.records.length} logged</span>
+        <span class="text-[11.5px] text-muted-foreground tabular-nums">{props.records.length} logged</span>
       </div>
 
       <Show
@@ -43,16 +43,16 @@ export default function SessionHistory(props: SessionHistoryProps): JSX.Element 
                     {r.kind === 'break' ? 'Break' : MODE_LABELS[r.mode]}
                   </span>
                   <span aria-hidden="true" class="text-white/20">·</span>
-                  <span class="shrink-0 font-mono text-[11.5px] text-muted-foreground tabular-nums">{r.actualMin}m</span>
+                  <span class="shrink-0 text-[11.5px] text-muted-foreground tabular-nums">{r.actualMin}m</span>
                   <Show
                     when={r.completed}
-                    fallback={<span class="font-mono text-[11px] text-muted-foreground">{r.kind === 'break' ? 'skipped' : 'partial'}</span>}
+                    fallback={<span class="text-[11.5px] text-muted-foreground">{r.kind === 'break' ? 'skipped' : 'partial'}</span>}
                   >
                     <span class="flex items-center gap-1 text-primary" aria-label="completed">
                       <Check class="size-3.5" aria-hidden="true" />
                     </span>
                   </Show>
-                  <span class="ml-auto font-mono text-[11px] text-muted-foreground tabular-nums whitespace-nowrap">{relTime(r.endedAt)}</span>
+                  <span class="ml-auto text-[11.5px] text-muted-foreground tabular-nums whitespace-nowrap">{relTime(r.endedAt)}</span>
                 </div>
               )}
             </For>

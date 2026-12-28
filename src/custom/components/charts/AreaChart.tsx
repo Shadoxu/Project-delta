@@ -141,7 +141,7 @@ export default function AreaChart(props: AreaChartProps) {
         {/* Tooltip (glass-strong card, like the legacy ChartTip) */}
         <Show when={hover() >= 0 && pts()[hover()] && props.data[hover()]}>
           <div
-            class="pointer-events-none absolute z-50 glass-strong rounded-lg px-3 py-2 text-xs elev-2 whitespace-nowrap"
+            class="pointer-events-none absolute z-50 glass-strong rounded-[10px] px-3 py-2 text-xs elev-2 whitespace-nowrap"
             style={`left: ${pts()[hover()]!.x}px; top: ${pts()[hover()]!.y}px; transform: translate(-50%, -120%)`}
           >
             <p class="text-muted-foreground">{String(props.data[hover()]![props.xKey ?? 'day'] ?? '')}</p>

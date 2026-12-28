@@ -39,7 +39,6 @@ import { For } from 'solid-js'
 import type { JSX } from '@solidjs/web'
 import type { WidgetState } from '@/state/store'
 import WidgetContent from './widgets/WidgetContent'
-import { GlassCard } from './ui/index'
 import { mediaQuery } from '@/state/media.solid'
 import { cn } from '@/lib/utils'
 import { spanClassFor, mobileMinHFor } from '@/platform/widgets/widget-engine'
@@ -54,25 +53,28 @@ type BentoProps = {
 }
 
 export default function Bento(props: BentoProps): JSX.Element {
-        // `narrow` gates the mobile min-heights: at sm+ the fixed 112px row unit
-        // owns tile height, and an inline min-height would fight the row spans.
+        // `narrow` gates the mobile min-heights: at sm+ the fixed 120px row unit
+        // (matching dashboard.json / PageRenderer) owns tile height, and an
+        // inline min-height would fight the row spans.
         const narrow = mediaQuery('(max-width: 639px)')
 
         return (
-                <div class="grid w-full grid-flow-row-dense grid-cols-1 gap-4 sm:auto-rows-[112px] sm:grid-cols-2 lg:grid-cols-4">
-                        <For each={props.widgets}>
+                <div class="grid w-full min-w-0 grid-flow-row-dense grid-cols-1 gap-4 sm:auto-rows-[120px] sm:grid-cols-2 lg:grid-cols-4">
+                        <For each={props.widgets} keyed={(w) => w.id}>
                                 {(w) => (
-                                        <GlassCard
-                                                class={cn('group relative overflow-hidden p-5', spanClassFor(w))}
-                                                style={narrow.current ? `min-height: ${mobileMinHFor(w.type)}px` : undefined}
+                                        <div
+                                                class={cn(
+                                                        'group relative min-w-0 min-h-0 overflow-hidden rounded-[14px] bg-transparent border border-white/[0.08] p-5 card-edge-hover',
+                                                        spanClassFor(w()),
+                                                )}
+                                                style={narrow.current ? `min-height: ${mobileMinHFor(w().type)}px` : undefined}
                                         >
-                                                {/* overflow-hidden mirrors the glass-card contract: if a widget's
-                                                                content ever outgrows its tile it clips INSIDE its own card.
-                                                                spanClassFor honors per-instance span overrides (Customize
-                                                                mode) with the manifest default as fallback. */}
-                                                {props.overlay?.(w)}
-                                                <div class="h-full"><WidgetContent type={w.type} /></div>
-                                        </GlassCard>
+                                                {/* overflow-hidden keeps every widget inside its tile boundary.
+                                                    spanClassFor honors per-instance span overrides with the
+                                                    manifest default as fallback. */}
+                                                {props.overlay?.(w())}
+                                                <div class="h-full min-h-0 min-w-0"><WidgetContent type={w().type} /></div>
+                                        </div>
                                 )}
                         </For>
                 </div>

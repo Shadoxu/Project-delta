@@ -17,10 +17,8 @@ import { DeltaLogo, Segmented } from '@/components/ui'
 import { TAB_LABELS } from './SideRail'
 import {
   CalendarDays,
-  Flame,
   Search,
   Timer,
-  Zap,
 } from '@/components/icons'
 
 type HomeMode = 'quest' | 'focus' | 'analytics' | 'experience'
@@ -71,7 +69,7 @@ export default function WorkspaceHeader(): JSX.Element {
     if (app.focusRunning) {
       return {
         label: formatClock(app.focusLeft),
-        title: 'Focus session running — click to open Focus Studio',
+        title: 'Focus session running, click to open Focus Studio',
         isBreak: false,
       }
     }
@@ -84,7 +82,7 @@ export default function WorkspaceHeader(): JSX.Element {
       })
       return {
         label: `Break ${formatClock(left)}`,
-        title: `${focusStudio.break.kind === 'long' ? 'Long break' : 'Break'} running — click to open Focus Studio`,
+        title: `${focusStudio.break.kind === 'long' ? 'Long break' : 'Break'} running, click to open Focus Studio`,
         isBreak: true,
       }
     }
@@ -137,9 +135,9 @@ export default function WorkspaceHeader(): JSX.Element {
         <div class="w-[68px] shrink-0 flex items-center justify-center">
           <a
             href={resolve(pathForTab('home'))}
-            aria-label="Project Delta — go to Quest Hub"
+            aria-label="Project Delta, go to Quest Hub"
             title="Project Delta"
-            class="grid place-items-center size-8 rounded-[8px] transition-transform duration-150 hover:scale-105 active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            class="grid place-items-center size-8 rounded-[10px] transition-transform duration-150 hover:scale-105 active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <DeltaLogo class="size-6" />
           </a>
@@ -185,13 +183,13 @@ export default function WorkspaceHeader(): JSX.Element {
           type="button"
           onClick={() => openPalette('topbar')}
           aria-label="Search or jump to anything"
-          class="group flex items-center justify-between gap-4 h-8 w-52 xl:w-64 px-2.5 rounded-[8px] bg-white/[0.028] ring-1 ring-inset ring-white/[0.08] text-[12px] text-muted-foreground hover:bg-white/[0.055] hover:ring-white/[0.15] hover:text-foreground/90 transition-colors duration-150"
+          class="group flex items-center justify-between gap-4 h-8 w-52 xl:w-64 px-2.5 rounded-[10px] bg-[oklch(0.118_0_0)] border border-white/[0.08] text-[12px] text-muted-foreground hover:bg-[oklch(0.145_0_0)] hover:border-white/[0.16] hover:text-foreground/90 transition-colors duration-150"
         >
           <span class="flex items-center gap-2 truncate">
             <Search class="size-3.5 shrink-0 text-muted-foreground/75 group-hover:text-foreground/80" aria-hidden="true" />
             <span class="truncate">Quick switch…</span>
           </span>
-          <kbd class="shrink-0 rounded-[4px] bg-white/[0.05] px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground/80 ring-1 ring-inset ring-white/[0.08]">
+          <kbd class="shrink-0 rounded-[7px] bg-white/[0.05] px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground/80 border border-white/[0.08]">
             ⌘K
           </kbd>
         </button>
@@ -204,7 +202,7 @@ export default function WorkspaceHeader(): JSX.Element {
           }}
           title="Open or create today's Daily Note"
           aria-label="Open Daily Note"
-          class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-[8px] bg-white/[0.028] ring-1 ring-inset ring-white/[0.08] text-[11.5px] font-medium text-muted-foreground hover:bg-white/[0.065] hover:ring-white/[0.16] hover:text-foreground transition-colors shrink-0"
+          class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-[10px] bg-[oklch(0.118_0_0)] border border-white/[0.08] text-[11.5px] font-medium text-muted-foreground hover:bg-[oklch(0.145_0_0)] hover:border-white/[0.16] hover:text-foreground transition-colors shrink-0"
         >
           <CalendarDays class="size-3.5 shrink-0" aria-hidden="true" />
           <span class="hidden xl:inline">Daily</span>
@@ -218,7 +216,7 @@ export default function WorkspaceHeader(): JSX.Element {
           }}
           title="Open Knowledge Graph"
           aria-label="Open Knowledge Graph"
-          class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-[8px] bg-white/[0.028] ring-1 ring-inset ring-white/[0.08] text-[11.5px] font-medium text-muted-foreground hover:bg-white/[0.065] hover:ring-white/[0.16] hover:text-foreground transition-colors shrink-0"
+          class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-[10px] bg-[oklch(0.118_0_0)] border border-white/[0.08] text-[11.5px] font-medium text-muted-foreground hover:bg-[oklch(0.145_0_0)] hover:border-white/[0.16] hover:text-foreground transition-colors shrink-0"
         >
           <svg class="size-3.5 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true">
             <line x1="4" y1="5" x2="12" y2="4" opacity="0.65" />
@@ -236,7 +234,7 @@ export default function WorkspaceHeader(): JSX.Element {
           class="hidden 2xl:flex items-center gap-2 text-[11.5px] tabular-nums whitespace-nowrap shrink-0 text-muted-foreground ml-1"
         >
           <span class="text-foreground/75 font-medium">{dateLabel()}</span>
-          <span aria-hidden="true" class="h-3 w-px bg-white/[0.1]" />
+          <span aria-hidden="true" class="h-3 w-px bg-white/[0.08]" />
           <span class="font-mono text-foreground/85">{timeLabel()}</span>
         </div>
       </div>
@@ -248,9 +246,9 @@ export default function WorkspaceHeader(): JSX.Element {
             <a
               href={resolve(pathForTab('focus'))}
               class={
-                'flex items-center gap-1.5 rounded-[7px] px-2.5 py-1 font-medium transition-colors whitespace-nowrap ' +
+                'flex items-center gap-1.5 rounded-[10px] px-2.5 py-1 font-medium transition-colors whitespace-nowrap ' +
                 (timer().isBreak
-                  ? 'bg-white/[0.11] text-foreground ring-1 ring-inset ring-white/25 hover:bg-white/[0.16]'
+                  ? 'bg-white/[0.11] text-foreground border border-white/20 hover:bg-white/[0.16]'
                   : 'btn-tint-soft')
               }
               title={timer().title}
@@ -261,19 +259,19 @@ export default function WorkspaceHeader(): JSX.Element {
           )}
         </Show>
 
-        <span class="flex items-center gap-1 whitespace-nowrap" title="Daily study streak">
-          <Flame class="size-3.5 text-foreground/80 shrink-0" aria-hidden="true" />
+        <span class="whitespace-nowrap tabular-nums" title="Daily study streak">
           <span class="text-foreground/90 font-medium">{app.streak}d</span>
+          <span class="text-muted-foreground/80 ml-1">streak</span>
         </span>
 
-        <span aria-hidden="true" class="h-3 w-px bg-white/[0.1] hidden xl:inline-block" />
+        <span aria-hidden="true" class="h-3 w-px bg-white/[0.08] hidden xl:inline-block" />
 
         <span class="whitespace-nowrap hidden xl:inline" title="Today's study progress">
           <span class="text-foreground/90 font-medium">{app.hoursToday.toFixed(1)}</span>
           <span class="text-muted-foreground/75">/{app.dailyGoalHours}h</span>
         </span>
 
-        <span aria-hidden="true" class="h-3 w-px bg-white/[0.1] hidden xl:inline-block" />
+        <span aria-hidden="true" class="h-3 w-px bg-white/[0.08] hidden xl:inline-block" />
 
         <span class="whitespace-nowrap hidden xl:inline text-muted-foreground/90">
           <span class="text-foreground/85 font-medium">{daysLeft()}d</span> to {app.countdownLabel || app.profile.examName || 'Exam Day'}
@@ -282,13 +280,12 @@ export default function WorkspaceHeader(): JSX.Element {
         <button
           type="button"
           onClick={openExperienceHub}
-          title={`${levelInfo().rankTitle} · ${levelInfo().xpIntoLevel}/${levelInfo().xpForNextLevel} XP to next level`}
-          class="flex items-center gap-1.5 rounded-[7px] bg-white/[0.04] ring-1 ring-inset ring-white/[0.09] hover:bg-white/[0.085] hover:ring-white/[0.18] px-2.5 py-1 text-[12px] font-semibold text-foreground transition-colors duration-150 whitespace-nowrap shrink-0 ml-0.5"
+          title={`${levelInfo().rankTitle}, ${levelInfo().xpIntoLevel}/${levelInfo().xpForNextLevel} XP to next level`}
+          class="flex items-center gap-1.5 rounded-[10px] bg-[oklch(0.118_0_0)] border border-white/[0.08] hover:bg-[oklch(0.145_0_0)] hover:border-white/[0.16] px-2.5 py-1 text-[12px] font-semibold text-foreground transition-colors duration-150 whitespace-nowrap shrink-0 ml-0.5 tabular-nums"
         >
-          <Zap class="size-3 shrink-0" style="color: var(--tint-signal)" aria-hidden="true" />
-          <span>Lv.{levelInfo().level}</span>
-          <span aria-hidden="true" class="h-2.5 w-px bg-white/[0.15]" />
-          <span class="font-mono text-[11px] text-foreground/80 font-medium">{levelInfo().totalXp.toLocaleString()} XP</span>
+          <span>Lv {levelInfo().level}</span>
+          <span aria-hidden="true" class="h-2.5 w-px bg-white/[0.12]" />
+          <span class="text-[11.5px] text-foreground/80 font-medium">{levelInfo().totalXp.toLocaleString()} XP</span>
         </button>
       </div>
     </header>

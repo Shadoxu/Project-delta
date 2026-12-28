@@ -110,9 +110,9 @@ export default function DoubtsPage(props?: { embedded?: boolean }): JSX.Element 
                         <div class={cn('h-full flex flex-col', !props?.embedded && 'gap-4')}>
                                 <div class={cn(
                                         'flex items-center gap-2.5 flex-wrap',
-                                        props?.embedded && 'px-4 py-3 border-b border-white/[0.075] bg-white/[0.01] shrink-0',
+                                        props?.embedded && 'px-4 py-3 border-b border-white/[0.08] bg-white/[0.01] shrink-0',
                                 )}>
-                                        <div class="inline-flex items-center rounded-[8px] border border-white/[0.08] bg-white/[0.025] p-0.5 flex-wrap">
+                                        <div class="inline-flex items-center rounded-[10px] border border-white/[0.08] bg-white/[0.025] p-0.5 flex-wrap">
                                                 <For each={FILTERS}>
                                                         {(f) => (
                                                                 <button
@@ -120,7 +120,7 @@ export default function DoubtsPage(props?: { embedded?: boolean }): JSX.Element 
                                                                         onClick={() => setFilter(f)}
                                                                         aria-pressed={filter() === f ? 'true' : 'false'}
                                                                         class={cn(
-                                                                                'rounded-[6px] px-2.5 py-1 text-[12px] font-medium transition-colors whitespace-nowrap',
+                                                                                'rounded-[8px] px-2.5 py-1 text-[12px] font-medium transition-colors whitespace-nowrap',
                                                                                 filter() === f
                                                                                         ? 'bg-white/[0.11] text-foreground'
                                                                                         : 'text-muted-foreground hover:text-foreground',
@@ -132,7 +132,7 @@ export default function DoubtsPage(props?: { embedded?: boolean }): JSX.Element 
                                                 </For>
                                         </div>
                                         <SearchInput value={query()} onInput={setQuery} placeholder="Search doubts, askers…" class="w-full sm:w-56" />
-                                        <button onClick={() => setComposing(true)} class="ml-auto flex items-center gap-1.5 rounded-[7px] btn-tint-solid px-3.5 py-1.5 text-[12.5px] font-medium whitespace-nowrap shrink-0">
+                                        <button onClick={() => setComposing(true)} class="ml-auto flex items-center gap-1.5 rounded-[10px] btn-tint-solid px-3.5 py-1.5 text-[12.5px] font-medium whitespace-nowrap shrink-0">
                                                 <Plus class="size-3.5" /> Ask a Doubt
                                         </button>
                                 </div>
@@ -142,7 +142,7 @@ export default function DoubtsPage(props?: { embedded?: boolean }): JSX.Element 
                                                 when={list().length === 0}
                                                 fallback={
                                                         <div class={cn(
-                                                                'divide-y divide-white/[0.075]',
+                                                                'divide-y divide-white/[0.07]',
                                                                 props?.embedded ? 'w-full' : 'glass rounded-[14px] overflow-hidden',
                                                         )}>
                                                                 <For each={list()}>
@@ -156,22 +156,22 @@ export default function DoubtsPage(props?: { embedded?: boolean }): JSX.Element 
                                                                                                                 <button
                                                                                                                         onClick={() => appStore.getState().voteDoubt(d.id)}
                                                                                                                         class={cn(
-                                                                                                                                'grid place-items-center size-8 rounded-[7px] border transition-colors',
-                                                                                                                                app.votedDoubts[d.id] ? 'bg-primary/15 border-primary/40 text-primary' : 'bg-white/[0.03] border-white/[0.085] text-muted-foreground hover:text-foreground hover:border-white/20'
+                                                                                                                                'grid place-items-center size-8 rounded-[10px] border transition-colors',
+                                                                                                                                app.votedDoubts[d.id] ? 'bg-primary/15 border-primary/40 text-primary' : 'bg-white/[0.03] border-white/[0.08] text-muted-foreground hover:text-foreground hover:border-white/25'
                                                                                                                         )}
                                                                                                                         aria-label="Upvote"
                                                                                                                         aria-pressed={app.votedDoubts[d.id] ? 'true' : 'false'}
                                                                                                                 >
                                                                                                                         <ArrowBigUp class={cn('size-4', app.votedDoubts[d.id] && 'fill-current')} />
                                                                                                                 </button>
-                                                                                                                <span class={cn('font-mono text-[11px] font-medium tabular', app.votedDoubts[d.id] ? 'text-foreground' : 'text-muted-foreground')}>{d.upvotes}</span>
+                                                                                                                <span class={cn('text-[11.5px] font-medium tabular-nums', app.votedDoubts[d.id] ? 'text-foreground' : 'text-muted-foreground')}>{d.upvotes}</span>
                                                                                                         </div>
                                                                                                         <div class="min-w-0 flex-1">
-                                                                                                                <p class="text-[14.5px] leading-relaxed text-foreground/95">{d.text}</p>
+                                                                                                                <p class={cn('text-[14.5px] leading-relaxed text-foreground/95', !openThreads()[d.id] && 'line-clamp-3 sm:line-clamp-none')}>{d.text}</p>
                                                                                                                 <div class="flex items-center gap-2.5 mt-2.5 flex-wrap text-[12px] text-muted-foreground">
                                                                                                                         <span class="flex items-center gap-1.5 text-foreground/85 font-medium">
                                                                                                                                 <Avatar name={d.asker} size={18} /> {d.asker}
-                                                                                                                                <Show when={d.mine}><span class="font-mono text-[10.5px] text-muted-foreground">· You</span></Show>
+                                                                                                                                <Show when={d.mine}><span class="text-[11px] text-muted-foreground">· You</span></Show>
                                                                                                                         </span>
                                                                                                                         <span aria-hidden="true" class="text-white/20">·</span>
                                                                                                                         <span class="font-medium text-foreground/75" style={subjectColorMap().get(d.subject) ? `color: ${subjectColorMap().get(d.subject)}` : undefined}>{d.subject}</span>
@@ -180,7 +180,7 @@ export default function DoubtsPage(props?: { embedded?: boolean }): JSX.Element 
                                                                                                                         <button
                                                                                                                                 onClick={() => toggleThread(d.id)}
                                                                                                                                 class={cn(
-                                                                                                                                        'flex items-center gap-1.5 -mx-1 rounded-[6px] px-1.5 py-0.5 font-mono text-[11px] tabular transition-colors hover:text-foreground hover:bg-white/[0.06]',
+                                                                                                                                        'flex items-center gap-1.5 -mx-1 rounded-[8px] px-1.5 py-0.5 text-[11.5px] tabular-nums transition-colors hover:text-foreground hover:bg-white/[0.06]',
                                                                                                                                         openThreads()[d.id] && 'text-foreground bg-white/[0.06]'
                                                                                                                                 )}
                                                                                                                                 aria-expanded={openThreads()[d.id] ? 'true' : 'false'}
@@ -190,21 +190,21 @@ export default function DoubtsPage(props?: { embedded?: boolean }): JSX.Element 
                                                                                                                                 <ChevronDown class={cn('size-3 transition-transform duration-150', openThreads()[d.id] && 'rotate-180')} />
                                                                                                                         </button>
                                                                                                                         <span aria-hidden="true" class="text-white/20">·</span>
-                                                                                                                        <span class="flex items-center gap-1 font-mono text-[11px] tabular"><Clock class="size-3" /> {d.hoursAgo === 0 ? 'just now' : `${d.hoursAgo}h ago`}</span>
+                                                                                                                        <span class="flex items-center gap-1 text-[11.5px] tabular-nums"><Clock class="size-3" /> {d.hoursAgo === 0 ? 'just now' : `${d.hoursAgo}h ago`}</span>
                                                                                                                         <Show
                                                                                                                                 when={d.resolved}
                                                                                                                                 fallback={
                                                                                                                                         <Show when={d.mine}>
                                                                                                                                                 <button
                                                                                                                                                         onClick={() => appStore.getState().toggleDoubtResolved(d.id)}
-                                                                                                                                                        class="ml-auto flex items-center gap-1 rounded-[6px] btn-surface-cta px-2.5 py-1 text-[11.5px] font-medium"
+                                                                                                                                                        class="ml-auto flex items-center gap-1 rounded-[10px] btn-surface-cta px-2.5 py-1 text-[11.5px] font-medium"
                                                                                                                                                 >
                                                                                                                                                         <CheckCircle2 class="size-3" /> Mark resolved
                                                                                                                                                 </button>
                                                                                                                                         </Show>
                                                                                                                                 }
                                                                                                                         >
-                                                                                                                                <span class="flex items-center gap-1 font-mono text-[10.5px] uppercase tracking-[0.06em] text-foreground/90 font-medium ml-auto"><CheckCircle2 class="size-3.5" /> Resolved</span>
+                                                                                                                                <span class="flex items-center gap-1 text-[11.5px] text-foreground/90 font-medium ml-auto"><CheckCircle2 class="size-3.5" /> Resolved</span>
                                                                                                                         </Show>
                                                                                                                 </div>
                                                                                                         </div>
@@ -212,7 +212,7 @@ export default function DoubtsPage(props?: { embedded?: boolean }): JSX.Element 
 
                                                                                                 {/* Thread: replies + inline composer */}
                                                                                                 <Show when={openThreads()[d.id]}>
-                                                                                                        <div id={`thread-${d.id}`} class="mt-3.5 ml-12 pl-4 border-l border-white/[0.12] space-y-2.5 animate-[fadeUp_0.16s_cubic-bezier(0.16,1,0.3,1)]">
+                                                                                                        <div id={`thread-${d.id}`} class="mt-3.5 ml-12 pl-4 border-l border-white/[0.09] space-y-2.5 animate-[fadeUp_0.16s_cubic-bezier(0.16,1,0.3,1)]">
                                                                                                                 <Show
                                                                                                                         when={replies().length === 0}
                                                                                                                         fallback={
@@ -221,27 +221,27 @@ export default function DoubtsPage(props?: { embedded?: boolean }): JSX.Element 
                                                                                                                                         {(r) => (
                                                                                                                                                 <div class={cn(
                                                                                                                                                         'py-2.5 transition-colors',
-                                                                                                                                                        d.acceptedReplyId === r.id && 'border-l-2 border-[var(--tint-signal)] bg-white/[0.03] pl-3 pr-3 -ml-[17px] rounded-r-[7px]'
+                                                                                                                                                        d.acceptedReplyId === r.id && 'border-l-2 border-[var(--tint-signal)] bg-white/[0.03] pl-3 pr-3 -ml-[17px] rounded-r-[10px]'
                                                                                                                                                 )}>
                                                                                                                                                         <div class="flex items-center gap-2 text-[12px] text-muted-foreground">
                                                                                                                                                                 <Avatar name={r.author} size={18} />
                                                                                                                                                                 <span class="font-medium text-foreground/90">{r.author}</span>
-                                                                                                                                                                <Show when={r.mine}><span class="font-mono text-[10.5px] text-muted-foreground">· You</span></Show>
-                                                                                                                                                                <span class="font-mono text-[10.5px] tabular">{timeAgo(r.at)}</span>
+                                                                                                                                                                <Show when={r.mine}><span class="text-[11px] text-muted-foreground">· You</span></Show>
+                                                                                                                                                                <span class="text-[11px] tabular-nums">{timeAgo(r.at)}</span>
                                                                                                                                                                 <Show
                                                                                                                                                                         when={d.acceptedReplyId === r.id}
                                                                                                                                                                         fallback={
                                                                                                                                                                                 <Show when={d.mine && !d.acceptedReplyId}>
                                                                                                                                                                                         <button
                                                                                                                                                                                                 onClick={() => acceptAnswer(d, r.id)}
-                                                                                                                                                                                                class="ml-auto flex items-center gap-1 rounded-[6px] btn-surface-cta px-2 py-0.5 text-[11.5px] font-medium"
+                                                                                                                                                                                                class="ml-auto flex items-center gap-1 rounded-[10px] btn-surface-cta px-2 py-0.5 text-[11.5px] font-medium"
                                                                                                                                                                                         >
                                                                                                                                                                                                 <CheckCircle2 class="size-3" aria-hidden="true" /> Accept
                                                                                                                                                                                         </button>
                                                                                                                                                                                 </Show>
                                                                                                                                                                         }
                                                                                                                                                                 >
-                                                                                                                                                                        <span class="ml-auto flex items-center gap-1 font-mono text-[10.5px] uppercase tracking-[0.06em] text-foreground font-medium"><BadgeCheck class="size-3.5" aria-hidden="true" /> Accepted</span>
+                                                                                                                                                                        <span class="ml-auto flex items-center gap-1 text-[11.5px] text-foreground font-medium"><BadgeCheck class="size-3.5" aria-hidden="true" /> Accepted</span>
                                                                                                                                                                 </Show>
                                                                                                                                                         </div>
                                                                                                                                                         <p class="text-[13px] leading-relaxed mt-1.5 text-foreground/90">{r.text}</p>
@@ -269,9 +269,9 @@ export default function DoubtsPage(props?: { embedded?: boolean }): JSX.Element 
                                                                                                                                         onKeyDown={(e) => onReplyKeydown(d, e)}
                                                                                                                                         placeholder="Write a helpful answer…"
                                                                                                                                         aria-label={`Reply to ${d.asker}'s doubt`}
-                                                                                                                                        class="w-full resize-none rounded-[8px] bg-white/[0.03] border border-white/[0.09] p-2.5 text-[13px] outline-none focus:border-white/30 scroll-area placeholder:text-muted-foreground/60"
+                                                                                                                                        class="w-full resize-none rounded-[10px] bg-white/[0.03] border border-white/[0.08] p-2.5 text-[13px] outline-none focus:border-white/30 scroll-area placeholder:text-muted-foreground/60"
                                                                                                                                 ></textarea>
-                                                                                                                                <div class="flex items-center justify-between mt-1 font-mono text-[10.5px] text-muted-foreground">
+                                                                                                                                                               <div class="flex items-center justify-between mt-1 text-[11px] text-muted-foreground">
                                                                                                                                         <span class="hidden sm:inline">⌘/Ctrl + Enter to post</span>
                                                                                                                                         <Show when={replyLen() > 420}>
                                                                                                                                                 <span class={cn('ml-auto tabular', replyLen() >= MAX_REPLY && 'text-destructive')}>
@@ -283,7 +283,7 @@ export default function DoubtsPage(props?: { embedded?: boolean }): JSX.Element 
                                                                                                                         <button
                                                                                                                                 onClick={() => sendReply(d)}
                                                                                                                                 disabled={!(replyDrafts()[d.id] ?? '').trim()}
-                                                                                                                                class="grid place-items-center size-9 rounded-[7px] btn-tint-solid disabled:opacity-40 shrink-0"
+                                                                                                                                class="grid place-items-center size-9 rounded-[10px] btn-tint-solid disabled:opacity-40 shrink-0"
                                                                                                                                 aria-label="Post reply"
                                                                                                                         >
                                                                                                                                 <Send class="size-3.5" aria-hidden="true" />
@@ -312,7 +312,7 @@ export default function DoubtsPage(props?: { embedded?: boolean }): JSX.Element 
                                                 <GlassCard strong class="w-full max-w-lg p-5" onClick={(e) => e.stopPropagation()}>
                                                         <div class="flex items-center justify-between mb-4">
                                                                 <p class="font-heading text-lg font-semibold tracking-tight">Ask a Doubt</p>
-                                                                <button onClick={() => setComposing(false)} class="grid place-items-center size-8 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] transition-colors" aria-label="Close">
+                                                                <button onClick={() => setComposing(false)} class="grid place-items-center size-8 rounded-[10px] bg-white/[0.06] hover:bg-white/[0.12] transition-colors" aria-label="Close">
                                                                         <X class="size-4" />
                                                                 </button>
                                                         </div>
@@ -328,11 +328,11 @@ export default function DoubtsPage(props?: { embedded?: boolean }): JSX.Element 
                                                                 onInput={(e) => setDraft((d) => ({ ...d, text: e.currentTarget.value }))}
                                                                 autofocus
                                                                 placeholder="Describe your doubt clearly. Mention the chapter and what you've tried..."
-                                                                class="w-full h-32 resize-none rounded-xl bg-white/5 border border-border p-3 text-sm outline-none focus:border-white/25 scroll-area"
+                                                                class="w-full h-32 resize-none rounded-[10px] bg-white/5 border border-white/[0.08] p-3 text-sm outline-none focus:border-white/25 scroll-area"
                                                         ></textarea>
                                                         <div class="flex items-center justify-end gap-2 mt-4">
-                                                                <button onClick={() => setComposing(false)} class="rounded-lg bg-white/[0.06] ring-1 ring-inset ring-white/[0.08] px-4 py-2 text-sm hover:bg-white/[0.11] transition-colors">Cancel</button>
-                                                                <button onClick={postDoubt} disabled={!draft().text.trim()} class="flex items-center gap-2 rounded-lg btn-tint-solid px-4 py-2 text-sm font-medium disabled:opacity-40">
+                                                                <button onClick={() => setComposing(false)} class="rounded-[10px] bg-white/[0.06] border border-white/[0.08] px-4 py-2 text-sm hover:bg-white/[0.11] transition-colors">Cancel</button>
+                                                                <button onClick={postDoubt} disabled={!draft().text.trim()} class="flex items-center gap-2 rounded-[10px] btn-tint-solid px-4 py-2 text-sm font-medium disabled:opacity-40">
                                                                         <Send class="size-4" /> Post Doubt
                                                                 </button>
                                                         </div>

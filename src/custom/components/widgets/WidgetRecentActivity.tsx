@@ -22,7 +22,7 @@ export default function WidgetRecentActivity(): JSX.Element {
 					<For each={activity()}>
 						{(a) => (
 							<div class="flex gap-2">
-								<span class="mt-1 size-1.5 rounded-full bg-primary/70 shrink-0"></span>
+								<span class="mt-1 size-1.5 rounded-full shrink-0" style="background: var(--tint-signal); opacity: 0.78"></span>
 								<span class="min-w-0">
 									<span class="block text-[12px] line-clamp-1">{a.label}</span>
 									<span class="text-[12px] text-muted-foreground">

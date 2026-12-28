@@ -23,7 +23,7 @@ export default function WidgetLiveStatus(): JSX.Element {
 			<button
 				type="button"
 				onClick={() => app.setTab('learning')}
-				class="shrink-0 rounded-lg btn-tint-soft px-3.5 py-1.5 text-xs font-medium"
+				class="shrink-0 rounded-[10px] btn-tint-soft px-3.5 py-1.5 text-xs font-medium"
 			>
 				{live() ? 'Join' : 'View'}
 			</button>

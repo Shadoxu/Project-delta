@@ -131,26 +131,25 @@ export default function LibraryPage(): JSX.Element {
         const [chapterId, setChapterId] = createSignal(untrack(() => app.chapters[0]?.id ?? ''))
 
         createEffect(
-                () => {
-                        const subs = app.subjects
-                        const chs = app.chapters
-                        const curSub = subject()
-                        const curCh = chapterId()
+                () => ({
+                        subs: app.subjects,
+                        chs: app.chapters,
+                        subsLen: app.subjects.length,
+                        chsLen: app.chapters.length,
+                        hydrated: app.contentHydrated,
+                }),
+                ({ subs, chs }) => {
+                        const curSub = untrack(() => subject())
+                        const curCh = untrack(() => chapterId())
+                        let effectiveSub = curSub
                         if (subs.length > 0 && !subs.some((s) => s.id === curSub)) {
-                                const nextSub = subs[0]!.id
-                                const firstCh = chs.find((c) => c.subjectId === nextSub)?.id ?? ''
-                                return { nextSub, nextCh: firstCh }
+                                effectiveSub = subs[0]!.id
+                                setSubject(effectiveSub)
                         }
-                        if (chs.length > 0 && !chs.some((c) => c.id === curCh && c.subjectId === curSub)) {
-                                const firstCh = chs.find((c) => c.subjectId === curSub)?.id ?? ''
-                                return { nextSub: null as SubjectId | null, nextCh: firstCh }
+                        if (chs.length > 0 && !chs.some((c) => c.id === curCh && c.subjectId === effectiveSub)) {
+                                const firstCh = chs.find((c) => c.subjectId === effectiveSub)?.id ?? ''
+                                setChapterId(firstCh)
                         }
-                        return null
-                },
-                (patch) => {
-                        if (!patch) return
-                        if (patch.nextSub) setSubject(patch.nextSub)
-                        if (patch.nextCh) setChapterId(patch.nextCh)
                 },
         )
         const [filter, setFilter] = createSignal<'all' | 'inprogress' | 'completed' | 'notstarted'>('all')
@@ -214,14 +213,16 @@ export default function LibraryPage(): JSX.Element {
         const searchResults = createMemo(() => {
                 const q = query().trim().toLowerCase()
                 if (!q) return []
+                const chMap = chapterById()
+                const subMap = subjectById()
                 return app.videos.filter((v) => {
-                        const ch = createMemo(() => chapterById().get(v.chapterId))
-                        const sub = createMemo(() => subjectById().get(v.subjectId))
+                        const ch = chMap.get(v.chapterId)
+                        const sub = subMap.get(v.subjectId)
                         return (
                                 v.title.toLowerCase().includes(q) ||
                                 v.instructor.toLowerCase().includes(q) ||
-                                (sub()?.name.toLowerCase().includes(q) ?? false) ||
-                                (ch()?.title.toLowerCase().includes(q) ?? false)
+                                (sub?.name.toLowerCase().includes(q) ?? false) ||
+                                (ch?.title.toLowerCase().includes(q) ?? false)
                         )
                 })
         })
@@ -523,9 +524,8 @@ export default function LibraryPage(): JSX.Element {
                         <Show
                                 when={!catalogLoading()}
                                 fallback={
-                                        <>
-                                                {/* S1 — pre-hydration skeleton: pulse placeholders in the three panes,
-                                                    never the empty states (they would flash before the catalog hydrates). */}
+                                                /* S1 — pre-hydration skeleton: pulse placeholders in the three panes,
+                                                    never the empty states (they would flash before the catalog hydrates). */
                                                 <div class="flex flex-col lg:flex-row lg:h-full gap-4" role="status" aria-busy="true">
                                                         <span class="sr-only">Loading library…</span>
                                                         <GlassCard class="lg:w-[200px] shrink-0 p-3 flex flex-col gap-2 max-lg:flex-row max-lg:items-center max-lg:overflow-x-auto max-lg:scroll-none">
@@ -543,11 +543,11 @@ export default function LibraryPage(): JSX.Element {
                                                                 </div>
                                                         </GlassCard>
                                                         <GlassCard class="@container flex-1 min-w-0 p-3 sm:p-4">
-                                                                <div class="h-9 w-full sm:w-56 rounded-xl bg-white/5 animate-pulse mb-4"></div>
+                                                                <div class="h-9 w-full sm:w-56 rounded-[10px] bg-white/5 animate-pulse mb-4"></div>
                                                                 <div class="grid grid-cols-2 @[560px]:grid-cols-3 @[900px]:grid-cols-4 @[1160px]:grid-cols-5 @[1420px]:grid-cols-6 gap-2.5 sm:gap-3">
                                                                         <For each={Array.from({ length: 8 }, (_, i) => i)}>
                                                                                 {() => (
-                                                                                        <div class="rounded-[8px] border border-border overflow-hidden">
+                                                                                        <div class="rounded-[12px] border border-border overflow-hidden">
                                                                                                 <div class="aspect-video bg-white/5 animate-pulse"></div>
                                                                                                 <div class="p-2 sm:p-2.5 space-y-1.5">
                                                                                                         <div class="h-3 w-3/4 rounded bg-white/5 animate-pulse"></div>
@@ -559,47 +559,38 @@ export default function LibraryPage(): JSX.Element {
                                                                 </div>
                                                         </GlassCard>
                                                 </div>
-                                        </>
                                 }
                         >
                                 {/* Desktop: unified three-pane split workbench inside a single hairline frame.
-                                    Small screens: panes stack with horizontal subject/chapter scrollers. */}
+                                    Small screens: pinned horizontal subject pills + Chapter Roadmap drill-down. */}
                                 <div class="flex flex-col lg:flex-row lg:h-full overflow-hidden max-lg:overflow-visible bg-transparent">
-                                        {/* Mobile compact selector bar — collapses stacked Subject + Chapter
-                                            scrollers into a single trigger that opens a bottom sheet. */}
-                                        <Show when={!doubtsView() && !live()}>
+                                        {/* Mobile (<lg): compact Subject & Chapter selector bar opening bottom sheet */}
+                                        <Show when={!doubtsView() && !live() && !showingPlayer()}>
                                                 <button
                                                         type="button"
-                                                        onClick={() => {
-                                                                hapticTap(6)
-                                                                playActionTick(app.soundEnabled)
-                                                                setMobilePickerOpen(true)
-                                                        }}
+                                                        onClick={() => setMobilePickerOpen(true)}
                                                         aria-expanded={mobilePickerOpen() ? 'true' : 'false'}
                                                         aria-haspopup="dialog"
                                                         class={cn(
-                                                                'lg:hidden w-full flex items-center gap-2.5 px-3.5 py-2.5 border-b border-white/[0.07] bg-transparent text-left active:bg-white/[0.04] transition-colors',
+                                                                'lg:hidden w-full flex items-center justify-between gap-2.5 px-4 py-2.5 border-b border-white/[0.075] bg-transparent text-left transition-colors hover:bg-white/[0.03]',
                                                                 focusRing,
                                                         )}
                                                 >
-                                                        <span
-                                                                class="size-2.5 rounded-full shrink-0"
-                                                                style={`background: ${subjectColorMap().get(subject()) ?? 'var(--tint-signal)'}`}
-                                                                aria-hidden="true"
-                                                        />
-                                                        <span class="min-w-0 flex-1 flex items-center gap-1.5 text-[12.5px] truncate">
-                                                                <span class="font-semibold text-foreground shrink-0">
+                                                        <span class="flex items-center gap-2 min-w-0">
+                                                                <span
+                                                                        class="size-2 rounded-full shrink-0"
+                                                                        style={`background: ${subjectById().get(subject())?.color ?? 'var(--tint-signal)'}`}
+                                                                        aria-hidden="true"
+                                                                />
+                                                                <span class="text-[13px] font-semibold text-foreground shrink-0">
                                                                         {subjectById().get(subject())?.name ?? 'Subject'}
                                                                 </span>
-                                                                <span class="text-muted-foreground/50 shrink-0">/</span>
-                                                                <span class="text-muted-foreground truncate">
+                                                                <span aria-hidden="true" class="text-white/25">·</span>
+                                                                <span class="text-[12.5px] text-muted-foreground truncate">
                                                                         {chapterById().get(chapterId())
-                                                                                ? `${String(chapterById().get(chapterId())!.number).padStart(2, '0')} · ${chapterById().get(chapterId())!.title}`
-                                                                                : 'Select chapter'}
+                                                                                ? `Ch. ${chapterById().get(chapterId())!.number} · ${chapterById().get(chapterId())!.title}`
+                                                                                : 'Choose chapter'}
                                                                 </span>
-                                                        </span>
-                                                        <span class="font-mono text-[10.5px] tabular text-muted-foreground shrink-0">
-                                                                {Math.round((chapterProgressMap().get(chapterId()) ?? 0) * 100)}%
                                                         </span>
                                                         <ChevronDown class="size-4 text-muted-foreground shrink-0" aria-hidden="true" />
                                                 </button>
@@ -610,7 +601,7 @@ export default function LibraryPage(): JSX.Element {
                                         <div class="hidden lg:flex lg:w-[200px] shrink-0 flex-col bg-transparent overflow-hidden">
                                                 <div class="flex items-center justify-between px-3.5 py-2.5 shrink-0">
                                                         <p class="kicker">Subjects</p>
-                                                        <span class="font-mono text-[10.5px] tabular text-muted-foreground/75">{app.subjects.length}</span>
+                                                        <span class="text-[11px] tabular-nums text-muted-foreground/75">{app.subjects.length}</span>
                                                 </div>
                                                 <div class="flex flex-col gap-0.5 p-2 flex-1 min-h-0 overflow-y-auto scroll-area">
                                                         <For each={app.subjects}>
@@ -627,7 +618,7 @@ export default function LibraryPage(): JSX.Element {
                                                                                                 if (first) setChapterId(first.id)
                                                                                         }}
                                                                                         class={cn(
-                                                                                                'relative flex items-center gap-2.5 rounded-[8px] px-2.5 py-2 text-left transition-colors group shrink-0',
+                                                                                                'relative flex items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-left transition-colors group shrink-0',
                                                                                                 focusRing,
                                                                                                 active()
                                                                                                         ? 'bg-white/[0.085] text-foreground'
@@ -636,14 +627,14 @@ export default function LibraryPage(): JSX.Element {
                                                                                         aria-pressed={active() ? 'true' : 'false'}
                                                                                 >
                                                                                         <span
-                                                                                                class="grid place-items-center size-7 rounded-[6px] shrink-0 transition-colors"
+                                                                                                class="grid place-items-center size-7 rounded-[8px] shrink-0 transition-colors"
                                                                                                 style={`background: color-mix(in oklch, ${s.color} ${active() ? 22 : 13}%, transparent)`}
                                                                                         >
                                                                                                 <Icon class="size-3.5" style={`color: ${s.color}`} />
                                                                                         </span>
                                                                                         <span class="min-w-0 flex-1">
                                                                                                 <span class="block text-[13px] font-medium truncate leading-tight">{s.name}</span>
-                                                                                                <span class={cn('block font-mono text-[10.5px] tabular mt-0.5', active() ? 'text-foreground/70' : 'text-muted-foreground/80')}>
+                                                                                                <span class={cn('block text-[11px] tabular-nums mt-0.5', active() ? 'text-foreground/70' : 'text-muted-foreground/80')}>
                                                                                                         {done()}/{subVidsLen()} done
                                                                                                 </span>
                                                                                         </span>
@@ -663,7 +654,7 @@ export default function LibraryPage(): JSX.Element {
                                                         <div class="hidden lg:flex lg:w-[272px] shrink-0 flex-col overflow-hidden bg-transparent">
                                                                 <div class="flex items-center justify-between px-3.5 py-2.5 shrink-0">
                                                                         <p class="kicker">Chapters</p>
-                                                                        <span class="font-mono text-[10.5px] tabular text-muted-foreground/75">{subjectChapters().length}</span>
+                                                                        <span class="text-[11px] tabular-nums text-muted-foreground/75">{subjectChapters().length}</span>
                                                                 </div>
                                                                 <div class="flex flex-col gap-0.5 p-2 flex-1 min-h-0 overflow-y-auto scroll-area">
                                                                         <For each={subjectChapters()}>
@@ -676,7 +667,7 @@ export default function LibraryPage(): JSX.Element {
                                                                                                                 setChapterId(c.id)
                                                                                                         }}
                                                                                                         class={cn(
-                                                                                                                'flex items-center gap-2.5 rounded-[8px] px-2.5 py-2 text-left transition-colors shrink-0 max-lg:w-[230px]',
+                                                                                                                'flex items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-left transition-colors shrink-0 max-lg:w-[230px]',
                                                                                                                 focusRing,
                                                                                                                 active()
                                                                                                                         ? 'bg-white/[0.085] text-foreground'
@@ -687,17 +678,17 @@ export default function LibraryPage(): JSX.Element {
                                                                                                         <ProgressRing value={prog()} size={32} stroke={3} strokeColor={prog() >= 1 ? 'var(--tint-signal)' : (subjectColorMap().get(subject()) ?? 'var(--tint-signal)')}>
                                                                                                                 <Show
                                                                                                                         when={Math.round(prog() * 100) >= 100}
-                                                                                                                        fallback={<span class="font-mono text-[9.5px] font-medium tabular text-muted-foreground">{Math.round(prog() * 100)}</span>}
+                                                                                                                        fallback={<span class="text-[10px] font-medium tabular-nums text-muted-foreground">{Math.round(prog() * 100)}</span>}
                                                                                                                 >
                                                                                                                         <Check class="size-3 text-foreground" aria-hidden="true" />
                                                                                                                 </Show>
                                                                                                         </ProgressRing>
                                                                                                         <span class="min-w-0 flex-1">
                                                                                                                 <span class="block text-[13px] font-medium truncate leading-tight">
-                                                                                                                        <span class="font-mono text-[11px] text-muted-foreground/75 mr-1 tabular">{String(c.number).padStart(2, '0')}</span>
+                                                                                                                        <span class="text-[11.5px] text-muted-foreground/75 mr-1 tabular-nums">{c.number}.</span>
                                                                                                                         {c.title}
                                                                                                                 </span>
-                                                                                                                <span class="block font-mono text-[10.5px] text-muted-foreground/80 tabular mt-0.5">
+                                                                                                                <span class="block text-[11px] text-muted-foreground/80 tabular-nums mt-0.5">
                                                                                                                         {c.topicCount > 0
                                                                                                                                 ? `${c.durationMin}m · ${c.topicCount} ${c.topicCount === 1 ? 'lecture' : 'lectures'}`
                                                                                                                                 : 'No lecture yet'}
@@ -717,7 +708,7 @@ export default function LibraryPage(): JSX.Element {
                                                                 <p class="kicker flex items-center gap-1.5">
                                                                         <MessageSquare class="size-3" aria-hidden="true" /> Live Chat
                                                                 </p>
-                                                                <span class="font-mono text-[10.5px] tabular text-muted-foreground flex items-center gap-1">
+                                                                <span class="text-[11px] tabular-nums text-muted-foreground flex items-center gap-1">
                                                                         <span class="size-1.5 rounded-full bg-white live-dot" aria-hidden="true"></span> {viewers().toLocaleString()}
                                                                 </span>
                                                         </div>
@@ -753,11 +744,11 @@ export default function LibraryPage(): JSX.Element {
                                                                         placeholder="Type a message..."
                                                                         maxlength={CHAT_MAX}
                                                                         aria-label="Chat message"
-                                                                        class="flex-1 min-w-0 rounded-[7px] bg-white/[0.03] border border-white/[0.09] px-2.5 py-1.5 text-xs outline-none focus:border-white/30 placeholder:text-muted-foreground"
+                                                                        class="flex-1 min-w-0 rounded-[10px] bg-white/[0.03] border border-white/[0.08] px-2.5 py-1.5 text-xs outline-none focus:border-white/30 placeholder:text-muted-foreground"
                                                                 />
                                                                 <button
                                                                         onClick={send}
-                                                                        class={cn('grid place-items-center size-8 rounded-[7px] btn-tint-solid shrink-0', focusRing)}
+                                                                        class={cn('grid place-items-center size-8 rounded-[10px] btn-tint-solid shrink-0', focusRing)}
                                                                         aria-label="Send"
                                                                 >
                                                                         <Send class="size-3.5" aria-hidden="true" />
@@ -801,7 +792,7 @@ export default function LibraryPage(): JSX.Element {
                                                         >
                                                                 Lectures
                                                                 <Show when={!doubtsView() && !showingPlayer()}>
-                                                                        <span class="absolute left-2 right-2 bottom-0 h-[1.5px] bg-[var(--tint-signal)]" aria-hidden="true" />
+                                                                        <span class="absolute left-2 right-2 bottom-0 h-[1.5px] rounded-full bg-[var(--tint-signal)]" aria-hidden="true" />
                                                                 </Show>
                                                         </button>
                                                         <Show when={Boolean(activeLecture())}>
@@ -822,7 +813,7 @@ export default function LibraryPage(): JSX.Element {
                                                                 >
                                                                         <Play class="size-3" aria-hidden="true" /> Video Player
                                                                         <Show when={showingPlayer()}>
-                                                                                <span class="absolute left-2 right-2 bottom-0 h-[1.5px] bg-[var(--tint-signal)]" aria-hidden="true" />
+                                                                                <span class="absolute left-2 right-2 bottom-0 h-[1.5px] rounded-full bg-[var(--tint-signal)]" aria-hidden="true" />
                                                                         </Show>
                                                                 </button>
                                                         </Show>
@@ -840,11 +831,11 @@ export default function LibraryPage(): JSX.Element {
                                                         >
                                                                 Doubts
                                                                 <Show when={doubtsView()}>
-                                                                        <span class="absolute left-2 right-2 bottom-0 h-[1.5px] bg-[var(--tint-signal)]" aria-hidden="true" />
+                                                                        <span class="absolute left-2 right-2 bottom-0 h-[1.5px] rounded-full bg-[var(--tint-signal)]" aria-hidden="true" />
                                                                 </Show>
                                                         </button>
                                                         <Show when={showingPlayer() && detailCourse() && detailChapter()}>
-                                                                <span class="hidden sm:inline ml-auto min-w-0 truncate font-mono text-[11px] text-muted-foreground pl-3">
+                                                                <span class="hidden sm:inline ml-auto min-w-0 truncate text-[11.5px] text-muted-foreground pl-3">
                                                                         {detailCourse()?.title} · {detailChapter()?.title}
                                                                 </span>
                                                         </Show>
@@ -853,12 +844,12 @@ export default function LibraryPage(): JSX.Element {
                                                                 <button
                                                                         type="button"
                                                                         onClick={() => setView('lectures')}
-                                                                        class={cn('flex items-center gap-1.5 rounded-[7px] btn-surface-cta px-2.5 py-1 text-[12px] shrink-0', focusRing)}
+                                                                        class={cn('flex items-center gap-1.5 rounded-[10px] btn-surface-cta px-2.5 py-1 text-[12px] shrink-0', focusRing)}
                                                                 >
                                                                         <ArrowLeft class="size-3" aria-hidden="true" /> Back to lectures
                                                                 </button>
                                                                 <Show when={liveNow()}>
-                                                                        <span class="ml-auto font-mono text-[11px] tabular text-muted-foreground flex items-center gap-1.5 shrink-0 pl-3">
+                                                                        <span class="ml-auto text-[11.5px] tabular-nums text-muted-foreground flex items-center gap-1.5 shrink-0 pl-3">
                                                                                 <Users class="size-3" aria-hidden="true" /> {viewers().toLocaleString()} watching
                                                                         </span>
                                                                 </Show>
@@ -868,7 +859,7 @@ export default function LibraryPage(): JSX.Element {
                                                 {/* Secondary filter toolbar for the lecture catalog */}
                                                 <Show when={!live() && !doubtsView() && !showingPlayer()}>
                                                         <div class="flex items-center gap-2.5 flex-wrap px-4 py-2.5 border-b border-white/[0.07] bg-transparent shrink-0">
-                                                                <div class="inline-flex items-center rounded-[8px] border border-white/[0.08] bg-white/[0.025] p-0.5 flex-wrap">
+                                                                <div class="inline-flex items-center rounded-[10px] border border-white/[0.08] bg-white/[0.025] p-0.5 flex-wrap">
                                                                         <For each={FILTERS}>
                                                                                 {([v, l]) => (
                                                                                         <button
@@ -876,7 +867,7 @@ export default function LibraryPage(): JSX.Element {
                                                                                                 onClick={() => setFilter(v)}
                                                                                                 aria-pressed={filter() === v ? 'true' : 'false'}
                                                                                                 class={cn(
-                                                                                                        'rounded-[6px] px-2.5 py-1 text-[12px] font-medium transition-colors whitespace-nowrap',
+                                                                                                        'rounded-[8px] px-2.5 py-1 text-[12px] font-medium transition-colors whitespace-nowrap',
                                                                                                         filter() === v
                                                                                                                 ? 'bg-white/[0.11] text-foreground'
                                                                                                                 : 'text-muted-foreground hover:text-foreground',
@@ -907,14 +898,14 @@ export default function LibraryPage(): JSX.Element {
                                                                         <Show
                                                                                 when={searching()}
                                                                                 fallback={
-                                                                                        <>
+                                                                                        <div>
                                                                                                 <div class="flex items-baseline justify-between gap-2 mb-2.5">
                                                                                                         <p class="kicker truncate">
                                                                                                                 {chapterById().get(chapterId())
-                                                                                                                        ? `Ch. ${String(chapterById().get(chapterId())!.number).padStart(2, '0')} · ${chapterById().get(chapterId())!.title}`
+                                                                                                                        ? `Ch. ${chapterById().get(chapterId())!.number} · ${chapterById().get(chapterId())!.title}`
                                                                                                                         : 'Chapter lectures'}
                                                                                                         </p>
-                                                                                                        <span class="font-mono text-[10.5px] tabular text-muted-foreground shrink-0">
+                                                                                                        <span class="text-[11px] tabular-nums text-muted-foreground shrink-0">
                                                                                                                 {chapterVideos().length} {chapterVideos().length === 1 ? 'lecture' : 'lectures'}
                                                                                                         </span>
                                                                                                 </div>
@@ -932,7 +923,7 @@ export default function LibraryPage(): JSX.Element {
                                                                                                                                         return (
                                                                                                                                                 <button
                                                                                                                                                         onClick={() => openLocalLecture(v)}
-                                                                                                                                                        class={cn('group text-left rounded-[8px] border border-white/[0.075] bg-transparent hover:bg-white/[0.035] hover:border-white/[0.16] transition-all overflow-hidden', focusRing, 'animate-[fadeUp_0.22s_cubic-bezier(0.16,1,0.3,1)_both]')}
+                                                                                                                                                        class={cn('group text-left rounded-[12px] border border-white/[0.08] bg-transparent hover:bg-white/[0.035] hover:border-white/[0.16] transition-all overflow-hidden', focusRing, 'animate-[fadeUp_0.22s_cubic-bezier(0.16,1,0.3,1)_both]')}
                                                                                                                                                         style={`animation-delay: ${Math.min(i() * 18, 220)}ms`}
                                                                                                                                                         aria-label={`Play ${v.title}, ${fmtDuration(v.durationSec)}${completed() ? ', completed' : pct() > 0 ? `, ${pct()}% watched` : ''}`}
                                                                                                                                                 >
@@ -948,10 +939,6 @@ export default function LibraryPage(): JSX.Element {
                                                                                                                                                                                 <span class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-black/45" aria-hidden="true" />
                                                                                                                                                                         </>
                                                                                                                                                                 </Show>
-                                                                                                                                                                <Show when={!completed()}>
-                                                                                                                                                                        <span class="pointer-events-none absolute top-1.5 right-1.5 size-1.5 border-t border-r border-white/20" aria-hidden="true" />
-                                                                                                                                                                </Show>
-                                                                                                                                                                <span class="pointer-events-none absolute bottom-1.5 left-1.5 size-1.5 border-b border-l border-white/20" aria-hidden="true" />
                                                                                                                                                                 <Show when={!v.youtubeId && (ICONS[sub()?.icon ?? ''] ?? BookOpen)} keyed>
                                                                                                                                                                         {(Ghost) => (
                                                                                                                                                                                 <Ghost
@@ -962,19 +949,19 @@ export default function LibraryPage(): JSX.Element {
                                                                                                                                                                         )}
                                                                                                                                                                 </Show>
                                                                                                                                                                 <Show when={sub()}>
-                                                                                                                                                                        <span class={cn('absolute top-1.5 left-2 z-10 font-mono text-[8.5px] sm:text-[9px] uppercase tracking-[0.06em] text-white/90 truncate max-w-[78%] tabular', v.youtubeId && 'rounded-[3px] bg-black/75 px-1.5 py-0.5')}>
-                                                                                                                                                                                {String(i() + 1).padStart(2, '0')} · {sub()!.name}{ch() ? ` / ${String(ch()!.number).padStart(2, '0')}` : ''}
+                                                                                                                                                                        <span class={cn('absolute top-1.5 left-2 z-10 text-[10px] font-medium text-white/90 truncate max-w-[78%] tabular-nums', v.youtubeId && 'rounded-[8px] bg-black/75 px-1.5 py-0.5')}>
+                                                                                                                                                                                {sub()!.name}{ch() ? ` · Ch. ${ch()!.number}` : ''}
                                                                                                                                                                         </span>
                                                                                                                                                                 </Show>
                                                                                                                                                                 <Show when={completed()}>
-                                                                                                                                                                        <span class="absolute top-1.5 right-1.5 z-10 grid place-items-center size-4 rounded-[3px] bg-white text-black" title="Completed">
+                                                                                                                                                                        <span class="absolute top-1.5 right-1.5 z-10 grid place-items-center size-4 rounded-[8px] bg-white text-black" title="Completed">
                                                                                                                                                                                 <Check class="size-2.5" aria-hidden="true" />
                                                                                                                                                                         </span>
                                                                                                                                                                 </Show>
                                                                                                                                                                 <span class="relative z-10 grid place-items-center size-8 sm:size-9 rounded-full bg-black/75 ring-1 ring-inset ring-white/35 text-white shadow-lg group-hover:scale-105 group-hover:bg-white group-hover:text-black transition-all duration-150">
                                                                                                                                                                         <Play class="size-3.5 ml-0.5 fill-current" aria-hidden="true" />
                                                                                                                                                                 </span>
-                                                                                                                                                                <span class="absolute bottom-1.5 right-1.5 font-mono text-[9px] sm:text-[9.5px] tabular bg-black/65 px-1 py-0.5 rounded-[3px] text-white/90 leading-none">
+                                                                                                                                                                <span class="absolute bottom-1.5 right-1.5 text-[10px] font-medium tabular-nums bg-black/65 px-1.5 py-0.5 rounded-[8px] text-white/90 leading-none">
                                                                                                                                                                         {fmtDuration(v.durationSec)}
                                                                                                                                                                 </span>
                                                                                                                                                                 <Show when={pct() > 0 || completed()}>
@@ -983,7 +970,7 @@ export default function LibraryPage(): JSX.Element {
                                                                                                                                                                         </span>
                                                                                                                                                                 </Show>
                                                                                                                                                                 <span
-                                                                                                                                                                        class="absolute inset-x-0 bottom-0 flex items-center gap-1 bg-gradient-to-t from-black/75 to-transparent px-2 pb-1.5 pt-5 font-mono text-[9px] sm:text-[9.5px] uppercase tracking-[0.05em] text-white opacity-0 translate-y-1 transition-all duration-150 group-hover:translate-y-0 group-hover:opacity-100"
+                                                                                                                                                                        class="absolute inset-x-0 bottom-0 flex items-center gap-1 bg-gradient-to-t from-black/75 to-transparent px-2 pb-1.5 pt-5 text-[10.5px] font-medium text-white opacity-0 translate-y-1 transition-all duration-150 group-hover:translate-y-0 group-hover:opacity-100"
                                                                                                                                                                         aria-hidden="true"
                                                                                                                                                                 >
                                                                                                                                                                         <Play class="size-2 fill-current" aria-hidden="true" />
@@ -994,7 +981,7 @@ export default function LibraryPage(): JSX.Element {
                                                                                                                                                                 <p class="font-heading text-[11.5px] sm:text-[12.5px] font-semibold tracking-tight line-clamp-2 leading-tight">{v.title}</p>
                                                                                                                                                                 <p class="text-[10.5px] sm:text-[11px] text-muted-foreground mt-1 flex items-center gap-1.5">
                                                                                                                                                                         <span class="truncate">{v.instructor}</span>
-                                                                                                                                                                        {pct() > 0 && !completed() && <span class="ml-auto font-mono text-[9.5px] sm:text-[10px] text-foreground/80 font-medium tabular shrink-0">{pct()}%</span>}
+                                                                                                                                                                        {pct() > 0 && !completed() && <span class="ml-auto text-[10px] text-foreground/80 font-medium tabular-nums shrink-0">{pct()}%</span>}
                                                                                                                                                                 </p>
                                                                                                                                                         </div>
                                                                                                                                                 </button>
@@ -1012,9 +999,20 @@ export default function LibraryPage(): JSX.Element {
                                                                                                                                 : 'Try a different filter.'
                                                                                                                 }
                                                                                                                 icon={<GraduationCap class="size-6" aria-hidden="true" />}
+                                                                                                                cta={
+                                                                                                                        filter() !== 'all' ? (
+                                                                                                                                <button
+                                                                                                                                        type="button"
+                                                                                                                                        onClick={() => setFilter('all')}
+                                                                                                                                        class="rounded-[10px] btn-surface-cta px-3.5 py-1.5 text-[12px] font-medium"
+                                                                                                                                >
+                                                                                                                                        Reset filter
+                                                                                                                                </button>
+                                                                                                                        ) : undefined
+                                                                                                                }
                                                                                                         />
                                                                                                 </Show>
-                                                                                        </>
+                                                                                        </div>
                                                                                 }
                                                                         >
                                                                                 {/* Global finder results */}
@@ -1036,7 +1034,7 @@ export default function LibraryPage(): JSX.Element {
                                                                                                                                 return (
                                                                                                                                         <button
                                                                                                                                                 onClick={() => openLocalLecture(v)}
-                                                                                                                                                class={cn('group text-left rounded-[8px] border border-white/[0.075] bg-transparent hover:bg-white/[0.035] hover:border-white/[0.16] transition-all overflow-hidden', focusRing, 'animate-[fadeUp_0.22s_cubic-bezier(0.16,1,0.3,1)_both]')}
+                                                                                                                                                class={cn('group text-left rounded-[12px] border border-white/[0.075] bg-transparent hover:bg-white/[0.035] hover:border-white/[0.16] transition-all overflow-hidden', focusRing, 'animate-[fadeUp_0.22s_cubic-bezier(0.16,1,0.3,1)_both]')}
                                                                                                                                                 style={`animation-delay: ${Math.min(i() * 18, 220)}ms`}
                                                                                                                                                 aria-label={`Play ${v.title}, ${fmtDuration(v.durationSec)}${completed() ? ', completed' : pct() > 0 ? `, ${pct()}% watched` : ''}`}
                                                                                                                                         >
@@ -1052,10 +1050,6 @@ export default function LibraryPage(): JSX.Element {
                                                                                                                                                                         <span class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-black/45" aria-hidden="true" />
                                                                                                                                                                 </>
                                                                                                                                                         </Show>
-                                                                                                                                                        <Show when={!completed()}>
-                                                                                                                                                                <span class="pointer-events-none absolute top-1.5 right-1.5 size-1.5 border-t border-r border-white/20" aria-hidden="true" />
-                                                                                                                                                        </Show>
-                                                                                                                                                        <span class="pointer-events-none absolute bottom-1.5 left-1.5 size-1.5 border-b border-l border-white/20" aria-hidden="true" />
                                                                                                                                                         <Show when={!v.youtubeId && (ICONS[sub()?.icon ?? ''] ?? BookOpen)} keyed>
                                                                                                                                                                 {(Ghost) => (
                                                                                                                                                                         <Ghost
@@ -1066,19 +1060,19 @@ export default function LibraryPage(): JSX.Element {
                                                                                                                                                                 )}
                                                                                                                                                         </Show>
                                                                                                                                                         <Show when={sub()}>
-                                                                                                                                                                <span class={cn('absolute top-1.5 left-2 z-10 font-mono text-[8.5px] sm:text-[9px] uppercase tracking-[0.06em] text-white/90 truncate max-w-[78%] tabular', v.youtubeId && 'rounded-[3px] bg-black/75 px-1.5 py-0.5')}>
-                                                                                                                                                                        {sub()!.name}{ch() ? ` / ${String(ch()!.number).padStart(2, '0')}` : ''}
+                                                                                                                                                                <span class={cn('absolute top-1.5 left-2 z-10 text-[10px] font-medium text-white/90 truncate max-w-[78%] tabular-nums', v.youtubeId && 'rounded-[8px] bg-black/75 px-1.5 py-0.5')}>
+                                                                                                                                                                        {sub()!.name}{ch() ? ` · Ch. ${ch()!.number}` : ''}
                                                                                                                                                                 </span>
                                                                                                                                                         </Show>
                                                                                                                                                         <Show when={completed()}>
-                                                                                                                                                                <span class="absolute top-1.5 right-1.5 z-10 grid place-items-center size-4 rounded-[3px] bg-white text-black" title="Completed">
+                                                                                                                                                                <span class="absolute top-1.5 right-1.5 z-10 grid place-items-center size-4 rounded-[8px] bg-white text-black" title="Completed">
                                                                                                                                                                         <Check class="size-2.5" aria-hidden="true" />
                                                                                                                                                                 </span>
                                                                                                                                                         </Show>
                                                                                                                                                         <span class="relative z-10 grid place-items-center size-8 sm:size-9 rounded-full bg-black/75 ring-1 ring-inset ring-white/35 text-white shadow-lg group-hover:scale-105 group-hover:bg-white group-hover:text-black transition-all duration-150">
                                                                                                                                                                 <Play class="size-3.5 ml-0.5 fill-current" aria-hidden="true" />
                                                                                                                                                         </span>
-                                                                                                                                                        <span class="absolute bottom-1.5 right-1.5 font-mono text-[9px] sm:text-[9.5px] tabular bg-black/65 px-1 py-0.5 rounded-[3px] text-white/90 leading-none">
+                                                                                                                                                        <span class="absolute bottom-1.5 right-1.5 text-[10px] font-medium tabular-nums bg-black/65 px-1.5 py-0.5 rounded-[8px] text-white/90 leading-none">
                                                                                                                                                                 {fmtDuration(v.durationSec)}
                                                                                                                                                         </span>
                                                                                                                                                         <Show when={pct() > 0 || completed()}>
@@ -1087,7 +1081,7 @@ export default function LibraryPage(): JSX.Element {
                                                                                                                                                                 </span>
                                                                                                                                                         </Show>
                                                                                                                                                         <span
-                                                                                                                                                                class="absolute inset-x-0 bottom-0 flex items-center gap-1 bg-gradient-to-t from-black/75 to-transparent px-2 pb-1.5 pt-5 font-mono text-[9px] sm:text-[9.5px] uppercase tracking-[0.05em] text-white opacity-0 translate-y-1 transition-all duration-150 group-hover:translate-y-0 group-hover:opacity-100"
+                                                                                                                                                                class="absolute inset-x-0 bottom-0 flex items-center gap-1 bg-gradient-to-t from-black/75 to-transparent px-2 pb-1.5 pt-5 text-[10.5px] font-medium text-white opacity-0 translate-y-1 transition-all duration-150 group-hover:translate-y-0 group-hover:opacity-100"
                                                                                                                                                                 aria-hidden="true"
                                                                                                                                                         >
                                                                                                                                                                 <Play class="size-2 fill-current" aria-hidden="true" />
@@ -1096,16 +1090,16 @@ export default function LibraryPage(): JSX.Element {
                                                                                                                                                 </div>
                                                                                                                                                 <div class="p-2 sm:p-2.5">
                                                                                                                                                         <p class="font-heading text-[11.5px] sm:text-[12.5px] font-semibold tracking-tight line-clamp-2 leading-tight">{v.title}</p>
-                                                                                                                                                        <p class="font-mono text-[9.5px] sm:text-[10px] text-muted-foreground mt-1 flex items-center gap-1 min-w-0">
+                                                                                                                                                        <p class="text-[11px] text-muted-foreground mt-1 flex items-center gap-1 min-w-0 tabular-nums">
                                                                                                                                                                 {sub() && (
                                                                                                                                                                         <span class="font-medium shrink-0" style={`color: ${sub()!.color}`}>{sub()!.name}</span>
                                                                                                                                                                 )}
                                                                                                                                                                 {sub() && ch() && <span aria-hidden="true" class="text-white/20">·</span>}
-                                                                                                                                                                {ch() && <span class="truncate">Ch.{String(ch()!.number).padStart(2, '0')} · {ch()!.title}</span>}
+                                                                                                                                                                {ch() && <span class="truncate">Ch. {ch()!.number} · {ch()!.title}</span>}
                                                                                                                                                         </p>
                                                                                                                                                         <p class="text-[10.5px] sm:text-[11px] text-muted-foreground mt-0.5 flex items-center gap-1.5">
                                                                                                                                                                 <span class="truncate">{v.instructor}</span>
-                                                                                                                                                                {pct() > 0 && !completed() && <span class="ml-auto font-mono text-[9.5px] sm:text-[10px] text-foreground/80 font-medium tabular shrink-0">{pct()}%</span>}
+                                                                                                                                                                {pct() > 0 && !completed() && <span class="ml-auto text-[10px] text-foreground/80 font-medium tabular-nums shrink-0">{pct()}%</span>}
                                                                                                                                                         </p>
                                                                                                                                                 </div>
                                                                                                                                         </button>
@@ -1120,6 +1114,15 @@ export default function LibraryPage(): JSX.Element {
                                                                                                 title="No lectures found"
                                                                                                 hint={`Nothing matches “${query().trim()}” across ${app.videos.length} lectures — try an instructor, chapter or topic name.`}
                                                                                                 icon={<GraduationCap class="size-6" aria-hidden="true" />}
+                                                                                                cta={
+                                                                                                        <button
+                                                                                                                type="button"
+                                                                                                                onClick={() => setQuery('')}
+                                                                                                                class="rounded-[10px] btn-surface-cta px-3.5 py-1.5 text-[12px] font-medium"
+                                                                                                        >
+                                                                                                                Clear search
+                                                                                                        </button>
+                                                                                                }
                                                                                         />
                                                                                 </Show>
                                                                         </Show>
@@ -1136,7 +1139,7 @@ export default function LibraryPage(): JSX.Element {
                                                                                 <EmptyState title="No live class right now" hint="Check the upcoming sessions below — set a reminder so you don't miss the next one." icon={<Radio class="size-6" aria-hidden="true" />} />
                                                                         }
                                                                 >
-                                                                        <div class="rounded-xl border border-border bg-white/[0.03] overflow-hidden">
+                                                                        <div class="rounded-[14px] border border-white/[0.08] bg-white/[0.03] overflow-hidden">
                                                                                 <div class="relative aspect-video bg-gradient-to-br from-[oklch(0.24_0_0)] to-[oklch(0.1_0_0)] grid place-items-center">
                                                                                         <button
                                                                                                 onClick={toggleStagePlay}
@@ -1169,7 +1172,7 @@ export default function LibraryPage(): JSX.Element {
                                                                                 <div class="p-3 border-t border-border flex items-center justify-between gap-3 flex-wrap">
                                                                                         <div class="flex items-center gap-3 min-w-0">
                                                                                                 <span
-                                                                                                        class="grid place-items-center size-9 rounded-lg shrink-0"
+                                                                                                        class="grid place-items-center size-9 rounded-[10px] shrink-0"
                                                                                                         style={`background: color-mix(in oklch, ${liveAccent().color} 18%, transparent)`}
                                                                                                 >
                                                                                                         <Radio class="size-4" style={`color: ${liveAccent().color}`} aria-hidden="true" />
@@ -1216,11 +1219,11 @@ export default function LibraryPage(): JSX.Element {
                                                                                         const reminded = createMemo(() => !!reminders()[s.id])
                                                                                         return (
                                                                                                 <div
-                                                                                                        class="flex items-center gap-3 rounded-xl border border-border bg-white/[0.02] p-3 animate-[fadeUp_0.35s_ease_both]"
+                                                                                                        class="flex items-center gap-3 rounded-[14px] border border-white/[0.08] bg-white/[0.02] p-3 animate-[fadeUp_0.35s_ease_both]"
                                                                                                         style={`animation-delay: ${Math.min(i() * 45, 320)}ms`}
                                                                                                 >
                                                                                                         <span
-                                                                                                                class="grid place-items-center size-9 rounded-lg shrink-0"
+                                                                                                                class="grid place-items-center size-9 rounded-[10px] shrink-0"
                                                                                                                 style={`background: color-mix(in oklch, ${accentColor()} 18%, transparent)`}
                                                                                                         >
                                                                                                                 <Radio class="size-4" style={`color: ${accentColor()}`} aria-hidden="true" />
@@ -1238,9 +1241,9 @@ export default function LibraryPage(): JSX.Element {
                                                                                                         <button
                                                                                                                 onClick={() => toggleReminder(s.id, s.topic)}
                                                                                                                 class={cn(
-                                                                                                                        'grid place-items-center size-9 rounded-lg border shrink-0 transition-colors',
+                                                                                                                        'grid place-items-center size-9 rounded-[10px] border shrink-0 transition-colors',
                                                                                                                         focusRing,
-                                                                                                                        reminded() ? 'btn-tint-soft border-transparent' : 'bg-white/[0.05] border-border text-muted-foreground hover:text-foreground hover:bg-white/[0.1]'
+                                                                                                                        reminded() ? 'btn-tint-soft border-transparent' : 'bg-white/[0.05] border-white/[0.08] text-muted-foreground hover:text-foreground hover:bg-white/[0.1]'
                                                                                                                 )}
                                                                                                                 aria-label={reminded() ? 'Remove reminder' : 'Set reminder'}
                                                                                                                 aria-pressed={reminded() ? 'true' : 'false'}
@@ -1295,7 +1298,7 @@ export default function LibraryPage(): JSX.Element {
                                                 role="dialog"
                                                 aria-modal="true"
                                                 aria-label="Choose subject and chapter"
-                                                class="animate-sheet-up rounded-t-[18px] border-t border-white/[0.12] bg-[oklch(0.145_0_0)] max-h-[78vh] flex flex-col pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+                                                class="animate-sheet-up rounded-t-[20px] border-t border-white/[0.09] bg-[oklch(0.145_0_0)] max-h-[78vh] flex flex-col pb-[max(0.75rem,env(safe-area-inset-bottom))]"
                                         >
                                                 {/* Drag handle */}
                                                 <div class="flex justify-center pt-2.5 pb-1 shrink-0" aria-hidden="true">
@@ -1311,7 +1314,7 @@ export default function LibraryPage(): JSX.Element {
                                                                 type="button"
                                                                 onClick={() => setMobilePickerOpen(false)}
                                                                 aria-label="Close picker"
-                                                                class="grid place-items-center size-8 rounded-[7px] bg-white/[0.05] text-muted-foreground hover:text-foreground"
+                                                                class="grid place-items-center size-8 rounded-[10px] bg-white/[0.05] text-muted-foreground hover:text-foreground"
                                                         >
                                                                 <X class="size-4" aria-hidden="true" />
                                                         </button>
@@ -1339,15 +1342,15 @@ export default function LibraryPage(): JSX.Element {
                                                                                                 }}
                                                                                                 aria-pressed={active() ? 'true' : 'false'}
                                                                                                 class={cn(
-                                                                                                        'flex items-center gap-2 shrink-0 rounded-[8px] border px-3 py-1.5 transition-colors active:scale-[0.97]',
+                                                                                                        'flex items-center gap-2 shrink-0 rounded-[10px] border px-3 py-1.5 transition-colors active:scale-[0.97]',
                                                                                                         active()
-                                                                                                                ? 'bg-white/[0.11] border-white/[0.26] text-foreground'
+                                                                                                                ? 'bg-white/[0.11] border-white/[0.24] text-foreground'
                                                                                                                 : 'bg-white/[0.025] border-white/[0.08] text-muted-foreground',
                                                                                                 )}
                                                                                         >
                                                                                                 <Icon class="size-3.5 shrink-0" style={`color: ${s.color}`} aria-hidden="true" />
                                                                                                 <span class="text-[12.5px] font-medium whitespace-nowrap">{s.name}</span>
-                                                                                                <span class="font-mono text-[10px] tabular opacity-70">{done()}/{total()}</span>
+                                                                                                <span class="text-[11px] tabular-nums opacity-70">{done()}/{total()}</span>
                                                                                         </button>
                                                                                 )
                                                                         }}
@@ -1375,7 +1378,7 @@ export default function LibraryPage(): JSX.Element {
                                                                                         }}
                                                                                         aria-pressed={active() ? 'true' : 'false'}
                                                                                         class={cn(
-                                                                                                'w-full flex items-center gap-3 rounded-[9px] px-3 py-2.5 text-left transition-colors active:scale-[0.99]',
+                                                                                                'w-full flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-left transition-colors active:scale-[0.99]',
                                                                                                 active()
                                                                                                         ? 'bg-white/[0.095] ring-1 ring-inset ring-white/[0.14] text-foreground'
                                                                                                         : 'text-foreground/85 hover:bg-white/[0.04]',
@@ -1384,17 +1387,17 @@ export default function LibraryPage(): JSX.Element {
                                                                                         <ProgressRing value={prog()} size={32} stroke={3} strokeColor={prog() >= 1 ? 'var(--tint-signal)' : (subjectColorMap().get(subject()) ?? 'var(--tint-signal)')}>
                                                                                                 <Show
                                                                                                         when={Math.round(prog() * 100) >= 100}
-                                                                                                        fallback={<span class="font-mono text-[9.5px] font-medium tabular text-muted-foreground">{Math.round(prog() * 100)}</span>}
+                                                                                                        fallback={<span class="text-[10px] font-medium tabular-nums text-muted-foreground">{Math.round(prog() * 100)}</span>}
                                                                                                 >
                                                                                                         <Check class="size-3 text-foreground" aria-hidden="true" />
                                                                                                 </Show>
                                                                                         </ProgressRing>
                                                                                         <span class="min-w-0 flex-1">
                                                                                                 <span class="block text-[13px] font-medium truncate">
-                                                                                                        <span class="font-mono text-[11px] text-muted-foreground/75 mr-1.5 tabular">{String(c.number).padStart(2, '0')}</span>
+                                                                                                        <span class="text-[11.5px] text-muted-foreground/75 mr-1.5 tabular-nums">{c.number}.</span>
                                                                                                         {c.title}
                                                                                                 </span>
-                                                                                                <span class="block font-mono text-[10.5px] text-muted-foreground tabular mt-0.5">
+                                                                                                <span class="block text-[11px] text-muted-foreground tabular-nums mt-0.5">
                                                                                                         {c.durationMin}m · {c.topicCount} topics
                                                                                                 </span>
                                                                                         </span>

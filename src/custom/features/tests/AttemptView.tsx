@@ -20,7 +20,7 @@ import { For, Match, Show, Switch } from 'solid-js'
 import type { JSX } from '@solidjs/web'
 import {
 	ArrowLeft, Bookmark, Check, ChevronLeft, ChevronRight,
-	CloudOff, CircleCheck, Grid3x3, Send, Timer,
+	CloudOff, CircleCheck, LayoutGrid, Send, Timer,
 } from '@/components/icons'
 import { GlassCard, EmptyState } from '@/components/ui'
 import type { Question, TestItem } from '@/data/content/content-types'
@@ -31,7 +31,7 @@ import { cn } from '@/lib/utils'
 function Legend(props: { color: string; label: string }): JSX.Element {
 	return (
 		<span class="flex items-center gap-1.5 text-muted-foreground">
-			<span class={cn('size-3 rounded', props.color)}></span> {props.label}
+			<span class={cn('size-3 rounded-[4px]', props.color)}></span> {props.label}
 		</span>
 	)
 }
@@ -79,7 +79,7 @@ export default function AttemptView(props: AttemptViewProps): JSX.Element {
 			<Match when={!props.questions}>
 				<div class="h-full flex flex-col items-center justify-center gap-4 px-6" role="status" aria-live="polite">
 					<span class="sr-only">Assembling your paper from the question bank…</span>
-					<div class="w-full max-w-xl rounded-2xl border border-border bg-white/[0.04] p-6" aria-hidden="true">
+					<div class="w-full max-w-xl rounded-[14px] border border-white/[0.08] bg-white/[0.04] p-6" aria-hidden="true">
 						<div class="animate-pulse space-y-5">
 							<div class="flex items-center justify-between gap-3">
 								<div class="h-3 w-24 rounded bg-white/10"></div>
@@ -90,10 +90,10 @@ export default function AttemptView(props: AttemptViewProps): JSX.Element {
 								<div class="h-3.5 w-5/6 rounded bg-white/10"></div>
 							</div>
 							<div class="space-y-2.5 pt-1">
-								<div class="h-10 rounded-xl border border-border bg-white/5"></div>
-								<div class="h-10 rounded-xl border border-border bg-white/5"></div>
-								<div class="h-10 rounded-xl border border-border bg-white/5"></div>
-								<div class="h-10 rounded-xl border border-border bg-white/5"></div>
+								<div class="h-10 rounded-[12px] border border-white/[0.08] bg-white/5"></div>
+								<div class="h-10 rounded-[12px] border border-white/[0.08] bg-white/5"></div>
+								<div class="h-10 rounded-[12px] border border-white/[0.08] bg-white/5"></div>
+								<div class="h-10 rounded-[12px] border border-white/[0.08] bg-white/5"></div>
 							</div>
 							<div class="flex items-center justify-between pt-1">
 								<div class="h-8 w-20 rounded-full bg-white/5"></div>
@@ -123,13 +123,13 @@ export default function AttemptView(props: AttemptViewProps): JSX.Element {
 								<Show when={!timeExpired()}>
 									<button
 										onClick={() => props.onRetry()}
-										class="rounded-lg px-4 py-2 text-sm font-semibold hover:opacity-90 transition-opacity whitespace-nowrap"
+										class="rounded-[10px] px-4 py-2 text-sm font-semibold hover:opacity-90 transition-opacity whitespace-nowrap"
 										style="background: var(--tint-signal); color: var(--tint-signal-foreground)"
 									>
 										Retry
 									</button>
 								</Show>
-								<button onClick={() => props.onExit()} class="rounded-lg surface-well px-4 py-2 text-sm hover:bg-white/10 transition-colors whitespace-nowrap">Back to tests</button>
+								<button onClick={() => props.onExit()} class="rounded-[10px] surface-well px-4 py-2 text-sm hover:bg-white/10 transition-colors whitespace-nowrap">Back to tests</button>
 							</div>
 						}
 					/>
@@ -146,7 +146,7 @@ export default function AttemptView(props: AttemptViewProps): JSX.Element {
 							<div class="pb-3 border-b border-border">
 								<div class="flex items-center justify-between gap-3 flex-wrap">
 									<div class="flex items-center gap-3 min-w-0">
-										<button onClick={() => props.onExit()} class="grid place-items-center size-9 rounded-lg surface-well hover:bg-white/10 shrink-0" aria-label="Exit test">
+										<button onClick={() => props.onExit()} class="grid place-items-center size-9 rounded-[10px] surface-well hover:bg-white/10 shrink-0" aria-label="Exit test">
 											<ArrowLeft class="size-4" />
 										</button>
 										<div class="min-w-0">
@@ -154,7 +154,7 @@ export default function AttemptView(props: AttemptViewProps): JSX.Element {
 											<p class="text-[12px] text-muted-foreground">{questions.length} questions · +4 / −1 marking</p>
 										</div>
 									</div>
-									<div class="flex items-center gap-3">
+									<div class="flex items-center gap-2 sm:gap-3 flex-wrap">
 										{/* Cosmetic session-only autosave (nothing is persisted — keep the
 										hint honest so the label can't imply durability). */}
 										<span
@@ -166,24 +166,27 @@ export default function AttemptView(props: AttemptViewProps): JSX.Element {
 										<div
 											role="timer"
 											class={cn(
-												'flex items-center gap-2 rounded-lg px-3 py-1.5 tabular font-medium border transition-colors',
+												'flex items-center gap-2 rounded-[10px] px-2.5 sm:px-3 py-1.5 tabular font-medium border transition-colors text-[13px] sm:text-sm',
 												props.secondsLeft < 300 ? 'bg-white/15 text-white border-white/40' : 'surface-well'
 											)}
 										>
-											<Timer class="size-4" /> {String(Math.floor(props.secondsLeft / 60)).padStart(2, '0')}:{String(props.secondsLeft % 60).padStart(2, '0')}
+											<Timer class="size-3.5 sm:size-4" /> {String(Math.floor(props.secondsLeft / 60)).padStart(2, '0')}:{String(props.secondsLeft % 60).padStart(2, '0')}
 										</div>
-										{/* PORT-NOTE: boolean aria-pressed uses the string form (same reason
-										as the Toggle aria-checked PORT-NOTE — Solid 2 renders a bare
-										boolean aria-* as an empty attribute). */}
-										<button onClick={() => props.onTogglePalette()} class="grid place-items-center size-9 rounded-lg surface-well hover:bg-white/10 lg:hidden" aria-label="Toggle palette" aria-pressed={props.palette ? 'true' : 'false'}>
-											<Grid3x3 class="size-4" />
+										<button
+											type="button"
+											onClick={() => props.onTogglePalette()}
+											aria-pressed={props.palette ? 'true' : 'false'}
+											aria-label={props.palette ? 'Hide question palette' : 'Show question palette'}
+											class="grid place-items-center size-9 rounded-[10px] surface-well hover:bg-white/10 text-muted-foreground hover:text-foreground shrink-0"
+										>
+											<LayoutGrid class="size-4" />
 										</button>
 										<button
 											onClick={() => props.onRequestSubmit()}
-											class="flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-semibold hover:opacity-90 transition-opacity whitespace-nowrap shrink-0"
+											class="flex items-center gap-1.5 rounded-[10px] px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold hover:opacity-90 transition-opacity whitespace-nowrap shrink-0"
 											style="background: var(--tint-signal); color: var(--tint-signal-foreground)"
 										>
-											<Send class="size-4" /> Submit
+											<Send class="size-3.5 sm:size-4" /> Submit
 										</button>
 									</div>
 								</div>
@@ -202,14 +205,14 @@ export default function AttemptView(props: AttemptViewProps): JSX.Element {
 
 							<div class="flex-1 min-h-0 flex flex-col lg:flex-row gap-4 pt-4 overflow-y-auto lg:overflow-hidden scroll-area">
 								{/* Question card */}
-								<GlassCard class="flex-1 min-w-0 p-5 flex flex-col lg:min-h-0">
+								<GlassCard class="flex-1 min-w-0 p-4 sm:p-5 flex flex-col lg:min-h-0">
 									<div class="flex items-center justify-between mb-4 gap-2">
 										<span class="text-sm text-muted-foreground tabular">Question {props.idx + 1} of {questions.length}</span>
 										<button
 											onClick={() => props.onMark(props.idx)}
 											aria-pressed={props.marked[props.idx] ? 'true' : 'false'}
 											class={cn(
-												'flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs border transition-colors whitespace-nowrap shrink-0',
+												'flex items-center gap-1.5 rounded-[10px] px-3 py-1.5 text-xs border transition-colors whitespace-nowrap shrink-0',
 												props.marked[props.idx] ? 'bg-white/15 text-white border-white/35' : 'surface-well text-muted-foreground hover:text-foreground'
 											)}
 										>
@@ -230,7 +233,7 @@ export default function AttemptView(props: AttemptViewProps): JSX.Element {
 															onClick={() => props.onAnswer(props.idx, oi())}
 															aria-pressed={selected() ? 'true' : 'false'}
 															class={cn(
-																'w-full flex items-center gap-3 rounded-xl p-3.5 text-left transition-colors',
+																'w-full flex items-center gap-3 rounded-[12px] p-3.5 text-left transition-colors',
 																selected()
 																	? 'border border-primary/45 bg-primary/15'
 																	: 'surface-well hover:bg-white/[0.06]'
@@ -238,7 +241,7 @@ export default function AttemptView(props: AttemptViewProps): JSX.Element {
 														>
 															<span
 																class={cn(
-																	'grid place-items-center size-7 rounded-lg border text-xs font-semibold shrink-0',
+																	'grid place-items-center size-7 rounded-[8px] border text-xs font-semibold shrink-0',
 																	selected() ? 'border-transparent' : 'border-border text-muted-foreground'
 																)}
 																style={selected() ? 'background: var(--tint-signal); color: var(--tint-signal-foreground)' : undefined}
@@ -257,20 +260,20 @@ export default function AttemptView(props: AttemptViewProps): JSX.Element {
 									{/* Footer nav + unboxed shortcut hint */}
 									<div class="flex flex-col gap-2.5 pt-4 mt-2 border-t border-border">
 										<div class="flex items-center justify-between gap-3 flex-wrap">
-											<button onClick={() => props.onGo(props.idx - 1)} disabled={props.idx === 0} class="flex items-center gap-1.5 rounded-lg surface-well px-4 py-2 text-sm disabled:opacity-40 hover:bg-white/10 whitespace-nowrap">
+											<button onClick={() => props.onGo(props.idx - 1)} disabled={props.idx === 0} class="flex items-center gap-1.5 rounded-[10px] surface-well px-4 py-2 text-sm disabled:opacity-40 hover:bg-white/10 whitespace-nowrap">
 												<ChevronLeft class="size-4" /> Previous
 											</button>
 											<span class="hidden md:inline text-[11.5px] text-muted-foreground/80">
 												A–D select · M mark · X clear · [ / ] navigate
 											</span>
 											<div class="flex items-center gap-2">
-												<button onClick={() => props.onClear(props.idx)} class="rounded-lg surface-well px-4 py-2 text-sm hover:bg-white/10 text-muted-foreground whitespace-nowrap">
+												<button onClick={() => props.onClear(props.idx)} class="rounded-[10px] surface-well px-4 py-2 text-sm hover:bg-white/10 text-muted-foreground whitespace-nowrap">
 													Clear
 												</button>
 												<button
 													onClick={() => props.onGo(props.idx + 1)}
 													disabled={props.idx === questions.length - 1}
-													class="flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-semibold disabled:opacity-40 hover:opacity-90 transition-opacity whitespace-nowrap"
+													class="flex items-center gap-1.5 rounded-[10px] px-4 py-2 text-sm font-semibold disabled:opacity-40 hover:opacity-90 transition-opacity whitespace-nowrap"
 													style="background: var(--tint-signal); color: var(--tint-signal-foreground)"
 												>
 													Save &amp; Next <ChevronRight class="size-4" />
@@ -280,7 +283,7 @@ export default function AttemptView(props: AttemptViewProps): JSX.Element {
 									</div>
 								</GlassCard>
 
-								{/* Palette (docked right on lg+, toggleable panel below the card on phone) */}
+								{/* Palette (docked right on lg+, panel below on mobile) */}
 								<Show when={props.palette}>
 									<GlassCard class="w-full lg:w-64 shrink-0 p-4 flex flex-col lg:min-h-0">
 										<div class="grid grid-cols-2 gap-2 mb-4 text-[12px]">
@@ -300,7 +303,7 @@ export default function AttemptView(props: AttemptViewProps): JSX.Element {
 																aria-label={`Question ${i() + 1}${st() === 'untouched' ? ', not visited' : `, ${st()}`}${i() === props.idx ? ', current' : ''}`}
 																aria-current={i() === props.idx ? 'true' : undefined}
 																class={cn(
-																	'aspect-square rounded-lg text-xs font-medium grid place-items-center transition-all',
+																	'aspect-square rounded-[8px] text-xs font-medium grid place-items-center transition-all',
 																	i() === props.idx && 'ring-2 ring-cream ring-offset-2 ring-offset-card',
 																	st() === 'answered' && 'bg-primary text-primary-foreground',
 																	st() === 'marked' && 'bg-white/30 text-white border border-white/50',
@@ -317,7 +320,7 @@ export default function AttemptView(props: AttemptViewProps): JSX.Element {
 										</div>
 										<button
 											onClick={() => props.onRequestSubmit()}
-											class="mt-4 w-full rounded-lg py-2.5 text-sm font-semibold hover:opacity-90 transition-opacity"
+											class="mt-4 w-full rounded-[10px] py-2.5 text-sm font-semibold hover:opacity-90 transition-opacity"
 											style="background: var(--tint-signal); color: var(--tint-signal-foreground)"
 										>
 											Submit Test

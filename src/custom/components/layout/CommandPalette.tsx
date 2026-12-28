@@ -202,17 +202,14 @@ export default function CommandPalette(): JSX.Element {
 
         const items = createMemo<PaletteItem[]>(() => {
                 const q = query().trim().toLowerCase()
-                const pools: PaletteItem[] = []
-                if (q === '') {
-                        pools.push(...buildActions(), ...buildPages())
-                } else {
-                        const all = [...buildActions(), ...buildPages(), ...buildLectures(), ...buildNotes()]
+                const pools: PaletteItem[] = q === ''
+                        // Default surface: actions first, then navigation (no noisy 24-item dump).
+                        ? [...buildActions(), ...buildPages()]
+                        : [...buildActions(), ...buildPages(), ...buildLectures(), ...buildNotes()]
                                 .map((item) => ({ item, score: rank(item, q) }))
                                 .filter((x): x is { item: PaletteItem; score: number } => x.score !== null)
                                 .sort((a, b) => a.score - b.score)
                                 .map((x) => x.item)
-                        pools.push(...all)
-                }
                 // Regroup in canonical order with per-group caps.
                 const out: PaletteItem[] = []
                 for (const group of GROUP_ORDER) {
@@ -291,7 +288,7 @@ export default function CommandPalette(): JSX.Element {
                                 tabindex="-1"
                         >
                                 <div
-                                        class="absolute left-1/2 top-[9vh] -translate-x-1/2 w-[min(660px,93vw)] glass-strong rounded-2xl elev-3 overflow-hidden animate-[fadeUp_0.18s_ease]"
+                                        class="absolute left-1/2 top-[4vh] sm:top-[9vh] -translate-x-1/2 w-[min(660px,93vw)] glass-strong rounded-[14px] elev-3 overflow-hidden animate-[fadeUp_0.18s_ease]"
                                         onClick={(e) => e.stopPropagation()}
                                         onKeyDown={onKeydown}
                                 >
@@ -312,7 +309,7 @@ export default function CommandPalette(): JSX.Element {
                                                         autocomplete="off"
                                                         spellcheck="false"
                                                 />
-                                                <kbd class="hidden sm:block rounded-md bg-white/10 border border-white/15 px-1.5 py-0.5 text-[12px] font-medium text-muted-foreground">
+                                                <kbd class="hidden sm:block rounded-[7px] bg-white/[0.08] border border-white/[0.1] px-1.5 py-0.5 text-[12px] font-medium text-muted-foreground">
                                                         Esc
                                                 </kbd>
                                         </div>
@@ -332,7 +329,7 @@ export default function CommandPalette(): JSX.Element {
                                                                         const members = () => items().filter((i) => i.group === group)
                                                                         return (
                                                                                 <Show when={members().length > 0}>
-                                                                                        <p class="px-3 pt-2.5 pb-1 text-[12px] uppercase tracking-[0.14em] text-muted-foreground/70 font-medium">
+                                                                                        <p class="px-3 pt-2.5 pb-1 text-[12px] text-muted-foreground/80 font-medium">
                                                                                                 {group}
                                                                                         </p>
                                                                                         <For each={members()}>
@@ -347,12 +344,12 @@ export default function CommandPalette(): JSX.Element {
                                                                                                                         onClick={() => run(item)}
                                                                                                                         onMouseMove={() => { setActiveIdx(flatIdx()) }}
                                                                                                                         class={cn(
-                                                                                                                                'w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors',
+                                                                                                                                'w-full flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-left transition-colors',
                                                                                                                                 flatIdx() === activeIdx() ? 'bg-white/10' : 'hover:bg-white/[0.06]',
                                                                                                                                 focusRing,
                                                                                                                         )}
                                                                                                                 >
-                                                                                                                        <span class="grid place-items-center size-8 rounded-lg bg-white/[0.06] ring-1 ring-white/[0.08] text-foreground/85 shrink-0">
+                                                                                                                        <span class="grid place-items-center size-8 rounded-[8px] bg-white/[0.06] border border-white/[0.08] text-foreground/85 shrink-0">
                                                                                                                                 <item.icon class="size-4" aria-hidden="true" />
                                                                                                                         </span>
                                                                                                                         <span class="flex-1 min-w-0">
@@ -360,7 +357,7 @@ export default function CommandPalette(): JSX.Element {
                                                                                                                                 <span class="block text-[12px] text-muted-foreground truncate">{item.sublabel}</span>
                                                                                                                         </span>
                                                                                                                         {item.hint ? (
-                                                                                                                                <kbd class="rounded-md bg-white/10 border border-white/15 px-1.5 py-0.5 text-[12px] font-medium text-muted-foreground shrink-0">
+                                                                                                                                <kbd class="rounded-[7px] bg-white/[0.08] border border-white/[0.1] px-1.5 py-0.5 text-[12px] font-medium text-muted-foreground shrink-0">
                                                                                                                                         {item.hint}
                                                                                                                                 </kbd>
                                                                                                                         ) : flatIdx() === activeIdx() ? (
@@ -378,11 +375,11 @@ export default function CommandPalette(): JSX.Element {
                                         </div>
 
                                         {/* Footer */}
-                                        <div class="flex items-center gap-4 px-4 h-10 border-t border-border text-[12px] text-muted-foreground/80 select-none">
-                                                <span class="flex items-center gap-1.5"><kbd class="rounded bg-white/10 border border-white/15 px-1 py-0.5">↑</kbd><kbd class="rounded bg-white/10 border border-white/15 px-1 py-0.5">↓</kbd> navigate</span>
-                                                <span class="flex items-center gap-1.5"><kbd class="rounded bg-white/10 border border-white/15 px-1 py-0.5">↵</kbd> open</span>
-                                                <span class="flex items-center gap-1.5"><kbd class="rounded bg-white/10 border border-white/15 px-1 py-0.5">Esc</kbd> close</span>
-                                                <span class="ml-auto font-medium tracking-tight">Delta command palette</span>
+                                        <div class="flex items-center gap-3 sm:gap-4 px-4 h-10 border-t border-border text-[12px] text-muted-foreground/80 select-none overflow-hidden">
+                                                <span class="flex items-center gap-1.5 whitespace-nowrap"><kbd class="rounded-[7px] bg-white/[0.08] border border-white/[0.1] px-1 py-0.5">↑</kbd><kbd class="rounded-[7px] bg-white/[0.08] border border-white/[0.1] px-1 py-0.5">↓</kbd> navigate</span>
+                                                <span class="flex items-center gap-1.5 whitespace-nowrap"><kbd class="rounded-[7px] bg-white/[0.08] border border-white/[0.1] px-1 py-0.5">↵</kbd> open</span>
+                                                <span class="flex items-center gap-1.5 whitespace-nowrap"><kbd class="rounded-[7px] bg-white/[0.08] border border-white/[0.1] px-1 py-0.5">Esc</kbd> close</span>
+                                                <span class="hidden sm:inline ml-auto font-medium tracking-tight whitespace-nowrap">Delta command palette</span>
                                         </div>
                                 </div>
                         </div>

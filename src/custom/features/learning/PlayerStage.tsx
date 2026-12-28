@@ -65,7 +65,7 @@ export default function PlayerStage(props: PlayerStageProps): JSX.Element {
         }
       >
         <div class="flex flex-col gap-2 min-w-0">
-          <div class="relative aspect-video w-full overflow-hidden rounded-xl border border-white/[0.1] bg-black">
+          <div class="relative aspect-video w-full overflow-hidden rounded-[14px] border border-white/[0.08] bg-black">
             <iframe
               src={youtubeEmbedUrl()}
               title={props.title ?? 'YouTube lecture player'}
@@ -90,7 +90,7 @@ export default function PlayerStage(props: PlayerStageProps): JSX.Element {
       </Show>
 
       <Show when={!props.youtubeId && !props.caps.playbackControl}>
-        <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-xl bg-white/[0.03] ring-1 ring-white/[0.06] px-3.5 py-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-[12px] bg-white/[0.03] ring-1 ring-white/[0.06] px-3.5 py-2.5">
           <p class="text-[12px] leading-relaxed text-muted-foreground">
             View-only — this provider doesn't support transport control.
           </p>

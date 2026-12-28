@@ -57,14 +57,14 @@ export default function WidgetNextClass(): JSX.Element {
                                                         <div class="flex items-center gap-0.5">
                                                                 <button
                                                                         onClick={() => app.cycleNextClass(-1)}
-                                                                        class="grid place-items-center size-6 rounded-md bg-white/5 text-muted-foreground hover:text-foreground hover:bg-white/10 transition-colors"
+                                                                        class="grid place-items-center size-6 rounded-[8px] bg-white/5 text-muted-foreground hover:text-foreground hover:bg-white/10 transition-colors"
                                                                         aria-label="Previous session"
                                                                 >
                                                                         <ChevronLeft class="size-3" aria-hidden="true" />
                                                                 </button>
                                                                 <button
                                                                         onClick={() => app.cycleNextClass(1)}
-                                                                        class="grid place-items-center size-6 rounded-md bg-white/5 text-muted-foreground hover:text-foreground hover:bg-white/10 transition-colors"
+                                                                        class="grid place-items-center size-6 rounded-[8px] bg-white/5 text-muted-foreground hover:text-foreground hover:bg-white/10 transition-colors"
                                                                         aria-label="Next session"
                                                                 >
                                                                         <ChevronRight class="size-3" aria-hidden="true" />
@@ -98,7 +98,7 @@ export default function WidgetNextClass(): JSX.Element {
                                                                 <button
                                                                         onClick={remind}
                                                                         class={cn(
-                                                                                'rounded-lg px-3 py-1 text-xs font-medium transition-colors',
+                                                                                'rounded-[10px] px-3 py-1 text-xs font-medium transition-colors',
                                                                                 remindedFor() === c().id ? 'bg-white/[0.08] text-foreground' : 'btn-tint-soft'
                                                                         )}
                                                                 >
@@ -110,7 +110,7 @@ export default function WidgetNextClass(): JSX.Element {
                                                                 onClick={() => {
                                                                         app.setTab('learning')
                                                                 }}
-                                                                class="rounded-lg btn-tint-soft px-3 py-1 text-xs font-semibold"
+                                                                class="rounded-[10px] btn-tint-soft px-3 py-1 text-xs font-semibold"
                                                         >
                                                                 Join
                                                         </button>

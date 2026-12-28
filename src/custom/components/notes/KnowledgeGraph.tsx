@@ -312,13 +312,13 @@ export default function KnowledgeGraph(props: KnowledgeGraphProps): JSX.Element 
       <div class="relative z-20 flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-white/[0.08] bg-black/60 backdrop-blur-sm shrink-0">
         <div class="flex items-center gap-2.5 flex-wrap min-w-0">
           <Show when={props.viewBar}>{props.viewBar}</Show>
-          <span class="hidden md:inline font-mono text-[10.5px] tabular text-white/50">
-            {graph().nodes.length} nodes · {graph().edges.length} links ({wikiLinkCount()} [[wiki]])
+          <span class="hidden md:inline text-[11.5px] tabular-nums text-white/50">
+            {graph().nodes.length} nodes · {graph().edges.length} links ({wikiLinkCount()} linked)
           </span>
         </div>
 
         <div class="flex items-center gap-1.5 flex-wrap">
-          <div class="flex items-center gap-1.5 border border-white/[0.1] bg-white/[0.03] rounded-[6px] px-2 py-1">
+          <div class="flex items-center gap-1.5 border border-white/[0.08] bg-white/[0.03] rounded-[10px] px-2.5 py-1">
             <Search class="size-3 text-white/45" aria-hidden="true" />
             <input
               value={search()}
@@ -346,10 +346,10 @@ export default function KnowledgeGraph(props: KnowledgeGraphProps): JSX.Element 
                 }}
                 aria-pressed={f.active() ? 'true' : 'false'}
                 class={cn(
-                  'rounded-[5px] border px-2 py-1 font-mono text-[9.5px] uppercase tracking-[0.06em] transition-colors',
+                  'rounded-[8px] border px-2.5 py-1 text-[11px] font-medium transition-colors',
                   f.active()
                     ? 'bg-white text-neutral-950 border-white font-semibold'
-                    : 'bg-white/[0.03] text-white/55 border-white/[0.1] hover:text-white',
+                    : 'bg-white/[0.03] text-white/60 border-white/[0.08] hover:text-white',
                 )}
               >
                 {f.label}
@@ -362,8 +362,7 @@ export default function KnowledgeGraph(props: KnowledgeGraphProps): JSX.Element 
       {/* Interactive SVG Canvas */}
       <div class="relative flex-1 min-h-0 flex">
         <div
-          class="relative flex-1 min-w-0 min-h-0 overflow-hidden select-none"
-          style="background-image: radial-gradient(rgba(255,255,255,0.08) 1px, transparent 1px); background-size: 26px 26px;"
+          class="relative flex-1 min-w-0 min-h-0 overflow-hidden select-none bg-[oklch(0.11_0_0)]"
         >
           <svg
             ref={(el) => (svgEl = el)}
@@ -493,23 +492,23 @@ export default function KnowledgeGraph(props: KnowledgeGraphProps): JSX.Element 
           </svg>
 
           {/* Bottom-left zoom & legend controls */}
-          <div class="absolute bottom-4 left-4 flex items-center gap-1.5 bg-black/75 border border-white/[0.12] rounded-[8px] px-2 py-1.5 backdrop-blur-sm">
+          <div class="absolute bottom-4 left-4 flex items-center gap-1.5 bg-black/75 border border-white/[0.09] rounded-[12px] px-2.5 py-1.5 backdrop-blur-sm">
             <button
               type="button"
               onClick={() => setZoom((z) => Math.max(0.35, z * 0.85))}
               aria-label="Zoom out"
-              class="grid place-items-center size-6 rounded-[4px] hover:bg-white/10 text-white/80"
+              class="grid place-items-center size-6 rounded-[8px] hover:bg-white/10 text-white/80"
             >
               <Minus class="size-3" aria-hidden="true" />
             </button>
-            <span class="font-mono text-[10px] tabular text-white/65 w-10 text-center">
+            <span class="text-[11px] tabular-nums text-white/70 w-10 text-center">
               {Math.round(zoom() * 100)}%
             </span>
             <button
               type="button"
               onClick={() => setZoom((z) => Math.min(2.8, z * 1.18))}
               aria-label="Zoom in"
-              class="grid place-items-center size-6 rounded-[4px] hover:bg-white/10 text-white/80"
+              class="grid place-items-center size-6 rounded-[8px] hover:bg-white/10 text-white/80"
             >
               <Plus class="size-3" aria-hidden="true" />
             </button>
@@ -523,12 +522,12 @@ export default function KnowledgeGraph(props: KnowledgeGraphProps): JSX.Element 
               }}
               aria-label="Reset graph view"
               title="Reset view & re-center"
-              class="grid place-items-center size-6 rounded-[4px] hover:bg-white/10 text-white/80"
+              class="grid place-items-center size-6 rounded-[8px] hover:bg-white/10 text-white/80"
             >
               <RotateCcw class="size-3" aria-hidden="true" />
             </button>
             <span aria-hidden="true" class="hidden sm:inline-block w-px h-3.5 bg-white/15 mx-1" />
-            <span class="hidden sm:inline-flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.06em] text-white/50 pr-1">
+            <span class="hidden sm:inline-flex items-center gap-2.5 text-[10.5px] font-medium text-white/55 pr-1">
               <span class="inline-flex items-center gap-1"><span class="size-2 rounded-full bg-white" />Subject</span>
               <span class="inline-flex items-center gap-1"><span class="size-2 rounded-full bg-neutral-300" />Note</span>
               <span class="inline-flex items-center gap-1"><span class="size-2 rounded-full border border-white/70" />Tag</span>
@@ -539,16 +538,16 @@ export default function KnowledgeGraph(props: KnowledgeGraphProps): JSX.Element 
         {/* Right Node Inspector Panel (shows when a note node is selected) */}
         <Show when={selectedNote()}>
           {(note) => (
-            <aside class="hidden sm:flex w-[280px] shrink-0 flex-col justify-between border-l border-white/[0.1] bg-black/70 backdrop-blur-sm p-4 overflow-y-auto scroll-thin">
+            <aside class="hidden sm:flex w-[280px] shrink-0 flex-col justify-between border-l border-white/[0.08] bg-black/70 backdrop-blur-sm p-4 overflow-y-auto scroll-thin">
               <div class="space-y-4">
                 <div>
-                  <span class="font-mono text-[9.5px] uppercase tracking-[0.12em] text-white/45">
+                  <span class="text-[11px] font-medium text-white/50">
                     {note().subject}
                   </span>
                   <h3 class="font-heading text-[17px] font-bold tracking-tight text-white mt-0.5 leading-snug">
                     {note().title || 'Untitled note'}
                   </h3>
-                  <p class="font-mono text-[10px] tabular text-white/50 mt-1">
+                  <p class="text-[11px] tabular-nums text-white/50 mt-1">
                     {note().content.trim() ? note().content.trim().split(/\s+/).length : 0} words · {note().tags.length} tags
                   </p>
                 </div>
@@ -559,7 +558,7 @@ export default function KnowledgeGraph(props: KnowledgeGraphProps): JSX.Element 
 
                 <Show when={selectedOutgoing().length > 0}>
                   <div>
-                    <p class="font-mono text-[9px] uppercase tracking-[0.12em] text-white/45 mb-1.5">
+                    <p class="text-[11px] font-medium text-white/50 mb-1.5">
                       Outgoing Links ({selectedOutgoing().length})
                     </p>
                     <div class="flex flex-wrap gap-1">
@@ -573,7 +572,7 @@ export default function KnowledgeGraph(props: KnowledgeGraphProps): JSX.Element 
                               )
                               if (target) props.onOpenNote(target.id, 'ledger')
                             }}
-                            class="rounded-[4px] border border-white/15 bg-white/[0.04] hover:bg-white/12 px-1.5 py-0.5 font-mono text-[9.5px] text-white/80"
+                            class="rounded-[8px] border border-white/[0.08] bg-white/[0.04] hover:bg-white/12 px-2 py-0.5 text-[11px] text-white/80"
                           >
                             ↗ {link}
                           </button>
@@ -585,7 +584,7 @@ export default function KnowledgeGraph(props: KnowledgeGraphProps): JSX.Element 
 
                 <Show when={selectedBacklinks().length > 0}>
                   <div>
-                    <p class="font-mono text-[9px] uppercase tracking-[0.12em] text-white/45 mb-1.5">
+                    <p class="text-[11px] font-medium text-white/50 mb-1.5">
                       Backlinks ({selectedBacklinks().length})
                     </p>
                     <div class="space-y-1">
@@ -594,7 +593,7 @@ export default function KnowledgeGraph(props: KnowledgeGraphProps): JSX.Element 
                           <button
                             type="button"
                             onClick={() => props.onOpenNote(bl.id, 'ledger')}
-                            class="w-full flex items-center justify-between gap-2 text-left rounded-[5px] border border-white/10 bg-white/[0.03] hover:bg-white/10 px-2 py-1.5 text-[11.5px] text-white/85"
+                            class="w-full flex items-center justify-between gap-2 text-left rounded-[8px] border border-white/[0.08] bg-white/[0.03] hover:bg-white/10 px-2.5 py-1.5 text-[11.5px] text-white/85"
                           >
                             <span class="truncate flex items-center gap-1.5">
                               <FileText class="size-3 shrink-0 opacity-60" aria-hidden="true" />
@@ -613,14 +612,14 @@ export default function KnowledgeGraph(props: KnowledgeGraphProps): JSX.Element 
                 <button
                   type="button"
                   onClick={() => props.onOpenNote(note().id, 'ledger')}
-                  class="w-full inline-flex items-center justify-center gap-1.5 rounded-[7px] bg-white text-neutral-950 hover:bg-white/90 px-3 py-2 text-[12px] font-semibold"
+                  class="w-full inline-flex items-center justify-center gap-1.5 rounded-[10px] bg-white text-neutral-950 hover:bg-white/90 px-3 py-2 text-[12px] font-semibold"
                 >
                   Open in Editor <ArrowUpRight class="size-3.5" aria-hidden="true" />
                 </button>
                 <button
                   type="button"
                   onClick={() => props.onOpenNote(note().id, 'book')}
-                  class="w-full inline-flex items-center justify-center gap-1.5 rounded-[7px] border border-white/15 bg-white/[0.04] hover:bg-white/10 px-3 py-2 text-[12px] font-medium text-white/85"
+                  class="w-full inline-flex items-center justify-center gap-1.5 rounded-[10px] border border-white/[0.12] bg-white/[0.04] hover:bg-white/10 px-3 py-2 text-[12px] font-medium text-white/85"
                 >
                   <BookOpen class="size-3.5" aria-hidden="true" /> Open in Book
                 </button>

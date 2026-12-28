@@ -20,7 +20,6 @@
 // ============================================================================
 import { createMemo, Errored, For, Match, Switch } from 'solid-js'
 import type { JSX } from '@solidjs/web'
-import { GlassCard } from '@/components/ui'
 import WidgetContent from '@/components/widgets/WidgetContent'
 import { Puzzle, RefreshCw } from '@/components/icons'
 import { toast } from '@/lib/toast'
@@ -82,7 +81,7 @@ export function PageRenderer(props: PageRendererProps): JSX.Element {
                 const lg = LG_COLS[columns] ?? 'lg:grid-cols-4'
                 const rows = ROW_UNITS[rowUnitPx]
                 if (!rows) console.warn(`[delta:page-renderer] unmapped row unit ${rowUnitPx}px — content-sized rows`)
-                return cn('grid w-full', dense && 'grid-flow-row-dense', mobile, 'sm:grid-cols-2', lg, rows, gap)
+                return cn('grid w-full min-w-0', dense && 'grid-flow-row-dense', mobile, 'sm:grid-cols-2', lg, rows, gap)
         })
 
         // --- Tile chrome ---------------------------------------------------------------
@@ -109,34 +108,34 @@ export function PageRenderer(props: PageRendererProps): JSX.Element {
 
         return (
                 <div class={gridClass()}>
-                        <For each={props.widgets}>
+                        <For each={props.widgets} keyed={(placement) => placement.id}>
                                 {(placement, i) => {
-                                        const status = createMemo(() => widgetStatus(placement.type, props.enabled))
-                                        const manifest = createMemo(() => manifestFor(placement.type))
+                                        const status = createMemo(() => widgetStatus(placement().type, props.enabled))
+                                        const manifest = createMemo(() => manifestFor(placement().type))
                                         return (
-                                                <GlassCard
-                                                        class={cn('group relative overflow-hidden p-5 card-edge-hover', spanClassFor(placement))}
-                                                        style={tileStyle(placement, i())}
+                                                <div
+                                                        class={cn('group relative min-w-0 min-h-0 overflow-hidden rounded-[14px] bg-transparent border border-white/[0.08] p-5 card-edge-hover', spanClassFor(placement()))}
+                                                        style={tileStyle(placement(), i())}
                                                 >
                                                         {/* overflow-hidden mirrors the glass-card contract: a widget that
                                                              outgrows its tile clips INSIDE its own card, never the grid. */}
-                                                        {props.customize?.(placement, i())}
+                                                        {props.customize?.(placement(), i())}
                                                         <Switch
                                                                 fallback={
                                                                         /* Unknown widget type (missing package / typo): honest, quiet. */
                                                                         <div class="flex h-full items-center gap-2.5 text-muted-foreground">
-                                                                                <span class="grid place-items-center size-8 rounded-lg border border-dashed border-white/15">
+                                                                                <span class="grid place-items-center size-8 rounded-[10px] border border-dashed border-white/[0.12]">
                                                                                         <Puzzle class="size-3.5" aria-hidden="true" />
                                                                                 </span>
                                                                                 <p class="text-[12px] leading-relaxed">
-                                                                                        Unknown widget <span class="font-mono text-foreground/70">{placement.type}</span> — its
+                                                                                        Unknown widget <span class="font-mono text-foreground/70">{placement().type}</span> — its
                                                                                         package is not installed.
                                                                                 </p>
                                                                         </div>
                                                                 }
                                                         >
                                                                 <Match when={status() === 'ok'}>
-                                                                        <div class="h-full">
+                                                                        <div class="h-full min-h-0 min-w-0">
                                                                                 {/* Error isolation (spec §19): one widget throwing renders a
                                                                                      retry tile instead of unmounting the whole board. */}
                                                                                 <Errored
@@ -146,7 +145,7 @@ export function PageRenderer(props: PageRendererProps): JSX.Element {
                                                                                                         role="alert"
                                                                                                 >
                                                                                                         <p class="text-[13px] font-medium">
-                                                                                                                {manifest()?.name ?? placement.type} hit a snag
+                                                                                                                {manifest()?.name ?? placement().type} hit a snag
                                                                                                         </p>
                                                                                                         <p class="text-[12px] leading-relaxed text-muted-foreground">
                                                                                                                 {errorMessage(error())}
@@ -154,14 +153,14 @@ export function PageRenderer(props: PageRendererProps): JSX.Element {
                                                                                                         <button
                                                                                                                 type="button"
                                                                                                                 onClick={reset}
-                                                                                                                class="mt-1 flex items-center gap-1.5 rounded-[7px] btn-surface-cta px-3 py-1.5 text-[12px] font-medium"
+                                                                                                                class="mt-1 flex items-center gap-1.5 rounded-[10px] btn-surface-cta px-3 py-1.5 text-[12px] font-medium"
                                                                                                         >
                                                                                                                 <RefreshCw class="size-3" aria-hidden="true" /> Try again
                                                                                                         </button>
                                                                                                 </div>
                                                                                         )}
                                                                                 >
-                                                                                        <WidgetContent type={placement.type} />
+                                                                                        <WidgetContent type={placement().type} />
                                                                                 </Errored>
                                                                         </div>
                                                                 </Match>
@@ -170,7 +169,7 @@ export function PageRenderer(props: PageRendererProps): JSX.Element {
                                                                                 /* Owning package disabled (Settings → Packages): quiet, labeled,
                                                                                      one click away from re-enabling. */
                                                                                 <div class="flex h-full flex-col items-start justify-center gap-2.5">
-                                                                                        <span class="grid place-items-center size-9 rounded-xl bg-white/[0.05] text-muted-foreground ring-1 ring-white/[0.07]">
+                                                                                        <span class="grid place-items-center size-9 rounded-[10px] bg-white/[0.05] text-muted-foreground border border-white/[0.08]">
                                                                                                 <Puzzle class="size-4" aria-hidden="true" />
                                                                                         </span>
                                                                                         <div>
@@ -182,7 +181,7 @@ export function PageRenderer(props: PageRendererProps): JSX.Element {
                                                                                         <button
                                                                                                 type="button"
                                                                                                 onClick={() => enablePackage(m().package)}
-                                                                                                class="mt-1 rounded-[7px] btn-surface-cta px-3 py-1.5 text-[12px] font-medium"
+                                                                                                class="mt-1 rounded-[10px] btn-surface-cta px-3 py-1.5 text-[12px] font-medium"
                                                                                         >
                                                                                                 Enable in Settings
                                                                                         </button>
@@ -190,7 +189,7 @@ export function PageRenderer(props: PageRendererProps): JSX.Element {
                                                                         )}
                                                                 </Match>
                                                         </Switch>
-                                                </GlassCard>
+                                                </div>
                                         )
                                 }}
                         </For>

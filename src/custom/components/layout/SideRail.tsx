@@ -138,10 +138,10 @@ export function DesktopSideRail(): JSX.Element {
             aria-haspopup="menu"
             title="Quick create"
             class={cn(
-              'grid place-items-center size-9 rounded-[9px] transition-all duration-150 active:scale-95',
+              'grid place-items-center size-9 rounded-[10px] transition-all duration-150 active:scale-95',
               quickOpen()
                 ? 'btn-tint-solid'
-                : 'bg-white/[0.06] hover:bg-white/[0.12] text-foreground ring-1 ring-inset ring-white/[0.11]',
+                : 'bg-white/[0.06] hover:bg-white/[0.12] text-foreground border border-white/[0.09]',
             )}
           >
             <Show when={quickOpen()} fallback={<Pencil class="size-[15px]" aria-hidden="true" />}>
@@ -159,7 +159,7 @@ export function DesktopSideRail(): JSX.Element {
             <div
               role="menu"
               aria-label="Quick study actions"
-              class="absolute left-[calc(100%+12px)] top-0 z-[75] w-64 glass-strong rounded-[12px] elev-3 p-1.5"
+              class="absolute left-[calc(100%+12px)] top-0 z-[75] w-64 glass-strong rounded-[14px] elev-3 p-1.5"
             >
               <p class="px-2.5 pt-1.5 pb-1.5 kicker">
                 Quick Actions
@@ -174,9 +174,9 @@ export function DesktopSideRail(): JSX.Element {
                       setQuickOpen(false)
                       action.run()
                     }}
-                    class="w-full flex items-center gap-2.5 rounded-[8px] px-2 py-2 text-left text-foreground/90 hover:bg-white/[0.075] hover:text-white transition-colors duration-150"
+                    class="w-full flex items-center gap-2.5 rounded-[10px] px-2 py-2 text-left text-foreground/90 hover:bg-white/[0.075] hover:text-white transition-colors duration-150"
                   >
-                    <span class="grid place-items-center size-7 rounded-[6px] bg-white/[0.06] text-foreground/85 shrink-0">
+                    <span class="grid place-items-center size-7 rounded-[8px] bg-white/[0.06] text-foreground/85 shrink-0">
                       <action.icon class="size-3.5" aria-hidden="true" />
                     </span>
                     <span class="min-w-0 flex-1">
@@ -249,15 +249,18 @@ export function DesktopSideRail(): JSX.Element {
 export function MobileTopBar(): JSX.Element {
   const profileName = createMemo(() => app.profile.name)
   const onProfile = createMemo(() => app.activeTab === 'profile')
-  const pageTitle = createMemo(() => TAB_LABELS[app.activeTab] ?? 'Project Delta')
+  const pageTitle = createMemo(() => {
+    if (app.activeTab === 'learning' && app.libraryView === 'doubts') return 'Doubts'
+    return TAB_LABELS[app.activeTab] ?? 'Project Delta'
+  })
 
   return (
-    <header class="lg:hidden shrink-0 h-12 px-3.5 border-b border-white/[0.08] bg-[oklch(0.115_0_0/0.96)] backdrop-blur-md flex items-center justify-between gap-3">
+    <header class="lg:hidden shrink-0 h-12 px-4 border-b border-white/[0.08] bg-background/95 backdrop-blur-md flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5 min-w-0">
         <a
           href={resolve(pathForTab('home'))}
           aria-label="Project Delta — go to Quest Hub"
-          class="grid place-items-center size-7 rounded-[7px] shrink-0 transition-transform active:scale-95"
+          class="grid place-items-center size-7 rounded-[10px] shrink-0 transition-transform active:scale-95"
         >
           <DeltaLogo class="size-5.5" />
         </a>
@@ -277,7 +280,7 @@ export function MobileTopBar(): JSX.Element {
           aria-current={onProfile() ? 'page' : undefined}
           class={cn(
             'rounded-full transition-all shrink-0',
-            onProfile() && 'ring-2 ring-primary ring-offset-2 ring-offset-background',
+            onProfile() && 'ring-2 ring-[var(--tint-ring)] ring-offset-2 ring-offset-background',
           )}
         >
           <Avatar name={profileName()} size={28} />
@@ -287,7 +290,7 @@ export function MobileTopBar(): JSX.Element {
   )
 }
 
-const MOBILE_NAV_ITEMS: { id: TabId; label: string; icon: IconComponent }[] = [
+const MOBILE_ITEMS: { id: TabId; label: string; icon: IconComponent }[] = [
   ...RAIL_ITEMS,
   { id: 'focus', label: 'Focus', icon: Timer },
 ]
@@ -296,32 +299,25 @@ export function MobileBottomNav(): JSX.Element {
   return (
     <nav
       aria-label="Mobile navigation"
-      class="lg:hidden shrink-0 border-t border-white/[0.08] bg-[oklch(0.112_0_0/0.97)] backdrop-blur-md px-1 pt-0 pb-[max(0.25rem,env(safe-area-inset-bottom))] flex items-stretch justify-around"
+      class="lg:hidden shrink-0 border-t border-white/[0.08] bg-background/95 backdrop-blur-md px-1 pt-0 pb-[max(0.25rem,env(safe-area-inset-bottom))] flex items-stretch justify-around"
     >
-      <For each={MOBILE_NAV_ITEMS}>
+      <For each={MOBILE_ITEMS}>
         {(item) => {
           const active = () =>
             item.id === 'focus'
-              ? app.activeTab === 'focus' || (app.activeTab === 'home' && app.dashboardView === 'focus')
-              : app.activeTab === item.id && app.dashboardView !== 'focus'
+              ? app.activeTab === 'home' && app.dashboardView === 'focus'
+              : item.id === 'home'
+                ? app.activeTab === 'home' && app.dashboardView !== 'focus'
+                : app.activeTab === item.id
           return (
             <a
               href={resolve(pathForTab(item.id))}
               aria-current={active() ? 'page' : undefined}
               onClick={() => {
-                if (!active()) {
-                  playActionTick(app.soundEnabled)
-                  try {
-                    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-                      navigator.vibrate(6)
-                    }
-                  } catch {
-                    /* vibrate unsupported */
-                  }
-                }
+                if (!active()) playActionTick(app.soundEnabled)
               }}
               class={cn(
-                'relative flex-1 flex flex-col items-center justify-center gap-0.5 pt-2 pb-1 text-[10px] sm:text-[10.5px] font-medium transition-all duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.92] whitespace-nowrap',
+                'relative flex-1 flex flex-col items-center justify-center gap-0.5 pt-2 pb-1 text-[10.5px] font-medium transition-all duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.92] whitespace-nowrap',
                 active() ? 'text-foreground font-semibold' : 'text-muted-foreground hover:text-foreground',
               )}
               style={active() ? 'color: var(--tint-signal)' : undefined}
@@ -329,7 +325,7 @@ export function MobileBottomNav(): JSX.Element {
               <Show when={active()}>
                 <span
                   aria-hidden="true"
-                  class="nav-snap-x absolute top-0 left-1/2 -translate-x-1/2 h-[2px] w-7 rounded-b-[2px]"
+                  class="nav-snap-x absolute top-0 left-1/2 -translate-x-1/2 h-[2px] w-7 rounded-full"
                   style="background: var(--tint-signal)"
                 />
               </Show>

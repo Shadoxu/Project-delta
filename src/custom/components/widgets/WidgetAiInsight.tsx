@@ -39,9 +39,9 @@ export default function WidgetAiInsight(): JSX.Element {
 
         return (
                 <div class="flex flex-col h-full min-h-0">
-                        <div class="flex items-center justify-between pb-2.5 border-b border-white/[0.05]">
+                        <div class="flex items-center justify-between pb-2.5 border-b border-white/[0.07]">
                                 <span class="flex items-center gap-2 text-[12.5px] font-medium text-muted-foreground">
-                                        <span class="grid size-6 place-items-center rounded-md btn-tint-soft">
+                                        <span class="grid size-6 place-items-center rounded-[8px] btn-tint-soft">
                                                 <Sparkles class="size-3" aria-hidden="true" />
                                         </span>
                                         AI Insights
@@ -50,7 +50,7 @@ export default function WidgetAiInsight(): JSX.Element {
                                         onClick={() => setI(i() + 1)}
                                         disabled={insightIds().length === 0}
                                         title={insightIds().length === 0 ? 'No data yet' : 'Next insight'}
-                                        class="flex items-center gap-1.5 rounded-lg bg-white/[0.05] ring-1 ring-inset ring-white/[0.08] px-2.5 py-1 text-[12px] font-medium transition-colors hover:bg-white/[0.1] disabled:opacity-40"
+                                        class="flex items-center gap-1.5 rounded-[10px] btn-surface-cta px-2.5 py-1 text-[12px] font-medium disabled:opacity-40"
                                 >
                                         <Sparkles class="size-3" aria-hidden="true" /> Ask AI
                                 </button>
@@ -72,9 +72,9 @@ export default function WidgetAiInsight(): JSX.Element {
                                                                                                                 <Show when={primary() === 'bestday' && pb().bestDay} keyed>
                                                                                                                         {(bd) => (
                                                                                                                                 <>
-                                                                                                                                        <span class="font-semibold text-white">{d().activeDays} active days</span>
+                                                                                                                                        <span class="font-semibold text-foreground">{d().activeDays} active days</span>
                                                                                                                                         {' '}this month — best day{' '}
-                                                                                                                                        <span class="font-semibold text-white">{bd.hours}h</span>
+                                                                                                                                        <span class="font-semibold text-foreground">{bd.hours}h</span>
                                                                                                                                         {' '}on {dayShort(bd.date)}.
                                                                                                                                 </>
                                                                                                                         )}
@@ -83,7 +83,7 @@ export default function WidgetAiInsight(): JSX.Element {
                                                                                                 >
                                                                                                         {(b) => (
                                                                                                                 <>
-                                                                                                                        <span class="font-semibold text-white">{b().subject}</span>
+                                                                                                                        <span class="font-semibold text-foreground">{b().subject}</span>
                                                                                                                         {' '}accuracy moved{' '}
                                                                                                                         <span class="font-semibold" style={`color: ${b().delta > 0 ? GOOD : BAD}`}>
                                                                                                                                 {b().delta > 0 ? '↑' : '↓'} {Math.abs(Math.round(b().delta * 10) / 10)} pts
@@ -92,7 +92,7 @@ export default function WidgetAiInsight(): JSX.Element {
                                                                                                                         {worst() && worst() !== b() && worst()!.delta < 0 ? (
                                                                                                                                 <>
                                                                                                                                         {' — keep an eye on '}
-                                                                                                                                        <span class="font-semibold text-white">{worst()!.subject}</span>.
+                                                                                                                                        <span class="font-semibold text-foreground">{worst()!.subject}</span>.
                                                                                                                                 </>
                                                                                                                         ) : (
                                                                                                                                 '.'
@@ -108,7 +108,7 @@ export default function WidgetAiInsight(): JSX.Element {
                                                                                                         {pct()! > 0 ? '↑' : '↓'} {Math.abs(pct()!)}%
                                                                                                 </span>
                                                                                                 {' '}this month —{' '}
-                                                                                                <span class="font-semibold text-white">{hours()}h</span>
+                                                                                                <span class="font-semibold text-foreground">{hours()}h</span>
                                                                                                 {' '}vs {prevHours()}h the month before.
                                                                                         </>
                                                                                 </Show>
@@ -129,9 +129,9 @@ export default function WidgetAiInsight(): JSX.Element {
                                                                                                                 <Show when={s === 'bestday' && pb().bestDay} keyed>
                                                                                                                         {(bd) => (
                                                                                                                                 <>
-                                                                                                                                        <span class="font-semibold text-white">{d().activeDays} active days</span>
+                                                                                                                                        <span class="font-semibold text-foreground">{d().activeDays} active days</span>
                                                                                                                                         {' '}this month — best day{' '}
-                                                                                                                                        <span class="font-semibold text-white">{bd.hours}h</span>
+                                                                                                                                        <span class="font-semibold text-foreground">{bd.hours}h</span>
                                                                                                                                         {' '}on {dayShort(bd.date)}.
                                                                                                                                 </>
                                                                                                                         )}
@@ -140,7 +140,7 @@ export default function WidgetAiInsight(): JSX.Element {
                                                                                                 >
                                                                                                         {(b) => (
                                                                                                                 <>
-                                                                                                                        <span class="font-semibold text-white">{b().subject}</span>
+                                                                                                                        <span class="font-semibold text-foreground">{b().subject}</span>
                                                                                                                         {' '}accuracy moved{' '}
                                                                                                                         <span class="font-semibold" style={`color: ${b().delta > 0 ? GOOD : BAD}`}>
                                                                                                                                 {b().delta > 0 ? '↑' : '↓'} {Math.abs(Math.round(b().delta * 10) / 10)} pts
@@ -149,7 +149,7 @@ export default function WidgetAiInsight(): JSX.Element {
                                                                                                                         {worst() && worst() !== b() && worst()!.delta < 0 ? (
                                                                                                                                 <>
                                                                                                                                         {' — keep an eye on '}
-                                                                                                                                        <span class="font-semibold text-white">{worst()!.subject}</span>.
+                                                                                                                                        <span class="font-semibold text-foreground">{worst()!.subject}</span>.
                                                                                                                                 </>
                                                                                                                         ) : (
                                                                                                                                 '.'
@@ -165,7 +165,7 @@ export default function WidgetAiInsight(): JSX.Element {
                                                                                                         {pct()! > 0 ? '↑' : '↓'} {Math.abs(pct()!)}%
                                                                                                 </span>
                                                                                                 {' '}this month —{' '}
-                                                                                                <span class="font-semibold text-white">{hours()}h</span>
+                                                                                                <span class="font-semibold text-foreground">{hours()}h</span>
                                                                                                 {' '}vs {prevHours()}h the month before.
                                                                                         </>
                                                                                 </Show>

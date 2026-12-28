@@ -102,7 +102,7 @@ function KpiCard(props: { icon: IconComponent; label: string; value: number | st
                         </span>
                         <div class="mt-2.5 flex items-baseline gap-1">
                                 <span class="font-heading text-[28px] sm:text-[32px] font-bold tracking-[-0.025em] tabular leading-none">{props.value}</span>
-                                <Show when={props.value !== '—'}><span class="font-mono text-[13px] text-muted-foreground">{props.suffix}</span></Show>
+                                <Show when={props.value !== '—'}><span class="text-[13px] font-medium text-muted-foreground tabular-nums">{props.suffix}</span></Show>
                         </div>
                 </div>
         )
@@ -137,7 +137,7 @@ function DeltaCard(props: {
                                 fallback={
                                         <>
                                                 <p class="mt-2.5 font-heading text-[28px] sm:text-[32px] font-bold leading-none text-muted-foreground">—</p>
-                                                <p class="font-mono text-[11px] text-muted-foreground mt-2">no data yet</p>
+                                                <p class="text-[11px] text-muted-foreground mt-2">no data yet</p>
                                         </>
                                 }
                         >
@@ -145,7 +145,7 @@ function DeltaCard(props: {
                                         <span class="font-heading text-[28px] sm:text-[32px] font-bold tracking-[-0.025em] tabular leading-none">{props.value}</span>
                                         <span
                                                 class={cn(
-                                                        'flex items-center gap-0.5 font-mono text-[11px] font-medium tabular-nums',
+                                                        'flex items-center gap-0.5 text-[11px] font-medium tabular-nums',
                                                         flat()
                                                                 ? 'text-muted-foreground'
                                                                 : up()
@@ -161,7 +161,7 @@ function DeltaCard(props: {
                                                 {flat() ? '±0' : props.format(props.delta)}
                                         </span>
                                 </div>
-                                <p class="font-mono text-[11px] text-muted-foreground mt-2 truncate" title={props.prev}>{props.prev}</p>
+                                <p class="text-[11px] text-muted-foreground mt-2 truncate tabular-nums" title={props.prev}>{props.prev}</p>
                         </Show>
                 </div>
         )
@@ -169,10 +169,10 @@ function DeltaCard(props: {
 
 function PbTile(props: { title: string; value: string; sub: string }): JSX.Element {
         return (
-                <div class="p-4">
+                <div class="bg-[oklch(0.132_0_0)] p-4">
                         <p class="kicker">{props.title}</p>
                         <p class="font-heading text-[22px] font-bold tracking-[-0.02em] tabular mt-1.5 leading-none">{props.value}</p>
-                        <p class="font-mono text-[11px] text-muted-foreground mt-1.5 truncate" title={props.sub}>{props.sub}</p>
+                        <p class="text-[11px] text-muted-foreground mt-1.5 truncate tabular-nums" title={props.sub}>{props.sub}</p>
                 </div>
         )
 }
@@ -348,8 +348,7 @@ export default function AnalyticsPage(props?: { embedded?: boolean; horizontal?:
                         <Show
                                 when={!loading()}
                                 fallback={
-                                        /* V0 — pre-hydration skeleton: pulse placeholders shaped like V1–V12.
-                                            Offline-with-cache never lands here (persisted arrays render fully). */
+                                        /* V0 — pre-hydration skeleton */
                                         <div class="flex flex-col gap-4" role="status" aria-busy="true">
                                                 <span class="sr-only">Loading your analytics</span>
                                                 <div class="h-[88px] rounded-[14px] bg-white/5 animate-pulse"></div>
@@ -379,7 +378,7 @@ export default function AnalyticsPage(props?: { embedded?: boolean; horizontal?:
                                         <div class={cn(props?.horizontal ? 'shrink-0 w-[min(92vw,760px)] snap-start flex flex-col justify-center gap-4' : 'contents')}>
                                         {/* ===================== V1 — lifetime KPI row ===================== */}
                                         <GlassCard class={cn('relative z-20 overflow-visible', ANIM)}>
-                                                <div class="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-white/[0.075] [&>*:nth-child(odd)]:border-r [&>*:nth-child(odd)]:border-white/[0.075] lg:[&>*:nth-child(odd)]:border-r-0 lg:[&>*:nth-child(n+3)]:border-t-0 [&>*:nth-child(-n+2)]:border-t-0">
+                                                <div class="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-white/[0.08] [&>*:nth-child(odd)]:border-r [&>*:nth-child(odd)]:border-white/[0.08] lg:[&>*:nth-child(odd)]:border-r-0 lg:[&>*:nth-child(n+3)]:border-t-0 [&>*:nth-child(-n+2)]:border-t-0">
                                                         <KpiCard icon={Clock} label="Watched Hours" scope="watched" value={kpi().hours} suffix="h" tone="text-primary" aria={`Watched video hours all time: ${kpi().hours} hours`} />
                                                         <KpiCard icon={Flame} label="Current Streak" value={kpi().streak} suffix="d" tone="text-primary" aria={`Current streak: ${kpi().streak} days`} />
                                                         <KpiCard icon={Target} label="Avg Test Score" value={history().length ? kpi().avg : '—'} suffix="%" tone="text-foreground/80" aria={history().length ? `Average test score: ${kpi().avg} percent across ${history().length} tests` : 'Average test score: no tests yet'} />
@@ -391,20 +390,20 @@ export default function AnalyticsPage(props?: { embedded?: boolean; horizontal?:
                                         <GlassCard class={cn('p-5', ANIM)} style="animation-delay: 40ms">
                                                 <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
                                                         <p class="font-heading text-[14px] font-semibold tracking-tight flex items-center gap-2"><CalendarDays class="size-4 text-primary" aria-hidden="true" /> Study Consistency</p>
-                                                        <span class="font-mono text-[11px] text-muted-foreground">Last 15 weeks · hover a day</span>
+                                                        <span class="text-[11.5px] text-muted-foreground">Last 15 weeks · hover a day</span>
                                                 </div>
                                                 <div class="flex flex-col lg:flex-row lg:items-center gap-6 xl:gap-8">
                                                         <div class="min-w-0 shrink-0">
                                                                 <div class="overflow-x-auto scroll-none pb-1">
                                                                         <StudyHeatmap size="lg" />
                                                                 </div>
-                                                                <div class="flex items-center gap-1.5 mt-3 font-mono text-[10.5px] text-muted-foreground flex-wrap">
+                                                                <div class="flex items-center gap-1.5 mt-3 text-[11px] text-muted-foreground flex-wrap">
                                                                         Less
-                                                                        <span class="size-[11px] rounded-[2px] bg-white/[0.05]" aria-hidden="true"></span>
-                                                                        <span class="size-[11px] rounded-[2px]" style="background: color-mix(in oklch, var(--tint-signal) 24%, transparent)" aria-hidden="true"></span>
-                                                                        <span class="size-[11px] rounded-[2px]" style="background: color-mix(in oklch, var(--tint-signal) 46%, transparent)" aria-hidden="true"></span>
-                                                                        <span class="size-[11px] rounded-[2px]" style="background: color-mix(in oklch, var(--tint-signal) 70%, transparent)" aria-hidden="true"></span>
-                                                                        <span class="size-[11px] rounded-[2px]" style="background: color-mix(in oklch, var(--tint-signal) 94%, transparent)" aria-hidden="true"></span>
+                                                                        <span class="size-[11px] rounded-[3px] bg-white/[0.05]" aria-hidden="true"></span>
+                                                                        <span class="size-[11px] rounded-[3px]" style="background: color-mix(in oklch, var(--tint-signal) 24%, transparent)" aria-hidden="true"></span>
+                                                                        <span class="size-[11px] rounded-[3px]" style="background: color-mix(in oklch, var(--tint-signal) 46%, transparent)" aria-hidden="true"></span>
+                                                                        <span class="size-[11px] rounded-[3px]" style="background: color-mix(in oklch, var(--tint-signal) 70%, transparent)" aria-hidden="true"></span>
+                                                                        <span class="size-[11px] rounded-[3px]" style="background: color-mix(in oklch, var(--tint-signal) 94%, transparent)" aria-hidden="true"></span>
                                                                         More
                                                                         {/* U4: the shared grid is role="img" — speak the headline numbers */}
                                                                         <span class="sr-only">
@@ -412,23 +411,23 @@ export default function AnalyticsPage(props?: { embedded?: boolean; horizontal?:
                                                                         </span>
                                                                 </div>
                                                         </div>
-                                                        <div class="flex-1 min-w-0 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4 gap-x-6 gap-y-5 pt-4 border-t border-white/[0.08] lg:pt-0 lg:border-t-0 lg:border-l lg:pl-7">
+                                                        <div class="flex-1 min-w-0 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4 gap-x-6 gap-y-5 pt-4 border-t border-white/[0.08] lg:pt-0 lg:border-t-0 lg:border-l lg:border-white/[0.08] lg:pl-7">
                                                                 <div>
                                                                         <p class="kicker">Active days</p>
                                                                         <p class="font-heading text-2xl font-bold tracking-[-0.02em] tabular mt-1.5 leading-none">{pb().activeDays105}</p>
-                                                                        <p class="font-mono text-[11px] text-muted-foreground mt-1.5 tabular">of {studyHeatmap().length || 105} days</p>
+                                                                        <p class="text-[11px] text-muted-foreground mt-1.5 tabular">of {studyHeatmap().length || 105} days</p>
                                                                 </div>
                                                                 <div>
                                                                         <p class="kicker">Longest streak</p>
                                                                         <p class="font-heading text-2xl font-bold tracking-[-0.02em] tabular mt-1.5 leading-none">{pb().longestRun}d</p>
-                                                                        <p class="font-mono text-[11px] text-muted-foreground mt-1.5 tabular">
+                                                                        <p class="text-[11px] text-muted-foreground mt-1.5 tabular">
                                                                                 {Math.round((pb().activeDays105 / Math.max(1, studyHeatmap().length || 105)) * 100)}% consistency
                                                                         </p>
                                                                 </div>
                                                                 <div>
                                                                         <p class="kicker">Best day</p>
                                                                         <p class="font-heading text-2xl font-bold tracking-[-0.02em] tabular mt-1.5 leading-none">{pb().bestDay ? `${pb().bestDay!.hours}h` : '—'}</p>
-                                                                        <p class="font-mono text-[11px] text-muted-foreground mt-1.5 truncate">{pb().bestDay?.date ?? 'no logs yet'}</p>
+                                                                        <p class="text-[11px] text-muted-foreground mt-1.5 truncate tabular-nums">{pb().bestDay?.date ?? 'no logs yet'}</p>
                                                                 </div>
                                                                 <div>
                                                                         <p class="kicker flex items-center gap-1.5 whitespace-nowrap">
@@ -436,7 +435,7 @@ export default function AnalyticsPage(props?: { embedded?: boolean; horizontal?:
                                                                                 <StudyScopeHint scope="15w" side="top" align="right" />
                                                                         </p>
                                                                         <p class="font-heading text-2xl font-bold tracking-[-0.02em] tabular mt-1.5 leading-none">{pb().totalHours}h</p>
-                                                                        <p class="font-mono text-[11px] text-muted-foreground mt-1.5 tabular">{Math.round(weekAvg() * 10) / 10}h weekly avg</p>
+                                                                        <p class="text-[11px] text-muted-foreground mt-1.5 tabular">{Math.round(weekAvg() * 10) / 10}h weekly avg</p>
                                                                 </div>
                                                         </div>
                                                 </div>
@@ -456,7 +455,7 @@ export default function AnalyticsPage(props?: { embedded?: boolean; horizontal?:
                                                 <GlassCard class="p-5 lg:col-span-2">
                                                         <div class="flex items-center justify-between mb-3 gap-2">
                                                                 <p class="font-heading text-[14px] font-semibold tracking-tight flex items-center gap-2"><Activity class="size-4 text-primary" aria-hidden="true" /> Daily Study Hours</p>
-                                                                <span class="flex items-center gap-2 font-mono text-[11px] text-muted-foreground">
+                                                                <span class="flex items-center gap-2 text-[11.5px] text-muted-foreground">
                                                                         <span>Logged daily</span>
                                                                         <StudyScopeHint scope="30d" side="bottom" align="right" />
                                                                 </span>
@@ -483,8 +482,8 @@ export default function AnalyticsPage(props?: { embedded?: boolean; horizontal?:
                                                         <div class="flex flex-wrap gap-x-3 gap-y-1.5 mt-2">
                                                                 <For each={subjectBars()}>
                                                                         {(s) => (
-                                                                                <span class="flex items-center gap-1.5 font-mono text-[11px] text-muted-foreground tabular">
-                                                                                        <span class="size-2 rounded-[1.5px] shrink-0" style={`background: ${s.fill}`} aria-hidden="true"></span> {s.subject} {s.value}%
+                                                                                <span class="flex items-center gap-1.5 text-[11px] text-muted-foreground tabular">
+                                                                                        <span class="size-2 rounded-[3px] shrink-0" style={`background: ${s.fill}`} aria-hidden="true"></span> {s.subject} {s.value}%
                                                                                 </span>
                                                                         )}
                                                                 </For>
@@ -505,7 +504,7 @@ export default function AnalyticsPage(props?: { embedded?: boolean; horizontal?:
                                                 <GlassCard class="p-5">
                                                         <div class="flex items-center justify-between mb-3 gap-2">
                                                                 <p class="font-heading text-[14px] font-semibold tracking-tight flex items-center gap-2"><TrendingUp class="size-4 text-primary" aria-hidden="true" /> Test Score Trend</p>
-                                                                <span class="font-mono text-[11px] text-muted-foreground">Recent attempts</span>
+                                                                <span class="text-[11.5px] text-muted-foreground">Recent attempts</span>
                                                         </div>
                                                         <div class="h-52">
                                                                 <Show
@@ -530,10 +529,10 @@ export default function AnalyticsPage(props?: { embedded?: boolean; horizontal?:
                                                                                 return (
                                                                                         <div class="flex items-center gap-3">
                                                                                                 <span class="w-28 text-[12.5px] text-muted-foreground truncate">{s.name}</span>
-                                                                                                <span class="flex-1 h-1.5 rounded-[2px] bg-white/[0.06] overflow-hidden" aria-hidden="true">
-                                                                                                        <span class="block h-full rounded-[2px] transition-all" style={`width: ${v()}%; background: ${s.color}`}></span>
+                                                                                                                                <span class="flex-1 h-1.5 rounded-full bg-white/[0.06] overflow-hidden" aria-hidden="true">
+                                                                                                        <span class="block h-full rounded-full transition-all" style={`width: ${v()}%; background: ${s.color}`}></span>
                                                                                                 </span>
-                                                                                                <span class="w-10 text-right font-mono text-[11.5px] tabular">{v()}%</span>
+                                                                                                <span class="w-10 text-right text-[11.5px] font-medium tabular">{v()}%</span>
                                                                                         </div>
                                                                                 )
                                                                         }}
@@ -555,7 +554,7 @@ export default function AnalyticsPage(props?: { embedded?: boolean; horizontal?:
                                                         </p>
                                                 </div>
                                                 <div class="flex items-center gap-2 flex-wrap">
-                                                        <div class="inline-flex items-center gap-0.5 rounded-[8px] border border-white/[0.08] bg-white/[0.025] p-0.5" role="group" aria-label="Comparison period">
+                                                        <div class="inline-flex items-center gap-0.5 rounded-[10px] border border-white/[0.08] bg-white/[0.025] p-0.5" role="group" aria-label="Comparison period">
                                                                 <For each={PERIODS}>
                                                                         {(p) => {
                                                                                 const active = () => period() === p.id
@@ -565,7 +564,7 @@ export default function AnalyticsPage(props?: { embedded?: boolean; horizontal?:
                                                                                                 onClick={() => { setPeriod(p.id) }}
                                                                                                 aria-pressed={active() ? 'true' : 'false'}
                                                                                                 class={cn(
-                                                                                                        'rounded-[6px] px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap',
+                                                                                                        'rounded-[8px] px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap',
                                                                                                         active() ? 'font-semibold' : 'text-muted-foreground hover:text-foreground',
                                                                                                         focusRing,
                                                                                                 )}
@@ -580,7 +579,7 @@ export default function AnalyticsPage(props?: { embedded?: boolean; horizontal?:
                                                         {/* U2 — export the self-comparison report (syllabus CSV pattern) */}
                                                         <button
                                                                 onClick={exportReport}
-                                                                class={cn('btn-surface-cta flex items-center gap-2 rounded-[7px] px-3 py-2 text-xs font-medium whitespace-nowrap', focusRing)}
+                                                                class={cn('btn-surface-cta flex items-center gap-2 rounded-[10px] px-3 py-2 text-xs font-medium whitespace-nowrap', focusRing)}
                                                                 aria-label="Export your You versus You report as CSV"
                                                         >
                                                                 <Download class="size-3.5" aria-hidden="true" /> Export CSV
@@ -590,7 +589,7 @@ export default function AnalyticsPage(props?: { embedded?: boolean; horizontal?:
 
                                         {/* ============ V2 — period deltas: this window vs YOUR last ======= */}
                                         <GlassCard class={cn('relative z-10 overflow-visible', ANIM)} style="animation-delay: 140ms">
-                                                <div class="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-white/[0.075] [&>*:nth-child(odd)]:border-r [&>*:nth-child(odd)]:border-white/[0.075] lg:[&>*:nth-child(odd)]:border-r-0 lg:[&>*:nth-child(n+3)]:border-t-0 [&>*:nth-child(-n+2)]:border-t-0">
+                                                <div class="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-white/[0.08] [&>*:nth-child(odd)]:border-r [&>*:nth-child(odd)]:border-white/[0.08] lg:[&>*:nth-child(odd)]:border-r-0 lg:[&>*:nth-child(n+3)]:border-t-0 [&>*:nth-child(-n+2)]:border-t-0">
                                                 <DeltaCard
                                                         icon={Clock}
                                                         label="Study time"
@@ -656,7 +655,7 @@ export default function AnalyticsPage(props?: { embedded?: boolean; horizontal?:
                                                                 <p class="font-heading text-[14px] font-semibold tracking-tight flex items-center gap-2">
                                                                         <CalendarDays class="size-4 text-primary" aria-hidden="true" /> Your last {weeks().length} week{weeks().length === 1 ? '' : 's'}
                                                                 </p>
-                                                                <span class="font-mono text-[11px] text-muted-foreground">dashed = {Math.round(weekAvg() * 10) / 10}h weekly avg</span>
+                                                                <span class="text-[11.5px] text-muted-foreground tabular-nums">dashed = {Math.round(weekAvg() * 10) / 10}h weekly avg</span>
                                                         </div>
                                                         <Show
                                                                 when={weeks().length === 0}
@@ -687,7 +686,7 @@ export default function AnalyticsPage(props?: { embedded?: boolean; horizontal?:
                                                 <GlassCard class="p-5">
                                                         <div class="flex items-center justify-between mb-3 flex-wrap gap-2">
                                                                 <p class="font-heading text-[14px] font-semibold tracking-tight flex items-center gap-2"><Flame class="size-4 text-primary" aria-hidden="true" /> Subject momentum</p>
-                                                                <span class="font-mono text-[11px] text-muted-foreground">last 3 vs prior 3</span>
+                                                                <span class="text-[11.5px] text-muted-foreground">last 3 vs prior 3</span>
                                                         </div>
                                                         <Show
                                                                 when={momentum().length === 0}
@@ -697,13 +696,13 @@ export default function AnalyticsPage(props?: { embedded?: boolean; horizontal?:
                                                                                         {(m) => (
                                                                                                 <div class="flex items-center gap-3">
                                                                                                         <span class="w-20 text-[12.5px] text-muted-foreground truncate">{m.subject}</span>
-                                                                                                        <span class="flex-1 h-1.5 rounded-[2px] bg-white/[0.06] overflow-hidden" aria-hidden="true">
-                                                                                                                <span class="block h-full rounded-[2px] transition-all" style={`width: ${Math.min(100, m.recent ?? 0)}%; background: ${SUBJECTS().find((s) => s.name === m.subject)?.color ?? 'var(--tint-signal)'}`}></span>
+                                                                                                        <span class="flex-1 h-1.5 rounded-full bg-white/[0.06] overflow-hidden" aria-hidden="true">
+                                                                                                                <span class="block h-full rounded-full transition-all" style={`width: ${Math.min(100, m.recent ?? 0)}%; background: ${SUBJECTS().find((s) => s.name === m.subject)?.color ?? 'var(--tint-signal)'}`}></span>
                                                                                                         </span>
-                                                                                                        <span class="w-10 text-right font-mono text-[11.5px] tabular">{m.recent !== null ? `${Math.round(m.recent)}%` : '—'}</span>
+                                                                                                        <span class="w-10 text-right text-[11.5px] font-medium tabular">{m.recent !== null ? `${Math.round(m.recent)}%` : '—'}</span>
                                                                                                         <span
                                                                                                                 class={cn(
-                                                                                                                        'w-12 text-right font-mono text-[11px] tabular flex items-center gap-0.5 justify-end',
+                                                                                                                        'w-12 text-right text-[11px] font-medium tabular flex items-center gap-0.5 justify-end',
                                                                                                                         m.delta > 0.05 ? 'text-foreground' : m.delta < -0.05 ? 'text-muted-foreground' : 'text-muted-foreground/70'
                                                                                                                 )}
                                                                                                                 title={m.before !== null ? `was ${Math.round(m.before)}%` : undefined}
@@ -741,13 +740,13 @@ export default function AnalyticsPage(props?: { embedded?: boolean; horizontal?:
                                                                 <p class="font-heading text-[14px] font-semibold tracking-tight flex items-center gap-2">
                                                                         <UserRound class="size-4 text-primary" aria-hidden="true" /> Every test vs your past self
                                                                 </p>
-                                                                <span class="font-mono text-[11px] text-muted-foreground">delta vs prior avg · PB = best</span>
+                                                                <span class="text-[11.5px] text-muted-foreground">delta vs prior avg · PB = best</span>
                                                         </div>
                                                         <Show
                                                                 when={comparisons().length === 0}
                                                                 fallback={
                                                                         /* U4: real list semantics; rows are non-interactive by design */
-                                                                        <ul class="max-h-72 overflow-y-auto scroll-area divide-y divide-white/[0.065] border-t border-white/[0.075] -mx-5 px-5">
+                                                                        <ul class="max-h-72 overflow-y-auto scroll-area divide-y divide-white/[0.07] border-t border-white/[0.08] -mx-5 px-5">
                                                                                 <For each={comparisons()}>
                                                                                         {(c) => (
                                                                                                 <li
@@ -759,7 +758,7 @@ export default function AnalyticsPage(props?: { embedded?: boolean; horizontal?:
                                                                                                 >
                                                                                                         <span
                                                                                                                 class={cn(
-                                                                                                                        'grid place-items-center size-9 rounded-[7px] shrink-0 font-mono text-[11.5px] tabular font-medium',
+                                                                                                                        'grid place-items-center size-9 rounded-[10px] shrink-0 text-[11.5px] tabular font-medium',
                                                                                                                         c.isPB ? 'btn-tint-soft font-semibold' : 'bg-white/[0.04] border border-white/[0.08] text-white/85'
                                                                                                                 )}
                                                                                                                 title={c.isPB ? 'Personal best at the time' : undefined}
@@ -770,23 +769,23 @@ export default function AnalyticsPage(props?: { embedded?: boolean; horizontal?:
                                                                                                                 <p class="text-[13.5px] font-medium truncate flex items-center gap-1.5">
                                                                                                                         {c.name}
                                                                                                                         <Show when={c.isPB}>
-                                                                                                                                <span class="inline-flex items-center gap-1 font-mono text-[10.5px] font-semibold uppercase tracking-[0.06em] text-primary shrink-0">
+                                                                                                                                <span class="inline-flex items-center gap-1 text-[10.5px] font-semibold text-primary shrink-0">
                                                                                                                                         <Trophy class="size-3" aria-hidden="true" /> PB
                                                                                                                                 </span>
                                                                                                                         </Show>
                                                                                                                 </p>
-                                                                                                                <p class="font-mono text-[11px] text-muted-foreground mt-0.5 truncate">
+                                                                                                                <p class="text-[11px] text-muted-foreground mt-0.5 truncate tabular-nums">
                                                                                                                         {c.subject} · {c.score}/{c.total} · {dayLabel(c.daysAgo)}
                                                                                                                         {c.prevAvg !== null && <> · avg {Math.round(c.prevAvg)}%</>}
                                                                                                                 </p>
                                                                                                         </div>
                                                                                                         <Show
                                                                                                                 when={c.delta !== null}
-                                                                                                                fallback={<span class="font-mono text-[11px] text-muted-foreground shrink-0">first</span>}
+                                                                                                                fallback={<span class="text-[11px] text-muted-foreground shrink-0">first</span>}
                                                                                                         >
                                                                                                                 <span
                                                                                                                         class={cn(
-                                                                                                                                'flex items-center gap-0.5 font-mono text-[11.5px] font-medium tabular shrink-0',
+                                                                                                                                'flex items-center gap-0.5 text-[11.5px] font-medium tabular shrink-0',
                                                                                                                                 c.delta! > 0.05 ? 'text-foreground' : c.delta! < -0.05 ? 'text-muted-foreground' : 'text-muted-foreground/70'
                                                                                                                         )}
                                                                                                                 >
@@ -810,10 +809,10 @@ export default function AnalyticsPage(props?: { embedded?: boolean; horizontal?:
                                                 <GlassCard class="p-5 flex flex-col overflow-hidden">
                                                         <div class="flex items-center justify-between flex-wrap gap-2">
                                                                 <p class="font-heading text-[14px] font-semibold tracking-tight flex items-center gap-2"><Trophy class="size-4 text-primary" aria-hidden="true" /> Personal bests</p>
-                                                                <span class="font-mono text-[11px] text-muted-foreground">yours alone</span>
+                                                                <span class="text-[11.5px] text-muted-foreground">yours alone</span>
                                                         </div>
-                                                        <div class="-mx-5 mt-3.5 overflow-hidden border-y border-white/[0.075] bg-white/[0.014]">
-                                                                <div class="grid grid-cols-2 -mb-px -mr-px [&>*]:border-b [&>*]:border-r [&>*]:border-white/[0.075]">
+                                                        <div class="-mx-5 mt-3.5 overflow-hidden border-y border-white/[0.08] bg-white/[0.075]">
+                                                                <div class="grid grid-cols-2 gap-px">
                                                                         <PbTile
                                                                                 title="Best test"
                                                                                 value={pb().bestTest ? `${Math.round(pb().bestTest!.pct)}%` : '—'}
@@ -826,10 +825,10 @@ export default function AnalyticsPage(props?: { embedded?: boolean; horizontal?:
                                                         </div>
                                                         <div class="pt-3.5 mt-auto flex items-center gap-2">
                                                                 <Flame class="size-3.5 text-primary shrink-0" aria-hidden="true" />
-                                                                <p class="text-[12px] text-muted-foreground leading-relaxed">
-                                                                        15W logged: <span class="font-mono text-[11.5px] text-foreground font-medium tabular">{pb().totalHours}h</span> ·{' '}
-                                                                        All-time watched: <span class="font-mono text-[11.5px] text-foreground font-medium tabular">{totalHours()}h</span> ·{' '}
-                                                                        <span class="font-mono text-[11.5px] text-foreground font-medium tabular">{app.points.toLocaleString()}</span> XP.
+                                                                <p class="text-[12px] text-muted-foreground leading-relaxed tabular-nums">
+                                                                        15W logged: <span class="text-[12px] text-foreground font-medium">{pb().totalHours}h</span> ·{' '}
+                                                                        All-time watched: <span class="text-[12px] text-foreground font-medium">{totalHours()}h</span> ·{' '}
+                                                                        <span class="text-[12px] text-foreground font-medium">{app.points.toLocaleString()}</span> XP.
                                                                 </p>
                                                         </div>
                                                 </GlassCard>

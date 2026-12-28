@@ -77,7 +77,7 @@ export function XpCelebrationLayer(): JSX.Element {
       >
         <For each={bursts()} keyed={(b) => b.id}>
           {(b) => (
-            <div class="glass-focal rounded-xl px-3.5 py-2 flex items-center gap-2 text-[13px] animate-[xpBurstFloat_1.85s_cubic-bezier(0.16,1,0.3,1)_forwards]">
+            <div class="glass-focal rounded-[12px] px-3.5 py-2 flex items-center gap-2 text-[13px] animate-[xpBurstFloat_1.85s_cubic-bezier(0.16,1,0.3,1)_forwards]">
               <Zap class="size-4 text-primary shrink-0" aria-hidden="true" />
               <span class="font-semibold text-foreground tabular-nums">
                 +{b().amount.toLocaleString()} XP
@@ -92,8 +92,8 @@ export function XpCelebrationLayer(): JSX.Element {
 
         <Show when={banner()} keyed>
           {(b) => (
-            <div class="pointer-events-auto glass-focal rounded-2xl px-4 py-3 flex items-center gap-3 w-full animate-[xpBannerEnter_0.28s_cubic-bezier(0.16,1,0.3,1)_both]">
-              <span class="grid place-items-center size-9 rounded-xl bg-white/[0.08] text-primary shrink-0">
+            <div class="pointer-events-auto glass-focal rounded-[14px] px-4 py-3 flex items-center gap-3 w-full animate-[xpBannerEnter_0.28s_cubic-bezier(0.16,1,0.3,1)_both]">
+              <span class="grid place-items-center size-9 rounded-[10px] bg-white/[0.08] text-primary shrink-0">
                 <Show
                   when={b.kind === 'level'}
                   fallback={<Milestone class="size-4.5" aria-hidden="true" />}
@@ -109,7 +109,7 @@ export function XpCelebrationLayer(): JSX.Element {
                 type="button"
                 onClick={() => setBanner(null)}
                 aria-label="Dismiss celebration"
-                class="grid place-items-center size-7 rounded-lg text-muted-foreground hover:text-foreground hover:bg-white/[0.08] transition-colors shrink-0"
+                class="grid place-items-center size-7 rounded-[8px] text-muted-foreground hover:text-foreground hover:bg-white/[0.08] transition-colors shrink-0"
               >
                 <X class="size-3.5" aria-hidden="true" />
               </button>

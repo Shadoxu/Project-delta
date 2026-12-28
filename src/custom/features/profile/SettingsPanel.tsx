@@ -460,7 +460,7 @@ export default function SettingsPanel(): JSX.Element {
         // has no snippets); call sites and classes are unchanged.
         function SectionTitle(props: { Ic: typeof Bell; title: string; iconClass?: string; kicker?: string }): JSX.Element {
                 return (
-                        <div class="mb-3 pb-3 border-b border-white/[0.075]">
+                        <div class="mb-3 pb-3 border-b border-white/[0.08]">
                                 <Show when={props.kicker}>
                                         <p class="kicker mb-1">{props.kicker}</p>
                                 </Show>
@@ -481,8 +481,8 @@ export default function SettingsPanel(): JSX.Element {
                         <div class="flex items-center gap-3 py-3">
                                 <span
                                         class={cn(
-                                                'grid place-items-center size-8 rounded-[7px] border shrink-0 transition-colors',
-                                                enabled() ? 'bg-white/[0.07] border-white/[0.14]' : 'bg-white/[0.02] border-white/[0.075] opacity-45'
+                                                'grid place-items-center size-8 rounded-[8px] border shrink-0 transition-colors',
+                                                enabled() ? 'bg-white/[0.07] border-white/[0.12]' : 'bg-white/[0.02] border-white/[0.07] opacity-45'
                                         )}
                                 >
                                         <Show when={meta().icon} keyed>
@@ -493,7 +493,7 @@ export default function SettingsPanel(): JSX.Element {
                                         <p class="text-[13.5px] font-medium text-foreground/95 truncate">
                                                 {meta().label}
                                                 <Show when={noCollapse()}>
-                                                        <span class="ml-2 rounded-md bg-white/[0.08] px-1.5 py-px text-[11px] font-medium text-white/75 align-middle">
+                                                        <span class="ml-2 rounded-[8px] bg-white/[0.08] px-1.5 py-px text-[11px] font-medium text-white/75 align-middle">
                                                                 expanded
                                                         </span>
                                                 </Show>
@@ -519,7 +519,7 @@ export default function SettingsPanel(): JSX.Element {
                                         aria-label={`Never group ${meta().label.toLowerCase()} notifications`}
                                         title={noCollapse() ? 'Grouping off — always expanded' : 'Groups consecutive items (spam guard)'}
                                         class={cn(
-                                                'grid place-items-center size-7 rounded-[7px] border shrink-0 transition-colors',
+                                                'grid place-items-center size-7 rounded-[8px] border shrink-0 transition-colors',
                                                 noCollapse()
                                                         ? 'bg-white/15 border-white/30 text-white'
                                                         : 'bg-white/[0.03] border-border text-muted-foreground hover:text-foreground hover:bg-white/10',
@@ -546,7 +546,7 @@ export default function SettingsPanel(): JSX.Element {
                         right at the top of the settings column. */}
                         <div class="sticky top-2 z-20 h-0 -mb-4 flex justify-end pointer-events-none overflow-visible">
                                 <Show when={savedFlash()}>
-                                        <span class="self-start inline-flex items-center gap-1.5 rounded-[6px] glass-strong border border-white/[0.16] px-2.5 py-1 font-mono text-[11px] text-white mr-2"><Check class="size-3.5" /> Saved</span>
+                                        <span class="self-start inline-flex items-center gap-1.5 rounded-[10px] glass-strong border border-white/[0.12] px-2.5 py-1 text-[11.5px] font-medium text-white mr-2"><Check class="size-3.5" /> Saved</span>
                                 </Show>
                         </div>
 
@@ -581,7 +581,7 @@ export default function SettingsPanel(): JSX.Element {
                                                                         e.currentTarget.value = String(clamped)
                                                                         flash()
                                                                 }}
-                                                                class="w-24 rounded-[7px] bg-white/[0.03] border border-white/[0.1] px-3 py-1.5 font-mono text-[13px] tabular-nums text-right outline-none focus:border-white/30"
+                                                                class="w-24 rounded-[10px] bg-white/[0.03] border border-white/[0.08] px-3 py-1.5 font-mono text-[13px] tabular-nums text-right outline-none focus:border-white/30"
                                                         />
                                                         <span class="text-xs text-muted-foreground">hrs / day</span>
                                                 </div>
@@ -601,7 +601,7 @@ export default function SettingsPanel(): JSX.Element {
                                                                 appStore.getState().setCountdown(clean, appStore.getState().customCountdownDate)
                                                                 flash()
                                                         }}
-                                                        class="w-44 rounded-[7px] bg-white/[0.03] border border-white/[0.1] px-3 py-1.5 text-[13px] outline-none focus:border-white/30"
+                                                        class="w-44 rounded-[10px] bg-white/[0.03] border border-white/[0.08] px-3 py-1.5 text-[13px] outline-none focus:border-white/30"
                                                 />
                                         </Row>
                                         <Row label="Target exam date" hint="Used for the countdown widget">
@@ -610,7 +610,7 @@ export default function SettingsPanel(): JSX.Element {
                                                         value={app.customCountdownDate}
                                                         onChange={onCountdownDate}
                                                         aria-invalid={countdownError() !== '' ? 'true' : 'false'}
-                                                        class="flex items-center gap-2 font-mono text-[12.5px] rounded-[7px] bg-white/[0.03] border border-white/[0.1] px-3 py-1.5 outline-none focus:border-white/30 [color-scheme:dark]"
+                                                        class="flex items-center gap-2 font-mono text-[12.5px] rounded-[10px] bg-white/[0.03] border border-white/[0.08] px-3 py-1.5 outline-none focus:border-white/30 [color-scheme:dark]"
                                                 />
                                         </Row>
                                         <Show when={countdownError()}>
@@ -625,7 +625,7 @@ export default function SettingsPanel(): JSX.Element {
                         <GlassCard data-guide="settings-notifications" class="p-5 shrink-0">
                                 <SectionTitle Ic={Bell} title="Notifications" />
                                 <div class="flex flex-wrap items-center gap-2 mb-2.5">
-                                        <span class={cn('font-mono text-[11px] px-2.5 py-1 rounded-[6px] border', allMuted() ? 'bg-white/10 border-white/25 text-white' : 'bg-white/[0.025] border-white/[0.08] text-muted-foreground')}>
+                                        <span class={cn('text-[11.5px] font-medium px-2.5 py-1 rounded-[8px] border', allMuted() ? 'bg-white/10 border-white/25 text-white' : 'bg-white/[0.025] border-white/[0.08] text-muted-foreground')}>
                                                 {allMuted() ? 'All muted' : mutedCount() === 0 ? 'All kinds allowed' : `${mutedCount()} kind${mutedCount() === 1 ? '' : 's'} muted`}
                                         </span>
                                         <div class="ml-auto flex items-center gap-1.5">
@@ -635,7 +635,7 @@ export default function SettingsPanel(): JSX.Element {
                                                                 toast('All notification kinds allowed')
                                                                 flash()
                                                         }}
-                                                        class="btn-surface-cta rounded-[7px] px-3 py-1.5 text-xs"
+                                                        class="btn-surface-cta rounded-[10px] px-3 py-1.5 text-xs"
                                                 >
                                                         Allow all
                                                 </button>
@@ -645,13 +645,13 @@ export default function SettingsPanel(): JSX.Element {
                                                                 toast('All notification kinds muted', { description: 'New events will no longer reach the inbox.' })
                                                                 flash()
                                                         }}
-                                                        class="btn-surface-cta rounded-[7px] px-3 py-1.5 text-xs"
+                                                        class="btn-surface-cta rounded-[10px] px-3 py-1.5 text-xs"
                                                 >
                                                         Mute all
                                                 </button>
                                                 <button
                                                         onClick={() => sendTestNotification()}
-                                                        class="rounded-[7px] btn-tint-soft px-3 py-1.5 text-xs font-medium"
+                                                        class="rounded-[10px] btn-tint-soft px-3 py-1.5 text-xs font-medium"
                                                 >
                                                         Send test
                                                 </button>
@@ -728,7 +728,7 @@ export default function SettingsPanel(): JSX.Element {
                                                 />
                                         </Row>
                                         <div class="py-3">
-                                                <div class="rounded-[8px] border border-white/[0.07] bg-white/[0.02] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+                                                <div class="rounded-[12px] border border-white/[0.08] bg-white/[0.02] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3">
                                                         <span class="kicker">Live numeral sample</span>
                                                         <div class="flex flex-wrap items-center gap-4 text-[13px] font-medium text-foreground">
                                                                 <span class="font-mono tabular">124.5h</span>
@@ -741,7 +741,7 @@ export default function SettingsPanel(): JSX.Element {
                                         <div class="py-3.5">
                                                 <div class="flex items-center justify-between mb-2">
                                                         <label class="text-[13.5px] font-medium text-foreground/95" for="ui-scale">UI scale</label>
-                                                        <span class="font-mono text-[12px] tabular text-primary">{app.uiScale}%</span>
+                                                        <span class="text-[12px] font-medium tabular-nums text-primary">{app.uiScale}%</span>
                                                 </div>
                                                 <input
                                                         id="ui-scale"
@@ -756,7 +756,7 @@ export default function SettingsPanel(): JSX.Element {
                                                         class="w-full accent-primary"
                                                 />
                                                 <div class="flex items-center justify-between gap-2 mt-2 flex-wrap">
-                                                        <span class="font-mono text-[11px] text-muted-foreground">{MIN_UI_SCALE}%–{MAX_UI_SCALE}%</span>
+                                                        <span class="text-[11px] tabular-nums text-muted-foreground">{MIN_UI_SCALE}%–{MAX_UI_SCALE}%</span>
                                                         <div class="flex items-center gap-1.5">
                                                                 <For each={UI_SCALE_PRESETS}>
                                                                         {(p) => (
@@ -768,9 +768,9 @@ export default function SettingsPanel(): JSX.Element {
                                                                                         }}
                                                                                         aria-pressed={app.uiScale === p.value ? 'true' : 'false'}
                                                                                         class={cn(
-                                                                                                'rounded-[6px] border px-2 py-0.5 font-mono text-[10.5px] tabular transition-colors',
+                                                                                                'rounded-[8px] border px-2 py-0.5 text-[11px] font-medium tabular-nums transition-colors',
                                                                                                 app.uiScale === p.value
-                                                                                                        ? 'bg-white/[0.13] border-white/[0.28] text-foreground'
+                                                                                                        ? 'bg-white/[0.13] border-white/[0.26] text-foreground'
                                                                                                         : 'bg-white/[0.02] border-white/[0.08] text-muted-foreground hover:text-foreground hover:bg-white/[0.06]',
                                                                                         )}
                                                                                 >
@@ -791,7 +791,7 @@ export default function SettingsPanel(): JSX.Element {
                                                                 flash()
                                                                 toast('Appearance reset', { description: 'Scale, density, tint and motion are back to defaults.' })
                                                         }}
-                                                        class="btn-surface-cta flex items-center gap-2 rounded-[7px] px-3 py-1.5 text-[12.5px] font-medium"
+                                                        class="btn-surface-cta flex items-center gap-2 rounded-[10px] px-3 py-1.5 text-[12.5px] font-medium"
                                                 >
                                                         <RotateCcw class="size-3.5" /> Reset
                                                 </button>
@@ -809,7 +809,7 @@ export default function SettingsPanel(): JSX.Element {
 								<div class="flex items-center gap-2 flex-wrap mb-4">
 										<button
 												onClick={() => setPickerOpen(true)}
-												class="flex items-center gap-1.5 rounded-lg btn-tint-solid px-3.5 py-2 text-xs font-medium"
+												class="flex items-center gap-1.5 rounded-[10px] btn-tint-solid px-3.5 py-2 text-xs font-medium"
 										>
 												<Plus class="size-3.5" aria-hidden="true" /> Add widget
 										</button>
@@ -817,7 +817,7 @@ export default function SettingsPanel(): JSX.Element {
 												onClick={() => { app.setGridMode(!app.gridMode); flash() }}
 												aria-pressed={app.gridMode ? 'true' : 'false'}
 												class={cn(
-														'flex items-center gap-1.5 rounded-lg bg-white/[0.05] ring-1 ring-inset ring-white/[0.08] px-3.5 py-2 text-xs hover:bg-white/[0.1] transition-colors',
+														'flex items-center gap-1.5 rounded-[10px] bg-white/[0.05] border border-white/[0.08] px-3.5 py-2 text-xs hover:bg-white/[0.1] transition-colors',
 														app.gridMode && 'btn-tint-soft'
 												)}
 										>
@@ -837,14 +837,14 @@ export default function SettingsPanel(): JSX.Element {
 																}
 														})
 												}}
-												class="flex items-center gap-1.5 rounded-lg bg-white/[0.05] ring-1 ring-inset ring-white/[0.08] px-3.5 py-2 text-xs hover:bg-white/[0.1] transition-colors ml-auto"
+												class="flex items-center gap-1.5 rounded-[10px] bg-white/[0.05] border border-white/[0.08] px-3.5 py-2 text-xs hover:bg-white/[0.1] transition-colors ml-auto"
 										>
 												<RotateCcw class="size-3.5" aria-hidden="true" /> Reset layout
 										</button>
 								</div>
 								<div class="space-y-2">
 										<p class="kicker">Active dashboard tiles ({app.widgets.length})</p>
-										<div class="rounded-[10px] border border-white/[0.075] bg-white/[0.014] overflow-hidden divide-y divide-white/[0.06] max-h-60 overflow-y-auto scroll-thin">
+										<div class="rounded-[14px] border border-white/[0.08] bg-white/[0.014] overflow-hidden divide-y divide-white/[0.07] max-h-60 overflow-y-auto scroll-thin">
 												<For each={app.widgets}>
 														{(w) => (
 																<div class="flex items-center justify-between gap-2 px-3.5 py-2.5">
@@ -858,7 +858,7 @@ export default function SettingsPanel(): JSX.Element {
 																						toast('Widget removed', { description: WIDGET_REGISTRY[w.type]?.title ?? w.type })
 																						flash()
 																				}}
-																				class="grid size-7 place-items-center rounded-[7px] bg-white/[0.04] text-muted-foreground hover:bg-white/12 hover:text-foreground transition-colors shrink-0"
+																				class="grid size-7 place-items-center rounded-[8px] bg-white/[0.04] text-muted-foreground hover:bg-white/12 hover:text-foreground transition-colors shrink-0"
 																				aria-label={`Remove ${WIDGET_REGISTRY[w.type]?.title ?? w.type}`}
 																		>
 																				<X class="size-3.5" />
@@ -894,7 +894,7 @@ export default function SettingsPanel(): JSX.Element {
 																						setPickerOpen(false)
 																						flash()
 																				}}
-																				class="rounded-xl border border-border bg-white/5 p-3 text-left hover:bg-white/10 hover:border-primary/40 transition-colors"
+																				class="rounded-[10px] border border-white/[0.08] bg-white/[0.03] p-3 text-left hover:bg-white/[0.08] hover:border-white/[0.18] transition-colors"
 																		>
 																				<p class="text-[13px] font-medium truncate">{def.title}</p>
 																				<p class="text-[12px] text-muted-foreground mt-0.5">Click to add</p>
@@ -920,7 +920,7 @@ export default function SettingsPanel(): JSX.Element {
                                         >
                                                 <span
                                                         class={cn(
-                                                                'font-mono text-[11px] px-2.5 py-1 rounded-[6px] border shrink-0',
+                                                                'text-[11.5px] font-medium px-2.5 py-1 rounded-[8px] border shrink-0',
                                                                 installed() ? 'btn-tint-soft border-transparent' : 'bg-white/[0.025] border-white/[0.08] text-muted-foreground'
                                                         )}
                                                 >
@@ -955,19 +955,19 @@ export default function SettingsPanel(): JSX.Element {
                                                                                 }
                                                                                 flash()
                                                                         }}
-                                                                        class="flex items-center gap-2 rounded-lg btn-tint-solid px-4 py-2 text-sm font-medium"
+                                                                        class="flex items-center gap-2 rounded-[10px] btn-tint-solid px-4 py-2 text-sm font-medium"
                                                                 >
                                                                         <Download class="size-4" /> Install
                                                                 </button>
                                                         </Show>
                                                 }>
-                                                        <span class="grid place-items-center size-8 rounded-lg btn-tint-soft shrink-0">
+                                                        <span class="grid place-items-center size-8 rounded-[10px] btn-tint-soft shrink-0">
                                                                 <Check class="size-4" />
                                                         </span>
                                                 </Show>
                                         </Row>
                                         <Row label="Works offline" hint="The app shell and your local data — notes, scores, streak — open with no network.">
-                                                <span class="grid place-items-center size-8 rounded-lg bg-white/[0.03] border border-border text-muted-foreground shrink-0">
+                                                <span class="grid place-items-center size-8 rounded-[10px] bg-white/[0.03] border border-border text-muted-foreground shrink-0">
                                                         <Wifi class="size-4" />
                                                 </span>
                                         </Row>
@@ -988,13 +988,13 @@ export default function SettingsPanel(): JSX.Element {
                                                                         appStore.getState().resetOnboardingHints()
                                                                         appStore.getState().setTab('home')
                                                                 }}
-                                                                class="btn-surface-cta flex items-center gap-1.5 rounded-[7px] px-3 py-1.5 text-[12.5px] font-medium shrink-0"
+                                                                class="btn-surface-cta flex items-center gap-1.5 rounded-[10px] px-3 py-1.5 text-[12.5px] font-medium shrink-0"
                                                         >
                                                                 Replay Tips
                                                         </button>
                                                         <button
                                                                 onClick={() => appStore.getState().openOnboarding(0)}
-                                                                class="btn-surface-cta flex items-center gap-2 rounded-[7px] px-3 py-1.5 text-[12.5px] font-medium shrink-0"
+                                                                class="btn-surface-cta flex items-center gap-2 rounded-[10px] px-3 py-1.5 text-[12.5px] font-medium shrink-0"
                                                         >
                                                                 <Sparkles class="size-3.5 text-primary" /> Setup
                                                         </button>
@@ -1004,7 +1004,7 @@ export default function SettingsPanel(): JSX.Element {
                                         <Row label="Customize dashboard" hint="Add widgets, drag, resize & arrange your dashboard layout">
                                                 <button
                                                         onClick={() => appStore.getState().setTab('playground')}
-                                                        class="flex items-center gap-2 rounded-[7px] btn-tint-solid px-3 py-1.5 text-[12.5px] font-medium shrink-0"
+                                                        class="flex items-center gap-2 rounded-[10px] btn-tint-solid px-3 py-1.5 text-[12.5px] font-medium shrink-0"
                                                 >
                                                         <Sparkles class="size-3.5" /> Customize
                                                 </button>
@@ -1012,7 +1012,7 @@ export default function SettingsPanel(): JSX.Element {
                                         <Row label="Reset widget layout" hint="Restore the default home dashboard arrangement">
                                                 <button
                                                         onClick={() => askResetWidgets()}
-                                                        class="btn-surface-cta flex items-center gap-2 rounded-[7px] px-3 py-1.5 text-[12.5px] font-medium shrink-0"
+                                                        class="btn-surface-cta flex items-center gap-2 rounded-[10px] px-3 py-1.5 text-[12.5px] font-medium shrink-0"
                                                 >
                                                         <RotateCcw class="size-3.5" /> Reset Layout
                                                 </button>
@@ -1027,11 +1027,11 @@ export default function SettingsPanel(): JSX.Element {
                         {/* Data — export / import full local state */}
                         <GlassCard class="p-5 shrink-0">
                                 <SectionTitle Ic={Database} title="Data" />
-                                <div class="divide-y divide-white/[0.06]">
+                                <div class="divide-y divide-white/[0.08]">
                                         <Row label="Export backup" hint="Download every note, score, point and preference as a JSON file">
                                                 <button
                                                         onClick={() => exportBackup()}
-                                                        class="btn-surface-cta flex items-center gap-2 rounded-[7px] px-3 py-1.5 text-[12.5px] font-medium shrink-0"
+                                                        class="btn-surface-cta flex items-center gap-2 rounded-[10px] px-3 py-1.5 text-[12.5px] font-medium shrink-0"
                                                 >
                                                         <Download class="size-3.5" /> Export
                                                 </button>
@@ -1039,7 +1039,7 @@ export default function SettingsPanel(): JSX.Element {
                                         <Row label="Import backup" hint="Restore from a previously exported Project Delta JSON file">
                                                 <button
                                                         onClick={() => fileRef?.click()}
-                                                        class="btn-surface-cta flex items-center gap-2 rounded-[7px] px-3 py-1.5 text-[12.5px] font-medium shrink-0"
+                                                        class="btn-surface-cta flex items-center gap-2 rounded-[10px] px-3 py-1.5 text-[12.5px] font-medium shrink-0"
                                                 >
                                                         <Upload class="size-3.5" /> Import
                                                 </button>
@@ -1058,7 +1058,7 @@ export default function SettingsPanel(): JSX.Element {
                                 >
                                         <span
                                                 class={cn(
-                                                        'inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[12px]',
+                                                        'inline-flex items-center gap-1.5 rounded-[8px] border px-2.5 py-1 text-[12px]',
                                                         'bg-white/[0.04] border-border text-muted-foreground'
                                                 )}
                                         >
@@ -1084,7 +1084,7 @@ export default function SettingsPanel(): JSX.Element {
                                         <button
                                                 onClick={() => saveSnapshotToCloud('default')}
                                                 disabled={cloudState() === 'busy'}
-                                                class="flex items-center gap-2 rounded-lg btn-tint-soft px-3.5 py-2 text-sm font-medium disabled:opacity-40 disabled:pointer-events-none"
+                                                class="flex items-center gap-2 rounded-[10px] btn-tint-soft px-3.5 py-2 text-sm font-medium disabled:opacity-40 disabled:pointer-events-none"
                                         >
                                                 <CloudUpload class="size-4" /> Save now
                                         </button>
@@ -1126,13 +1126,13 @@ export default function SettingsPanel(): JSX.Element {
                                                         maxlength={40}
                                                         placeholder="slot name"
                                                         aria-label="New cloud slot name"
-                                                        class="w-36 sm:w-44 rounded-lg bg-white/5 border border-border px-3 py-2 text-sm outline-none placeholder:text-muted-foreground/70 focus:border-white/25 focus:bg-white/[0.07] transition-colors"
+                                                        class="w-36 sm:w-44 rounded-[10px] bg-white/5 border border-border px-3 py-2 text-sm outline-none placeholder:text-muted-foreground/70 focus:border-white/25 focus:bg-white/[0.07] transition-colors"
                                                 />
                                                 <button
                                                         onClick={() => saveAsNewSlot()}
                                                         disabled={cloudState() === 'busy'}
                                                         aria-label="Save snapshot as a new named slot"
-                                                        class="grid place-items-center size-9 rounded-lg bg-white/[0.05] ring-1 ring-inset ring-white/[0.08] text-foreground hover:bg-white/[0.1] disabled:opacity-40 disabled:pointer-events-none transition-colors"
+                                                        class="grid place-items-center size-9 rounded-[10px] bg-white/[0.05] ring-1 ring-inset ring-white/[0.08] text-foreground hover:bg-white/[0.1] disabled:opacity-40 disabled:pointer-events-none transition-colors"
                                                 >
                                                         <CloudUpload class="size-4" />
                                                 </button>
@@ -1141,13 +1141,13 @@ export default function SettingsPanel(): JSX.Element {
                                 </div>
 
                                 {/* Slot list — every stored snapshot with one-tap load / delete */}
-                                <div class="mt-3 rounded-[10px] border border-white/[0.075] overflow-hidden bg-white/[0.014]">
-                                        <div class="flex items-center justify-between px-3.5 py-2 border-b border-white/[0.065]">
+                                <div class="mt-3 rounded-[14px] border border-white/[0.08] overflow-hidden bg-white/[0.014]">
+                                        <div class="flex items-center justify-between px-3.5 py-2 border-b border-white/[0.08]">
                                                 <p class="kicker">Saved snapshots</p>
                                                 <button
                                                         onClick={() => void refreshCloudSlots()}
                                                         aria-label="Refresh slot index"
-                                                        class="grid place-items-center size-6 rounded-[6px] text-muted-foreground hover:text-foreground hover:bg-white/10 transition-colors"
+                                                        class="grid place-items-center size-6 rounded-[8px] text-muted-foreground hover:text-foreground hover:bg-white/10 transition-colors"
                                                 >
                                                         <RefreshCw class="size-3" />
                                                 </button>
@@ -1173,18 +1173,18 @@ export default function SettingsPanel(): JSX.Element {
                                                                                                         <p class="text-sm font-medium truncate flex items-center gap-1.5">
                                                                                                                 {s.slot}
                                                                                                                 <Show when={s.slot === 'default'}>
-                                                                                                                        <span class="shrink-0 rounded-[5px] bg-white/10 border border-white/15 px-1.5 py-px font-mono text-[10px] uppercase tracking-[0.06em] text-white/75">
+                                                                                                                         <span class="shrink-0 rounded-[7px] bg-white/10 border border-white/[0.09] px-1.5 py-px text-[10.5px] font-medium text-white/75">
                                                                                                                                 main
                                                                                                                         </span>
                                                                                                                 </Show>
                                                                                                                 <Show when={s.slot === 'auto'}>
-                                                                                                                        <span class="shrink-0 inline-flex items-center gap-1 rounded-[5px] bg-white/10 border border-white/15 px-1.5 py-px font-mono text-[10px] uppercase tracking-[0.06em] text-white/75">
+                                                                                                                        <span class="shrink-0 inline-flex items-center gap-1 rounded-[7px] bg-white/10 border border-white/[0.09] px-1.5 py-px text-[10.5px] font-medium text-white/75">
                                                                                                                                 <span class="size-1 rounded-full bg-primary animate-pulse"></span>
                                                                                                                                 auto
                                                                                                                         </span>
                                                                                                                 </Show>
                                                                                                         </p>
-                                                                                                        <p class="font-mono text-[11px] text-muted-foreground tabular">
+                                                                                                        <p class="text-[11px] text-muted-foreground tabular-nums">
                                                                                                                 {(s.bytes / 1024).toFixed(1)} KB · Saved {formatRelTime(s.updatedAt)}
                                                                                                         </p>
                                                                                                 </div>
@@ -1192,7 +1192,7 @@ export default function SettingsPanel(): JSX.Element {
                                                                                                         onClick={() => loadSnapshotFromCloud(s.slot)}
                                                                                                         disabled={cloudState() === 'busy'}
                                                                                                         aria-label={`Load snapshot ${s.slot}`}
-                                                                                                        class="btn-surface-cta flex items-center gap-1.5 rounded-[7px] px-3 py-1.5 text-xs disabled:opacity-40 disabled:pointer-events-none"
+                                                                                                        class="btn-surface-cta flex items-center gap-1.5 rounded-[10px] px-3 py-1.5 text-xs disabled:opacity-40 disabled:pointer-events-none"
                                                                                                 >
                                                                                                         <CloudDownload class="size-3.5" /> Load
                                                                                                 </button>
@@ -1200,7 +1200,7 @@ export default function SettingsPanel(): JSX.Element {
                                                                                                         onClick={() => deleteCloudSave(s.slot)}
                                                                                                         disabled={cloudState() === 'busy'}
                                                                                                         aria-label={`Delete snapshot ${s.slot}`}
-                                                                                                        class="grid place-items-center size-8 rounded-[7px] text-muted-foreground hover:text-foreground hover:bg-white/10 disabled:opacity-40 disabled:pointer-events-none transition-colors"
+                                                                                                        class="grid place-items-center size-8 rounded-[8px] text-muted-foreground hover:text-foreground hover:bg-white/10 disabled:opacity-40 disabled:pointer-events-none transition-colors"
                                                                                                 >
                                                                                                         <Trash2 class="size-3.5" />
                                                                                                 </button>
@@ -1217,7 +1217,7 @@ export default function SettingsPanel(): JSX.Element {
                         {/* Local SQLite Database */}
                         <GlassCard class="p-5 shrink-0">
                                 <SectionTitle Ic={Database} title="SQLite Database" />
-                                <div class="divide-y divide-white/[0.06]">
+                                <div class="divide-y divide-white/[0.08]">
                                         <Row
                                                 label="Export .sqlite file"
                                                 hint="Download your real SQLite database (compatible with DB Browser for SQLite)"
@@ -1226,7 +1226,7 @@ export default function SettingsPanel(): JSX.Element {
                                                         type="button"
                                                         data-sqlite-export="true"
                                                         onClick={() => void exportSqliteFile()}
-                                                        class="btn-surface-cta flex items-center gap-2 rounded-[7px] px-3.5 py-2 text-[12.5px] font-medium shrink-0"
+                                                        class="btn-surface-cta flex items-center gap-2 rounded-[10px] px-3.5 py-2 text-[12.5px] font-medium shrink-0"
                                                 >
                                                         <Download class="size-3.5" /> Export
                                                 </button>
@@ -1235,7 +1235,7 @@ export default function SettingsPanel(): JSX.Element {
                                                 label="Import .sqlite file"
                                                 hint="Replace this device's database with a previously exported .sqlite backup"
                                         >
-                                                <label class="btn-surface-cta flex items-center gap-2 rounded-[7px] px-3.5 py-2 text-[12.5px] font-medium shrink-0 cursor-pointer">
+                                                <label class="btn-surface-cta flex items-center gap-2 rounded-[10px] px-3.5 py-2 text-[12.5px] font-medium shrink-0 cursor-pointer">
                                                         <Upload class="size-3.5" /> Import
                                                         <input
                                                                 type="file"
@@ -1250,12 +1250,12 @@ export default function SettingsPanel(): JSX.Element {
                         </GlassCard>
 
                         {/* Danger */}
-                        <GlassCard class="p-5 shrink-0 border-white/[0.14]">
+                        <GlassCard class="p-5 shrink-0 border-white/[0.11]">
                                 <SectionTitle Ic={Trash2} title="Danger Zone" iconClass="size-4 text-foreground/85" />
                                 <Row label="Clear all local data" hint="Resets progress, notes, and test history on this device">
                                         <button
                                                 onClick={() => askClearData()}
-                                                class="rounded-[7px] bg-white/[0.08] text-foreground ring-1 ring-inset ring-white/22 px-3.5 py-2 text-[12.5px] font-medium hover:bg-white/[0.15] transition-colors shrink-0"
+                                                class="rounded-[10px] bg-white/[0.08] text-foreground border border-white/[0.14] px-3.5 py-2 text-[12.5px] font-medium hover:bg-white/[0.15] transition-colors shrink-0"
                                         >
                                                 Clear Data
                                         </button>
@@ -1285,7 +1285,7 @@ export default function SettingsPanel(): JSX.Element {
                                                                 role="presentation"
                                                         >
                                                                 <div class="flex items-start gap-3">
-                                                                        <span class="grid place-items-center size-10 rounded-[8px] bg-white/5 border border-white/[0.1] text-muted-foreground shrink-0">
+                                                                        <span class="grid place-items-center size-10 rounded-[10px] bg-white/5 border border-white/[0.08] text-muted-foreground shrink-0">
                                                                                 <ConfirmIcon class="size-4" />
                                                                         </span>
                                                                         <div class="min-w-0">
@@ -1297,7 +1297,7 @@ export default function SettingsPanel(): JSX.Element {
                                                                         <button
                                                                                 ref={(el) => { confirmCancelRef = el }}
                                                                                 onClick={() => setConfirmSpec(null)}
-                                                                                class="btn-surface-cta rounded-[7px] px-4 py-2 text-xs font-medium"
+                                                                                class="btn-surface-cta rounded-[10px] px-4 py-2 text-xs font-medium"
                                                                         >
                                                                                 Cancel
                                                                         </button>
@@ -1307,7 +1307,7 @@ export default function SettingsPanel(): JSX.Element {
                                                                                         setConfirmSpec(null)
                                                                                         act?.()
                                                                                 }}
-                                                                                class="rounded-[7px] px-4 py-2 text-xs font-medium btn-tint-solid"
+                                                                                class="rounded-[10px] px-4 py-2 text-xs font-medium btn-tint-solid"
                                                                         >
                                                                                 {spec.confirmLabel}
                                                                         </button>

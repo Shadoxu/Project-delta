@@ -96,7 +96,7 @@ export default function VideoLayer(): JSX.Element {
 
   return (
     <Show when={app.pipVideoId && pipVideo()}>
-      <div class="fixed bottom-5 right-5 z-[95] w-[22rem] max-w-[calc(100vw-2.5rem)] rounded-xl overflow-hidden glass-strong elev-3">
+      <div class="fixed bottom-5 right-5 z-[95] w-[22rem] max-w-[calc(100vw-2.5rem)] rounded-[14px] overflow-hidden glass-strong elev-3">
         <div
           class={cn(
             'relative h-52 bg-gradient-to-br grid place-items-center cursor-pointer',
@@ -123,7 +123,7 @@ export default function VideoLayer(): JSX.Element {
               e.stopPropagation()
               pip.playing = !pip.playing
             }}
-            class="grid place-items-center size-12 rounded-full bg-black/30 border border-white/20"
+            class="grid place-items-center size-12 rounded-full bg-black/30 border border-white/[0.14]"
           >
             {pip.playing ? <Pause class="size-5" /> : <Play class="size-5 translate-x-0.5" />}
           </button>

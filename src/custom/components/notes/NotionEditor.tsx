@@ -615,7 +615,7 @@ export default function NotionEditor(props: NotionEditorProps): JSX.Element {
             type="button"
             title="Bold (Ctrl/Cmd+B)"
             onClick={() => wrapSelection('**')}
-            class={cn('grid place-items-center size-6 rounded-[4px] border font-serif text-[11.5px] font-bold transition-colors', chipCls())}
+            class={cn('grid place-items-center size-6 rounded-[7px] border font-serif text-[11.5px] font-bold transition-colors', chipCls())}
           >
             B
           </button>
@@ -623,7 +623,7 @@ export default function NotionEditor(props: NotionEditorProps): JSX.Element {
             type="button"
             title="Italic (Ctrl/Cmd+I)"
             onClick={() => wrapSelection('*')}
-            class={cn('grid place-items-center size-6 rounded-[4px] border font-serif italic text-[11.5px] transition-colors', chipCls())}
+            class={cn('grid place-items-center size-6 rounded-[7px] border font-serif italic text-[11.5px] transition-colors', chipCls())}
           >
             I
           </button>
@@ -631,7 +631,7 @@ export default function NotionEditor(props: NotionEditorProps): JSX.Element {
             type="button"
             title="Strikethrough (Ctrl/Cmd+Shift+S)"
             onClick={() => wrapSelection('~~')}
-            class={cn('grid place-items-center size-6 rounded-[4px] border font-mono text-[10.5px] line-through transition-colors', chipCls())}
+            class={cn('grid place-items-center size-6 rounded-[7px] border text-[11px] font-medium line-through transition-colors', chipCls())}
           >
             S
           </button>
@@ -639,7 +639,7 @@ export default function NotionEditor(props: NotionEditorProps): JSX.Element {
             type="button"
             title="Inline code (Ctrl/Cmd+E)"
             onClick={() => wrapSelection('`')}
-            class={cn('grid place-items-center h-6 px-1.5 rounded-[4px] border font-mono text-[9.5px] transition-colors', chipCls())}
+            class={cn('grid place-items-center h-6 px-1.5 rounded-[7px] border font-mono text-[9.5px] transition-colors', chipCls())}
           >
             {'</>'}
           </button>
@@ -647,7 +647,7 @@ export default function NotionEditor(props: NotionEditorProps): JSX.Element {
             type="button"
             title="Insert [[page link]]"
             onClick={() => wrapSelection('[[', ']]')}
-            class={cn('grid place-items-center h-6 px-1.5 rounded-[4px] border font-mono text-[9.5px] transition-colors', chipCls())}
+            class={cn('grid place-items-center h-6 px-1.5 rounded-[7px] border font-mono text-[9.5px] transition-colors', chipCls())}
           >
             [[ ]]
           </button>
@@ -661,7 +661,7 @@ export default function NotionEditor(props: NotionEditorProps): JSX.Element {
               focusBlock(created.id)
               setSlash({ blockId: created.id, query: '', activeIdx: 0 })
             }}
-            class={cn('inline-flex items-center gap-1 h-6 px-2 rounded-[4px] border font-mono text-[9.5px] uppercase tracking-[0.06em] transition-colors', chipCls())}
+            class={cn('inline-flex items-center gap-1 h-6 px-2 rounded-[7px] border text-[10.5px] font-medium transition-colors', chipCls())}
           >
             <Plus class="size-2.5" aria-hidden="true" /> Block
           </button>
@@ -669,14 +669,14 @@ export default function NotionEditor(props: NotionEditorProps): JSX.Element {
 
         <div class="flex items-center gap-1.5">
           <Show when={checklistStats().total > 0}>
-            <span class={cn('font-mono text-[9.5px] tabular px-1.5 py-0.5 rounded-[4px] border', borderSubtle(), textMuted())}>
+            <span class={cn('text-[10.5px] tabular-nums px-1.5 py-0.5 rounded-[7px] border', borderSubtle(), textMuted())}>
               ☑ {checklistStats().done}/{checklistStats().total}
             </span>
           </Show>
-          <span class={cn('hidden sm:inline font-mono text-[9.5px] tabular', textMuted())}>
+          <span class={cn('hidden sm:inline text-[10.5px] tabular-nums', textMuted())}>
             {readMinutes()}m read
           </span>
-          <div class={cn('inline-flex items-center rounded-[5px] border p-0.5', borderSubtle())}>
+          <div class={cn('inline-flex items-center rounded-[9px] border p-0.5', borderSubtle())}>
             <button
               type="button"
               onClick={() => {
@@ -684,7 +684,7 @@ export default function NotionEditor(props: NotionEditorProps): JSX.Element {
                 setMode('rich')
               }}
               class={cn(
-                'px-1.5 py-0.5 rounded-[3px] font-mono text-[9px] uppercase tracking-[0.06em] transition-colors',
+                'px-2 py-0.5 rounded-[7px] text-[10.5px] font-medium transition-colors',
                 mode() === 'rich' ? solidCls() : textMuted(),
               )}
             >
@@ -698,7 +698,7 @@ export default function NotionEditor(props: NotionEditorProps): JSX.Element {
                 setMode('source')
               }}
               class={cn(
-                'px-1.5 py-0.5 rounded-[3px] font-mono text-[9px] uppercase tracking-[0.06em] transition-colors',
+                'px-2 py-0.5 rounded-[7px] text-[10.5px] font-medium transition-colors',
                 mode() === 'source' ? solidCls() : textMuted(),
               )}
             >
@@ -769,7 +769,7 @@ export default function NotionEditor(props: NotionEditorProps): JSX.Element {
                     if (from) reorderBlock(from, block.id)
                   }}
                   class={cn(
-                    'group/blk relative flex items-start gap-1 rounded-[6px] pl-10 pr-1.5 py-0.5 transition-colors',
+                    'group/blk relative flex items-start gap-1 rounded-[8px] pl-10 pr-1.5 py-0.5 transition-colors',
                     draggingId() === block.id && 'opacity-40',
                     isDropTarget() && (isIvory() ? 'border-t-2 border-neutral-900' : 'border-t-2 border-white'),
                   )}
@@ -792,7 +792,7 @@ export default function NotionEditor(props: NotionEditorProps): JSX.Element {
                         setSlash({ blockId: created.id, query: '', activeIdx: 0 })
                       }}
                       class={cn(
-                        'grid place-items-center size-4 rounded-[3px] text-[12px] transition-colors',
+                        'grid place-items-center size-4 rounded-[7px] text-[12px] transition-colors',
                         isIvory() ? 'text-neutral-500 hover:bg-neutral-900/10 hover:text-neutral-900' : 'text-neutral-500 hover:bg-white/12 hover:text-white',
                       )}
                     >
@@ -807,7 +807,7 @@ export default function NotionEditor(props: NotionEditorProps): JSX.Element {
                       }}
                       title="Drag to reorder"
                       class={cn(
-                        'grid place-items-center w-4 h-4 rounded-[3px] cursor-grab active:cursor-grabbing text-[10px] select-none',
+                        'grid place-items-center w-4 h-4 rounded-[7px] cursor-grab active:cursor-grabbing text-[10px] select-none',
                         isIvory() ? 'text-neutral-400 hover:bg-neutral-900/10 hover:text-neutral-900' : 'text-neutral-500 hover:bg-white/12 hover:text-white',
                       )}
                     >
@@ -831,7 +831,7 @@ export default function NotionEditor(props: NotionEditorProps): JSX.Element {
 
                     {/* TABLE */}
                     <Show when={block.type === 'table'}>
-                      <div class={cn('rounded-[7px] border overflow-x-auto my-1', borderSubtle())}>
+                      <div class={cn('rounded-[10px] border overflow-x-auto my-1', borderSubtle())}>
                         <table class="w-full border-collapse text-[12.5px]">
                           <tbody>
                             <For each={block.rows ?? [['Col 1', 'Col 2'], ['', '']]}>
@@ -870,7 +870,7 @@ export default function NotionEditor(props: NotionEditorProps): JSX.Element {
                               const cols = rows[0]?.length ?? 2
                               updateBlock(block.id, { rows: [...rows, Array.from({ length: cols }, () => '')] })
                             }}
-                            class={cn('font-mono text-[9.5px] uppercase tracking-[0.06em] px-1.5 py-0.5 rounded-[3px] border', chipCls())}
+                            class={cn('text-[10.5px] font-medium px-2 py-0.5 rounded-[7px] border', chipCls())}
                           >
                             + Row
                           </button>
@@ -882,7 +882,7 @@ export default function NotionEditor(props: NotionEditorProps): JSX.Element {
                                 rows: rows.map((r, ri) => [...r, ri === 0 ? `Col ${r.length + 1}` : '']),
                               })
                             }}
-                            class={cn('font-mono text-[9.5px] uppercase tracking-[0.06em] px-1.5 py-0.5 rounded-[3px] border', chipCls())}
+                            class={cn('text-[10.5px] font-medium px-2 py-0.5 rounded-[7px] border', chipCls())}
                           >
                             + Col
                           </button>
@@ -892,13 +892,13 @@ export default function NotionEditor(props: NotionEditorProps): JSX.Element {
 
                     {/* CODE BLOCK */}
                     <Show when={block.type === 'code'}>
-                      <div class={cn('rounded-[7px] border my-1 overflow-hidden', borderSubtle(), isIvory() ? 'bg-neutral-900/[0.06]' : 'bg-black/45')}>
+                      <div class={cn('rounded-[10px] border my-1 overflow-hidden', borderSubtle(), isIvory() ? 'bg-neutral-900/[0.06]' : 'bg-black/45')}>
                         <div class={cn('flex items-center justify-between gap-2 px-2.5 py-1 border-b', borderSubtle())}>
                           <input
                             value={block.lang || 'text'}
                             onInput={(e) => updateBlock(block.id, { lang: e.currentTarget.value })}
                             aria-label="Code language"
-                            class={cn('w-20 bg-transparent font-mono text-[9.5px] uppercase tracking-[0.08em] outline-none', textMuted())}
+                            class={cn('w-20 bg-transparent font-mono text-[10px] outline-none', textMuted())}
                           />
                           <button
                             type="button"
@@ -907,7 +907,7 @@ export default function NotionEditor(props: NotionEditorProps): JSX.Element {
                               setCopiedId(block.id)
                               setTimeout(() => setCopiedId(null), 1200)
                             }}
-                            class={cn('inline-flex items-center gap-1 font-mono text-[9px] uppercase tracking-[0.06em] px-1.5 py-0.5 rounded-[3px] border', chipCls())}
+                            class={cn('inline-flex items-center gap-1 text-[10.5px] font-medium px-2 py-0.5 rounded-[7px] border', chipCls())}
                           >
                             <Show when={copiedId() === block.id} fallback={<Copy class="size-2.5" aria-hidden="true" />}>
                               <Check class="size-2.5" aria-hidden="true" />
@@ -937,10 +937,10 @@ export default function NotionEditor(props: NotionEditorProps): JSX.Element {
 
                     {/* FORMULA BLOCK */}
                     <Show when={block.type === 'formula'}>
-                      <div class={cn('rounded-[7px] border my-1 px-3 py-2.5 text-center', borderSubtle(), isIvory() ? 'bg-neutral-900/[0.03]' : 'bg-white/[0.03]')}>
+                      <div class={cn('rounded-[10px] border my-1 px-3 py-2.5 text-center', borderSubtle(), isIvory() ? 'bg-neutral-900/[0.03]' : 'bg-white/[0.03]')}>
                         <div class="flex items-center justify-center gap-1 mb-1">
                           <Sigma class={cn('size-3 opacity-55', textMuted())} aria-hidden="true" />
-                          <span class={cn('font-mono text-[8.5px] uppercase tracking-[0.14em]', textMuted())}>Formula</span>
+                          <span class={cn('text-[10.5px] font-medium', textMuted())}>Formula</span>
                         </div>
                         <textarea
                           ref={(el) => {
@@ -963,7 +963,7 @@ export default function NotionEditor(props: NotionEditorProps): JSX.Element {
 
                     {/* TOGGLE / COLLAPSIBLE BLOCK */}
                     <Show when={block.type === 'toggle'}>
-                      <div class={cn('rounded-[7px] border my-0.5', borderSubtle(), isIvory() ? 'bg-neutral-900/[0.02]' : 'bg-white/[0.02]')}>
+                      <div class={cn('rounded-[10px] border my-0.5', borderSubtle(), isIvory() ? 'bg-neutral-900/[0.02]' : 'bg-white/[0.02]')}>
                         <div class="flex items-center gap-1.5 px-2 py-1.5">
                           <button
                             type="button"
@@ -972,7 +972,7 @@ export default function NotionEditor(props: NotionEditorProps): JSX.Element {
                               playActionTick(app.soundEnabled)
                               updateBlock(block.id, { open: !(block.open ?? true) })
                             }}
-                            class={cn('grid place-items-center size-5 rounded-[4px] shrink-0', isIvory() ? 'hover:bg-neutral-900/10' : 'hover:bg-white/10')}
+                            class={cn('grid place-items-center size-5 rounded-[7px] shrink-0', isIvory() ? 'hover:bg-neutral-900/10' : 'hover:bg-white/10')}
                           >
                             <Show when={block.open ?? true} fallback={<ChevronRight class="size-3.5" aria-hidden="true" />}>
                               <ChevronDown class="size-3.5" aria-hidden="true" />
@@ -1011,7 +1011,7 @@ export default function NotionEditor(props: NotionEditorProps): JSX.Element {
 
                     {/* CALLOUT BOX */}
                     <Show when={block.type === 'callout'}>
-                      <div class={cn('flex items-start gap-2.5 rounded-[7px] border px-3 py-2 my-0.5', borderSubtle(), isIvory() ? 'bg-neutral-900/[0.045]' : 'bg-white/[0.05]')}>
+                      <div class={cn('flex items-start gap-2.5 rounded-[10px] border px-3 py-2 my-0.5', borderSubtle(), isIvory() ? 'bg-neutral-900/[0.045]' : 'bg-white/[0.05]')}>
                         <span class={cn('grid place-items-center size-4 rounded-full border text-[10px] font-bold mt-0.5 shrink-0', borderSubtle())}>
                           !
                         </span>
@@ -1151,9 +1151,9 @@ export default function NotionEditor(props: NotionEditorProps): JSX.Element {
                       <div
                         role="listbox"
                         aria-label="Insert block command"
-                        class={cn('absolute left-10 top-full mt-1 z-50 w-[260px] max-h-[260px] overflow-y-auto scroll-thin rounded-[9px] border p-1', menuBg())}
+                        class={cn('absolute left-10 top-full mt-1 z-50 w-[260px] max-h-[260px] overflow-y-auto scroll-thin rounded-[12px] border p-1', menuBg())}
                       >
-                        <div class={cn('px-2 py-1 font-mono text-[8.5px] uppercase tracking-[0.12em]', textMuted())}>
+                        <div class={cn('px-2 py-1 text-[10.5px] font-medium', textMuted())}>
                           Basic Blocks · Esc to close
                         </div>
                         <Show
@@ -1173,13 +1173,13 @@ export default function NotionEditor(props: NotionEditorProps): JSX.Element {
                                     applySlashCommand(cmd.type)
                                   }}
                                   class={cn(
-                                    'w-full flex items-center gap-2.5 px-2 py-1.5 rounded-[6px] text-left transition-colors',
+                                    'w-full flex items-center gap-2.5 px-2 py-1.5 rounded-[8px] text-left transition-colors',
                                     active()
                                       ? isIvory() ? 'bg-neutral-900/10' : 'bg-white/12'
                                       : isIvory() ? 'hover:bg-neutral-900/[0.06]' : 'hover:bg-white/[0.07]',
                                   )}
                                 >
-                                  <span class={cn('grid place-items-center size-6 rounded-[4px] border font-mono text-[9.5px] font-bold shrink-0', borderSubtle())}>
+                                  <span class={cn('grid place-items-center size-6 rounded-[7px] border font-mono text-[9.5px] font-bold shrink-0', borderSubtle())}>
                                     {blockGlyph(cmd.type)}
                                   </span>
                                   <span class="flex-1 min-w-0">
@@ -1187,7 +1187,7 @@ export default function NotionEditor(props: NotionEditorProps): JSX.Element {
                                     <span class={cn('block text-[10px] leading-tight truncate', textMuted())}>{cmd.hint}</span>
                                   </span>
                                   <Show when={cmd.shortcut}>
-                                    <kbd class={cn('font-mono text-[9px] px-1 py-0.5 rounded-[3px] border opacity-65 shrink-0', borderSubtle())}>
+                                    <kbd class={cn('font-mono text-[9px] px-1 py-0.5 rounded-[7px] border opacity-65 shrink-0', borderSubtle())}>
                                       {cmd.shortcut}
                                     </kbd>
                                   </Show>
@@ -1213,7 +1213,7 @@ export default function NotionEditor(props: NotionEditorProps): JSX.Element {
                       aria-label="Move block up"
                       onClick={() => moveBlock(block.id, -1)}
                       disabled={idx() === 0}
-                      class={cn('grid place-items-center size-5 rounded-[3px] disabled:opacity-25', isIvory() ? 'hover:bg-neutral-900/10' : 'hover:bg-white/12')}
+                      class={cn('grid place-items-center size-5 rounded-[7px] disabled:opacity-25', isIvory() ? 'hover:bg-neutral-900/10' : 'hover:bg-white/12')}
                     >
                       <ArrowUp class="size-2.5" aria-hidden="true" />
                     </button>
@@ -1222,7 +1222,7 @@ export default function NotionEditor(props: NotionEditorProps): JSX.Element {
                       tabindex={-1}
                       aria-label="Duplicate block"
                       onClick={() => duplicateBlock(block.id)}
-                      class={cn('grid place-items-center size-5 rounded-[3px]', isIvory() ? 'hover:bg-neutral-900/10' : 'hover:bg-white/12')}
+                      class={cn('grid place-items-center size-5 rounded-[7px]', isIvory() ? 'hover:bg-neutral-900/10' : 'hover:bg-white/12')}
                     >
                       <Copy class="size-2.5" aria-hidden="true" />
                     </button>
@@ -1231,7 +1231,7 @@ export default function NotionEditor(props: NotionEditorProps): JSX.Element {
                       tabindex={-1}
                       aria-label="Delete block"
                       onClick={() => deleteBlock(block.id)}
-                      class={cn('grid place-items-center size-5 rounded-[3px]', isIvory() ? 'hover:bg-neutral-900/10' : 'hover:bg-white/12')}
+                      class={cn('grid place-items-center size-5 rounded-[7px]', isIvory() ? 'hover:bg-neutral-900/10' : 'hover:bg-white/12')}
                     >
                       <Trash2 class="size-2.5" aria-hidden="true" />
                     </button>
