@@ -161,8 +161,8 @@ export default defineConfig(() => {
       // it can be edited directly after build without rebuilding.
       minify: false,
       rollupOptions: {
-        strictExecutionOrder: true,
         output: {
+          strictExecutionOrder: true,
           codeSplitting: {
             groups: [
               {
@@ -171,6 +171,7 @@ export default defineConfig(() => {
                 includeDependenciesRecursively: false,
               },
               {
+                debugName: 'custom-modules',
                 name(moduleId: string) {
                   const clean = moduleId.split('?')[0];
                   const srcRoot = path.resolve(import.meta.dirname, 'src');
