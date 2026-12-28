@@ -1,5 +1,5 @@
 import { render } from "@solidjs/web";
-import { createSignal, createMemo } from "solid-js";
+import { Errored, createSignal, createMemo } from "solid-js";
 import { createRouter, defineRoutes } from "@solidjs/router";
 
 // 1. Reactive Registries
@@ -43,12 +43,39 @@ const Shell = () => {
   );
   const Router = createRouter({ routes: routeDefs, base: import.meta.env.BASE_URL });
   return (
-    <Router>
-      {(rp: any) => {
-        const Layout = registry()["Layout"];
-        return Layout ? Layout({ children: rp.children }) : rp.children;
-      }}
-    </Router>
+    <Errored
+      fallback={(error, reset) => (
+        <div class="min-h-screen grid place-items-center p-6 bg-background text-foreground">
+          <div class="max-w-lg w-full rounded-2xl border border-white/10 bg-white/[0.04] p-6">
+            <p class="text-sm font-semibold mb-2">Something went wrong loading this view</p>
+            <p class="text-xs text-muted-foreground mb-4 break-words">{String(error())}</p>
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                class="rounded-lg bg-white text-black px-3.5 py-1.5 text-xs font-semibold hover:opacity-90 transition-opacity"
+                onClick={() => reset()}
+              >
+                Try again
+              </button>
+              <button
+                type="button"
+                class="rounded-lg border border-white/15 px-3.5 py-1.5 text-xs font-medium text-foreground hover:bg-white/[0.06] transition-colors"
+                onClick={() => window.location.reload()}
+              >
+                Reload page
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    >
+      <Router>
+        {(rp: any) => {
+          const Layout = registry()["Layout"];
+          return Layout ? Layout({ children: rp.children }) : rp.children;
+        }}
+      </Router>
+    </Errored>
   );
 };
 

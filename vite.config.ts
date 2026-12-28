@@ -16,7 +16,7 @@ export const ALIASES = {
 
 export default defineConfig(() => {
   return {
-    base: process.env.GITHUB_ACTIONS ? '/Hui-hui/' : '/',
+    base: !process.env.VERCEL && process.env.GITHUB_ACTIONS ? '/Hui-hui/' : '/',
     plugins: [
       solid(),
       tailwindcss(),
@@ -154,7 +154,7 @@ export default defineConfig(() => {
     },
     build: {
       target: 'es2023',
-      sourcemap: true,
+      sourcemap: 'hidden',
       outDir: 'dist',
       // Keep the community-facing UI readable. Every page, feature and
       // component is emitted as its own ES module under dist/custom/modules so

@@ -3,12 +3,17 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
     "build": "vite build",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "test": "node --import tsx --test src/data/content/youtube-playlists.test.ts src/lib/routes.test.ts src/domain/game-progression.test.ts src/custom/components/layout/onboarding-profile.test.ts",
+    "verify": "npm run lint && npm test && npm run build"
   },
   "dependencies": {
     "@solidjs/router": "^2.0.1",

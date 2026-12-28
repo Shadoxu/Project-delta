@@ -5,6 +5,7 @@ import {
   NCERT_CBSE_CLASS11_CHAPTERS,
   YOUTUBE_PLAYLIST_VIDEOS,
   buildNcertYouTubeOnlyCatalog,
+  getCatalogSyncSignature,
   matchChapterRule,
   youtubeLectureId,
 } from './youtube-playlists'
@@ -96,3 +97,47 @@ test('NCERT chapter numbers are strictly sequential within every subject', () =>
     )
   }
 })
+
+test('getCatalogSyncSignature is deterministic and reacts to future catalog edits', () => {
+  const sigA = getCatalogSyncSignature()
+  const sigB = getCatalogSyncSignature()
+  assert.equal(sigA, sigB)
+  assert.match(sigA, /^ncert-yt-[0-9a-f]{8}-54$/)
+
+  const withExtraVideo = [
+    ...YOUTUBE_PLAYLIST_VIDEOS,
+    {
+      ...YOUTUBE_PLAYLIST_VIDEOS[0]!,
+      videoId: 'EXTRAVIDEO1',
+      title: 'Chemical Thermodynamics — One Shot',
+      subjectId: 'chemistry',
+      ncertChapterNumber: 5,
+    },
+  ]
+  const sigC = getCatalogSyncSignature(NCERT_CBSE_CLASS11_CHAPTERS, withExtraVideo)
+  assert.notEqual(sigA, sigC)
+})
+
+test('no video appears in another chapter or subject and topicCount matches exactly', () => {
+  const result = buildNcertYouTubeOnlyCatalog(baseChapters, baseVideos)
+  const chapterById = new Map(result.chapters.map((c) => [c.id, c]))
+  const seenVideoIds = new Set<string>()
+  const seenYtIds = new Set<string>()
+
+  for (const v of result.videos) {
+    assert.ok(!seenVideoIds.has(v.id), `duplicate video id ${v.id}`)
+    assert.ok(v.youtubeId && !seenYtIds.has(v.youtubeId), `duplicate youtubeId ${v.youtubeId}`)
+    seenVideoIds.add(v.id)
+    seenYtIds.add(v.youtubeId)
+
+    const ch = chapterById.get(v.chapterId)
+    assert.ok(ch, `video ${v.id} references unknown chapter ${v.chapterId}`)
+    assert.equal(v.subjectId, ch.subjectId, `video ${v.id} subject mismatch with chapter ${ch.id}`)
+  }
+
+  for (const ch of result.chapters) {
+    const actual = result.videos.filter((v) => v.chapterId === ch.id).length
+    assert.equal(ch.topicCount, actual, `chapter ${ch.id} topicCount mismatch`)
+  }
+})
+

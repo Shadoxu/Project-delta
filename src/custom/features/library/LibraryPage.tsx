@@ -43,7 +43,7 @@ import { toast } from '@/lib/toast'
 import { playActionTick } from '@/lib/sound'
 import {
         Atom, FlaskConical, Sigma, Dna, Cpu, BookOpen, Play, Pause, Check,
-        ChevronDown, ChevronRight, GraduationCap, History, X,
+        ChevronDown, ChevronRight, GraduationCap, X,
         Radio, Users, Heart, Send, MessageSquare, Bell, BellRing, ArrowLeft,
 } from '@/components/icons'
 import { GlassCard, ProgressRing, EmptyState, Avatar, SearchInput } from '@/components/ui'
@@ -128,22 +128,29 @@ export default function LibraryPage(): JSX.Element {
 
         // Catalog content hydrates from the in-app DB via the store (Task 27)
         const [subject, setSubject] = createSignal<SubjectId>(untrack(() => app.subjects[0]?.id ?? 'physics'))
-        const [chapterId, setChapterId] = createSignal(untrack(() => app.chapters[0]?.id ?? 'physics-c1'))
+        const [chapterId, setChapterId] = createSignal(untrack(() => app.chapters[0]?.id ?? ''))
 
         createEffect(
-                () => ({ subs: app.subjects, chs: app.chapters }),
-                ({ subs, chs }) => {
-                        const curSub = untrack(() => subject())
-                        const curCh = untrack(() => chapterId())
+                () => {
+                        const subs = app.subjects
+                        const chs = app.chapters
+                        const curSub = subject()
+                        const curCh = chapterId()
                         if (subs.length > 0 && !subs.some((s) => s.id === curSub)) {
                                 const nextSub = subs[0]!.id
-                                setSubject(nextSub)
-                                const firstCh = chs.find((c) => c.subjectId === nextSub)
-                                if (firstCh) setChapterId(firstCh.id)
-                        } else if (chs.length > 0 && !chs.some((c) => c.id === curCh && c.subjectId === curSub)) {
-                                const firstCh = chs.find((c) => c.subjectId === curSub)
-                                if (firstCh) setChapterId(firstCh.id)
+                                const firstCh = chs.find((c) => c.subjectId === nextSub)?.id ?? ''
+                                return { nextSub, nextCh: firstCh }
                         }
+                        if (chs.length > 0 && !chs.some((c) => c.id === curCh && c.subjectId === curSub)) {
+                                const firstCh = chs.find((c) => c.subjectId === curSub)?.id ?? ''
+                                return { nextSub: null as SubjectId | null, nextCh: firstCh }
+                        }
+                        return null
+                },
+                (patch) => {
+                        if (!patch) return
+                        if (patch.nextSub) setSubject(patch.nextSub)
+                        if (patch.nextCh) setChapterId(patch.nextCh)
                 },
         )
         const [filter, setFilter] = createSignal<'all' | 'inprogress' | 'completed' | 'notstarted'>('all')
@@ -280,34 +287,8 @@ export default function LibraryPage(): JSX.Element {
         }
         void chapterProgress // superseded by chapterProgressMap (row-callback store reads) — kept for reference
 
-        // U1 — Continue watching: started-but-not-finished lectures across ALL
-        // subjects (completed latches at ≥0.98 in the store, so finished videos
-        // never reappear here). Closest-to-done first, capped to keep the rail tidy.
-        const continueWatching = createMemo(() => {
-                return app.videos
-                        .filter((v) => {
-                                const p = app.videoProgress[v.id]
-                                return !!p && !p.completed && p.fraction > 0
-                        })
-                        .sort((a, b) => (app.videoProgress[b.id]?.fraction ?? 0) - (app.videoProgress[a.id]?.fraction ?? 0))
-                        .slice(0, 8)
-        })
-
-        // Include in-progress continue cards at the top of the unified grid
-        // when viewing All or In Progress, and deduplicate against the active chapter.
-        const visibleContinue = createMemo(() =>
-                filter() === 'all' || filter() === 'inprogress' ? continueWatching() : [],
-        )
-        const continueIds = createMemo(() => new Set(visibleContinue().map((v) => v.id)))
-        const remainingChapterVideos = createMemo(() => chapterVideos().filter((v) => !continueIds().has(v.id)))
-        const totalGridCount = () =>
-                visibleContinue().length +
-                (filter() === 'all' ? (liveNow() ? 1 : 0) + upcoming().length : 0) +
-                remainingChapterVideos().length
-
-        function pctOf(id: string) {
-                return videoPctMap().get(id)?.pct ?? 0
-        }
+        // Strictly scope the chapter pane to the active chapter's lectures so
+        // videos from other chapters/subjects never mix into this view.
 
         const [playerOpen, setPlayerOpen] = createSignal(untrack(() => Boolean(learning.activeLectureId)))
         const showingPlayer = createMemo(() => Boolean(activeLecture()) && playerOpen() && !live() && !doubtsView())
@@ -937,198 +918,11 @@ export default function LibraryPage(): JSX.Element {
                                                                                                                 {chapterVideos().length} {chapterVideos().length === 1 ? 'lecture' : 'lectures'}
                                                                                                         </span>
                                                                                                 </div>
-                                                                                                <Show when={chapterVideos().length === 0 && filter() === 'all'}>
-                                                                                                        <p class="mb-3 rounded-lg border border-dashed border-white/[0.1] bg-white/[0.02] px-3 py-2 text-[12px] text-muted-foreground">
-                                                                                                                No YouTube lecture added for this NCERT chapter yet.
-                                                                                                        </p>
-                                                                                                </Show>
-
                                                                                                 <Show
-                                                                                                        when={totalGridCount() === 0}
+                                                                                                        when={chapterVideos().length === 0}
                                                                                                         fallback={
                                                                                                                 <div class="grid grid-cols-2 @[560px]:grid-cols-3 @[900px]:grid-cols-4 @[1160px]:grid-cols-5 @[1420px]:grid-cols-6 gap-2.5 sm:gap-3" data-guide="featured-player">
-                                                                                                                        <For each={visibleContinue()}>
-                                                                                                                                {(v, i) => {
-                                                                                                                                        const pct = createMemo(() => pctOf(v.id))
-                                                                                                                                        const sub = createMemo(() => subjectById().get(v.subjectId))
-                                                                                                                                        const ch = createMemo(() => chapterById().get(v.chapterId))
-                                                                                                                                        return (
-                                                                                                                                                <button
-                                                                                                                                                        type="button"
-                                                                                                                                                        onClick={() => openLocalLecture(v)}
-                                                                                                                                                        class={cn('group text-left rounded-[8px] border border-white/[0.075] bg-transparent hover:bg-white/[0.035] hover:border-white/[0.16] transition-all overflow-hidden', focusRing, 'animate-[fadeUp_0.22s_cubic-bezier(0.16,1,0.3,1)_both]')}
-                                                                                                                                                        style={`animation-delay: ${Math.min(i() * 18, 160)}ms`}
-                                                                                                                                                        aria-label={`Resume ${v.title} at ${pct()}%`}
-                                                                                                                                                >
-                                                                                                                                                        <div class="thumb-surface relative aspect-video grid place-items-center overflow-hidden" style={thumbStyle(v)}>
-                                                                                                                                                                <Show when={v.youtubeId}>
-                                                                                                                                                                        <>
-                                                                                                                                                                                <img
-                                                                                                                                                                                        src={`https://i.ytimg.com/vi/${encodeURIComponent(v.youtubeId!)}/hqdefault.jpg`}
-                                                                                                                                                                                        alt=""
-                                                                                                                                                                                        loading="lazy"
-                                                                                                                                                                                        class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-80 transition-transform duration-300 group-hover:scale-105 group-hover:opacity-95"
-                                                                                                                                                                                />
-                                                                                                                                                                                <span class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-black/45" aria-hidden="true" />
-                                                                                                                                                                        </>
-                                                                                                                                                                </Show>
-                                                                                                                                                                <span class="pointer-events-none absolute top-1.5 right-1.5 size-1.5 border-t border-r border-white/20" aria-hidden="true" />
-                                                                                                                                                                <span class="pointer-events-none absolute bottom-1.5 left-1.5 size-1.5 border-b border-l border-white/20" aria-hidden="true" />
-                                                                                                                                                                <Show when={!v.youtubeId && (ICONS[sub()?.icon ?? ''] ?? BookOpen)} keyed>
-                                                                                                                                                                        {(Ghost) => (
-                                                                                                                                                                                <Ghost
-                                                                                                                                                                                        class="pointer-events-none absolute -right-2 -top-2 size-14 sm:size-16 opacity-[0.08] -rotate-12 transition-transform duration-200 group-hover:scale-105 group-hover:-rotate-6"
-                                                                                                                                                                                        style={`color: ${sub()?.color ?? 'currentColor'}`}
-                                                                                                                                                                                        aria-hidden="true"
-                                                                                                                                                                                />
-                                                                                                                                                                        )}
-                                                                                                                                                                </Show>
-                                                                                                                                                                <span class={cn('absolute top-1.5 left-2 z-10 flex items-center gap-1 font-mono text-[8.5px] sm:text-[9px] uppercase tracking-[0.06em] text-white/90 truncate max-w-[82%] tabular', v.youtubeId && 'rounded-[3px] bg-black/75 px-1.5 py-0.5')}>
-                                                                                                                                                                        <History class="size-2.5 text-white/85 shrink-0" aria-hidden="true" />
-                                                                                                                                                                        <span class="truncate">
-                                                                                                                                                                                <span class="hidden @[560px]:inline">Continue · </span>
-                                                                                                                                                                                {sub() ? sub()!.name : 'Continue'}{ch() ? ` / ${String(ch()!.number).padStart(2, '0')}` : ''}
-                                                                                                                                                                        </span>
-                                                                                                                                                                </span>
-                                                                                                                                                                <span class="relative z-10 grid place-items-center size-8 sm:size-9 rounded-full bg-black/75 ring-1 ring-inset ring-white/35 text-white shadow-lg group-hover:scale-105 group-hover:bg-white group-hover:text-black transition-all duration-150">
-                                                                                                                                                                        <Play class="size-3.5 ml-0.5 fill-current" aria-hidden="true" />
-                                                                                                                                                                </span>
-                                                                                                                                                                <span class="absolute bottom-1.5 right-1.5 font-mono text-[9px] sm:text-[9.5px] tabular bg-black/65 px-1 py-0.5 rounded-[3px] text-white/90 leading-none">
-                                                                                                                                                                        {fmtDuration(v.durationSec)}
-                                                                                                                                                                </span>
-                                                                                                                                                                <span class="absolute bottom-0 inset-x-0 h-[2px] bg-white/10" aria-hidden="true">
-                                                                                                                                                                        <span class="block h-full" style={`width: ${pct()}%; background: var(--thumb-color)`}></span>
-                                                                                                                                                                </span>
-                                                                                                                                                                <span
-                                                                                                                                                                        class="absolute inset-x-0 bottom-0 flex items-center gap-1 bg-gradient-to-t from-black/75 to-transparent px-2 pb-1.5 pt-5 font-mono text-[9px] sm:text-[9.5px] uppercase tracking-[0.05em] text-white opacity-0 translate-y-1 transition-all duration-150 group-hover:translate-y-0 group-hover:opacity-100"
-                                                                                                                                                                        aria-hidden="true"
-                                                                                                                                                                >
-                                                                                                                                                                        <Play class="size-2 fill-current" aria-hidden="true" />
-                                                                                                                                                                        Resume · {pct()}%
-                                                                                                                                                                </span>
-                                                                                                                                                        </div>
-                                                                                                                                                        <div class="p-2 sm:p-2.5">
-                                                                                                                                                                <p class="font-heading text-[11.5px] sm:text-[12.5px] font-semibold tracking-tight line-clamp-2 leading-tight">{v.title}</p>
-                                                                                                                                                                <p class="text-[10.5px] sm:text-[11px] text-muted-foreground mt-1 flex items-center gap-1.5">
-                                                                                                                                                                        <span class="truncate">{v.instructor}</span>
-                                                                                                                                                                        <span class="ml-auto font-mono text-[9.5px] sm:text-[10px] text-foreground/85 font-medium tabular shrink-0">{pct()}%</span>
-                                                                                                                                                                </p>
-                                                                                                                                                        </div>
-                                                                                                                                                </button>
-                                                                                                                                        )
-                                                                                                                                }}
-                                                                                                                        </For>
-                                                                                                                        <Show when={filter() === 'all' && liveNow()}>
-                                                                                                                                {(session) => (
-                                                                                                                                        <button
-                                                                                                                                                type="button"
-                                                                                                                                                onClick={() => {
-                                                                                                                                                        if (!app.liveAttended) appStore.getState().setLiveAttended(true)
-                                                                                                                                                        toast('Joined live stream', { description: `${session().topic} · ${session().instructor}` })
-                                                                                                                                                }}
-                                                                                                                                                class={cn('group text-left rounded-[8px] border border-white/[0.14] bg-transparent hover:bg-white/[0.035] hover:border-white/[0.24] transition-all overflow-hidden', focusRing, 'animate-[fadeUp_0.22s_cubic-bezier(0.16,1,0.3,1)_both]')}
-                                                                                                                                                aria-label={`Join live class ${session().topic}, ${viewers().toLocaleString()} watching`}
-                                                                                                                                        >
-                                                                                                                                                <div class="thumb-surface relative aspect-video grid place-items-center overflow-hidden" style={`--thumb-color: ${liveAccent().color}`}>
-                                                                                                                                                        <span class="pointer-events-none absolute top-1.5 right-1.5 size-1.5 border-t border-r border-white/25" aria-hidden="true" />
-                                                                                                                                                        <span class="pointer-events-none absolute bottom-1.5 left-1.5 size-1.5 border-b border-l border-white/25" aria-hidden="true" />
-                                                                                                                                                        <Radio
-                                                                                                                                                                class="pointer-events-none absolute -right-2 -top-2 size-14 sm:size-16 opacity-[0.09] -rotate-12 transition-transform duration-200 group-hover:scale-105 group-hover:-rotate-6"
-                                                                                                                                                                style={`color: ${liveAccent().color}`}
-                                                                                                                                                                aria-hidden="true"
-                                                                                                                                                        />
-                                                                                                                                                        <span class="absolute top-1.5 left-2 flex items-center gap-1 font-mono text-[8.5px] sm:text-[9px] uppercase tracking-[0.06em] text-white/90 truncate max-w-[82%] tabular">
-                                                                                                                                                                <span class="size-1.5 rounded-full bg-destructive text-destructive live-dot shrink-0" aria-hidden="true" />
-                                                                                                                                                                <span class="truncate">Live · {session().subject}</span>
-                                                                                                                                                        </span>
-                                                                                                                                                        <span class="grid place-items-center size-8 sm:size-9 rounded-full bg-black/55 ring-1 ring-inset ring-white/30 text-white group-hover:scale-105 group-hover:bg-white group-hover:text-black transition-all duration-150">
-                                                                                                                                                                <Radio class="size-3.5" aria-hidden="true" />
-                                                                                                                                                        </span>
-                                                                                                                                                        <span class="absolute bottom-1.5 right-1.5 font-mono text-[9px] sm:text-[9.5px] tabular bg-black/65 px-1 py-0.5 rounded-[3px] text-white/90 leading-none">
-                                                                                                                                                                {viewers().toLocaleString()} watching
-                                                                                                                                                        </span>
-                                                                                                                                                        <span
-                                                                                                                                                                class="absolute inset-x-0 bottom-0 flex items-center gap-1 bg-gradient-to-t from-black/75 to-transparent px-2 pb-1.5 pt-5 font-mono text-[9px] sm:text-[9.5px] uppercase tracking-[0.05em] text-white opacity-0 translate-y-1 transition-all duration-150 group-hover:translate-y-0 group-hover:opacity-100"
-                                                                                                                                                                aria-hidden="true"
-                                                                                                                                                        >
-                                                                                                                                                                <Radio class="size-2.5" aria-hidden="true" />
-                                                                                                                                                                Join live
-                                                                                                                                                        </span>
-                                                                                                                                                </div>
-                                                                                                                                                <div class="p-2 sm:p-2.5">
-                                                                                                                                                        <p class="font-heading text-[11.5px] sm:text-[12.5px] font-semibold tracking-tight line-clamp-2 leading-tight">{session().topic}</p>
-                                                                                                                                                        <p class="text-[10.5px] sm:text-[11px] text-muted-foreground mt-1 flex items-center gap-1.5">
-                                                                                                                                                                <span class="truncate">{session().instructor}</span>
-                                                                                                                                                                <span class="ml-auto font-mono text-[9.5px] sm:text-[10px] text-foreground/85 font-medium uppercase tracking-[0.04em] shrink-0">Live</span>
-                                                                                                                                                        </p>
-                                                                                                                                                </div>
-                                                                                                                                        </button>
-                                                                                                                                )}
-                                                                                                                        </Show>
-                                                                                                                        <Show when={filter() === 'all'}>
-                                                                                                                                <For each={upcoming()}>
-                                                                                                                                        {(s, idx) => {
-                                                                                                                                                const accentColor = createMemo(() => upcomingAccent().get(s.id) ?? 'oklch(0.75 0 0)')
-                                                                                                                                                const reminded = createMemo(() => !!reminders()[s.id])
-                                                                                                                                                const startsLabel = () => (s.startsInHours < 24 ? `${s.startsInHours}h` : `${Math.round(s.startsInHours / 24)}d`)
-                                                                                                                                                return (
-                                                                                                                                                        <button
-                                                                                                                                                                type="button"
-                                                                                                                                                                onClick={() => toggleReminder(s.id, s.topic)}
-                                                                                                                                                                class={cn('group text-left rounded-[8px] border border-white/[0.075] bg-transparent hover:bg-white/[0.035] hover:border-white/[0.16] transition-all overflow-hidden', focusRing, 'animate-[fadeUp_0.22s_cubic-bezier(0.16,1,0.3,1)_both]')}
-                                                                                                                                                                style={`animation-delay: ${Math.min((idx() + 1) * 18, 160)}ms`}
-                                                                                                                                                                aria-label={reminded() ? `Remove reminder for ${s.topic}` : `Set reminder for upcoming class ${s.topic}`}
-                                                                                                                                                                aria-pressed={reminded() ? 'true' : 'false'}
-                                                                                                                                                        >
-                                                                                                                                                                <div class="thumb-surface relative aspect-video grid place-items-center overflow-hidden" style={`--thumb-color: ${accentColor()}`}>
-                                                                                                                                                                        <Show when={!reminded()}>
-                                                                                                                                                                                <span class="pointer-events-none absolute top-1.5 right-1.5 size-1.5 border-t border-r border-white/20" aria-hidden="true" />
-                                                                                                                                                                        </Show>
-                                                                                                                                                                        <span class="pointer-events-none absolute bottom-1.5 left-1.5 size-1.5 border-b border-l border-white/20" aria-hidden="true" />
-                                                                                                                                                                        <Radio
-                                                                                                                                                                                class="pointer-events-none absolute -right-2 -top-2 size-14 sm:size-16 opacity-[0.08] -rotate-12 transition-transform duration-200 group-hover:scale-105 group-hover:-rotate-6"
-                                                                                                                                                                                style={`color: ${accentColor()}`}
-                                                                                                                                                                                aria-hidden="true"
-                                                                                                                                                                        />
-                                                                                                                                                                        <span class="absolute top-1.5 left-2 font-mono text-[8.5px] sm:text-[9px] uppercase tracking-[0.06em] text-white/75 truncate max-w-[78%] tabular">
-                                                                                                                                                                                Upcoming · {s.subject}
-                                                                                                                                                                        </span>
-                                                                                                                                                                        <Show when={reminded()}>
-                                                                                                                                                                                <span class="absolute top-1.5 right-1.5 grid place-items-center size-4 rounded-[3px] bg-white text-black" title="Reminder set">
-                                                                                                                                                                                        <BellRing class="size-2.5" aria-hidden="true" />
-                                                                                                                                                                                </span>
-                                                                                                                                                                        </Show>
-                                                                                                                                                                        <span class="grid place-items-center size-8 sm:size-9 rounded-full bg-black/55 ring-1 ring-inset ring-white/25 text-white group-hover:scale-105 group-hover:bg-white group-hover:text-black transition-all duration-150">
-                                                                                                                                                                                <Show when={reminded()} fallback={<Bell class="size-3.5" aria-hidden="true" />}>
-                                                                                                                                                                                        <BellRing class="size-3.5" aria-hidden="true" />
-                                                                                                                                                                                </Show>
-                                                                                                                                                                        </span>
-                                                                                                                                                                        <span class="absolute bottom-1.5 right-1.5 font-mono text-[9px] sm:text-[9.5px] tabular bg-black/65 px-1 py-0.5 rounded-[3px] text-white/90 leading-none">
-                                                                                                                                                                                In {startsLabel()}
-                                                                                                                                                                        </span>
-                                                                                                                                                                        <span
-                                                                                                                                                                                class="absolute inset-x-0 bottom-0 flex items-center gap-1 bg-gradient-to-t from-black/75 to-transparent px-2 pb-1.5 pt-5 font-mono text-[9px] sm:text-[9.5px] uppercase tracking-[0.05em] text-white opacity-0 translate-y-1 transition-all duration-150 group-hover:translate-y-0 group-hover:opacity-100"
-                                                                                                                                                                                aria-hidden="true"
-                                                                                                                                                                        >
-                                                                                                                                                                                <Show when={reminded()} fallback={<Bell class="size-2.5" aria-hidden="true" />}>
-                                                                                                                                                                                        <BellRing class="size-2.5" aria-hidden="true" />
-                                                                                                                                                                                </Show>
-                                                                                                                                                                                {reminded() ? 'Reminded' : 'Set reminder'}
-                                                                                                                                                                        </span>
-                                                                                                                                                                </div>
-                                                                                                                                                                <div class="p-2 sm:p-2.5">
-                                                                                                                                                                        <p class="font-heading text-[11.5px] sm:text-[12.5px] font-semibold tracking-tight line-clamp-2 leading-tight">{s.topic}</p>
-                                                                                                                                                                        <p class="text-[10.5px] sm:text-[11px] text-muted-foreground mt-1 flex items-center gap-1.5">
-                                                                                                                                                                                <span class="truncate">{s.instructor}</span>
-                                                                                                                                                                                <span class={cn('ml-auto font-mono text-[9.5px] sm:text-[10px] tabular shrink-0', reminded() ? 'text-foreground/85 font-medium' : 'text-muted-foreground')}>{reminded() ? 'Reminded' : 'Scheduled'}</span>
-                                                                                                                                                                        </p>
-                                                                                                                                                                </div>
-                                                                                                                                                        </button>
-                                                                                                                                                )
-                                                                                                                                        }}
-                                                                                                                                </For>
-                                                                                                                        </Show>
-                                                                                                                        <For each={remainingChapterVideos()}>
+                                                                                                                        <For each={chapterVideos()}>
                                                                                                                                 {(v, i) => {
                                                                                                                                         const info = createMemo(() => videoPctMap().get(v.id))
                                                                                                                                         const pct = createMemo(() => info()?.pct ?? 0)
@@ -1210,7 +1004,15 @@ export default function LibraryPage(): JSX.Element {
                                                                                                                 </div>
                                                                                                         }
                                                                                                 >
-                                                                                                        <EmptyState title="No lectures match" hint="Try a different filter." icon={<GraduationCap class="size-6" aria-hidden="true" />} />
+                                                                                                        <EmptyState
+                                                                                                                title={filter() === 'all' ? 'No lecture yet' : 'No lectures match'}
+                                                                                                                hint={
+                                                                                                                        filter() === 'all'
+                                                                                                                                ? 'No YouTube lecture has been added for this NCERT chapter yet.'
+                                                                                                                                : 'Try a different filter.'
+                                                                                                                }
+                                                                                                                icon={<GraduationCap class="size-6" aria-hidden="true" />}
+                                                                                                        />
                                                                                                 </Show>
                                                                                         </>
                                                                                 }

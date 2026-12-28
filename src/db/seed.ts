@@ -9,7 +9,7 @@ import type { Chapter, Video } from '../data/content/content-types'
 import { DB_SCHEMA_VERSION } from './schema'
 
 const REAL_APP_SEED_SOURCE = 'real-app-v2'
-const NCERT_YT_META_KEY = 'ncert_cbse_yt_only_v1'
+const CATALOG_SIGNATURE_META_KEY = 'catalog_sync_signature'
 
 const MOCK_APP_STATE_KEYS_TO_RESET = [
   'streak',
@@ -99,7 +99,11 @@ function migrateLegacyMockSeedToRealApp(db: Database, now: number): void {
   }
 }
 
-async function syncYouTubePlaylistsIntoDb(db: Database, now: number): Promise<boolean> {
+async function syncYouTubePlaylistsIntoDb(
+  db: Database,
+  now: number,
+  signature: string,
+): Promise<boolean> {
   const { buildNcertYouTubeOnlyCatalog } = await import('../data/content/youtube-playlists')
 
   const chStmt = db.prepare(
@@ -162,7 +166,8 @@ async function syncYouTubePlaylistsIntoDb(db: Database, now: number): Promise<bo
 
     const metaStmt = db.prepare(`INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)`)
     metaStmt.run(['schema_version', String(DB_SCHEMA_VERSION)])
-    metaStmt.run([NCERT_YT_META_KEY, new Date(now).toISOString()])
+    metaStmt.run([CATALOG_SIGNATURE_META_KEY, signature])
+    metaStmt.run(['catalog_synced_at', new Date(now).toISOString()])
     metaStmt.free()
 
     db.run('COMMIT')
@@ -187,19 +192,25 @@ export async function seedDatabaseIfEmpty(db: Database): Promise<boolean> {
       migrateLegacyMockSeedToRealApp(db, now)
       changed = true
     }
-    // One-time upgrade to official NCERT CBSE Class 11 chapters with YouTube lectures only.
-    if (!getMetaValue(db, NCERT_YT_META_KEY)) {
-      await syncYouTubePlaylistsIntoDb(db, now)
+    // Signature-driven sync: skips with 0 DB writes when unchanged, and
+    // automatically picks up any future repo changes to chapters or YouTube
+    // lectures while keeping all user progress, notes, doubts, XP, and settings.
+    const { getCatalogSyncSignature } = await import('../data/content/youtube-playlists')
+    const currentSignature = getCatalogSyncSignature()
+    if (getMetaValue(db, CATALOG_SIGNATURE_META_KEY) !== currentSignature) {
+      await syncYouTubePlaylistsIntoDb(db, now, currentSignature)
       changed = true
     }
     return changed
   }
 
-  // Dynamic import ensures the catalog seed module is NEVER loaded on normal boots
-  // once SQLite has been initialized and saved in IndexedDB.
+  // Dynamic import ensures mock-data is never loaded once SQLite is initialized.
   const seed = await import('../data/content/mock-data')
-  const { buildNcertYouTubeOnlyCatalog } = await import('../data/content/youtube-playlists')
+  const { buildNcertYouTubeOnlyCatalog, getCatalogSyncSignature } = await import(
+    '../data/content/youtube-playlists'
+  )
   const merged = buildNcertYouTubeOnlyCatalog(seed.chapters, seed.videos)
+  const initialSignature = getCatalogSyncSignature()
 
   db.run('BEGIN TRANSACTION')
   try {
@@ -313,7 +324,8 @@ export async function seedDatabaseIfEmpty(db: Database): Promise<boolean> {
     metaStmt.run(['schema_version', String(DB_SCHEMA_VERSION)])
     metaStmt.run(['seeded_at', new Date(now).toISOString()])
     metaStmt.run(['seed_source', REAL_APP_SEED_SOURCE])
-    metaStmt.run([NCERT_YT_META_KEY, new Date(now).toISOString()])
+    metaStmt.run([CATALOG_SIGNATURE_META_KEY, initialSignature])
+    metaStmt.run(['catalog_synced_at', new Date(now).toISOString()])
     metaStmt.free()
 
     db.run('COMMIT')

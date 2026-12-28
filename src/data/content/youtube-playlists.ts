@@ -987,5 +987,39 @@ export function buildNcertYouTubeOnlyCatalog(
   }
 }
 
+/**
+ * Pure deterministic signature over the NCERT chapter list and YouTube video
+ * catalog. Stored in SQLite `meta.catalog_sync_signature` so any future repo
+ * update (new lecture, edited title, new chapter) automatically syncs into
+ * existing browsers while preserving 100% of user progress, notes, and XP.
+ */
+export function getCatalogSyncSignature(
+  chaptersMap: typeof NCERT_CBSE_CLASS11_CHAPTERS = NCERT_CBSE_CLASS11_CHAPTERS,
+  playlistVideos: readonly YouTubePlaylistVideo[] = YOUTUBE_PLAYLIST_VIDEOS,
+): string {
+  const payload = JSON.stringify({
+    c: Object.entries(chaptersMap).map(([k, list]) => [
+      k,
+      list.map((ch) => [ch.id, ch.number, ch.title]),
+    ]),
+    v: playlistVideos.map((pv) => [
+      pv.videoId,
+      pv.subjectId,
+      pv.ncertChapterNumber,
+      pv.title,
+      pv.instructor,
+      pv.durationSec,
+      pv.orderHint,
+    ]),
+  })
+  // FNV-1a 32-bit hash — tiny, zero dependencies, stable across Node & browsers.
+  let hash = 0x811c9dc5
+  for (let i = 0; i < payload.length; i++) {
+    hash ^= payload.charCodeAt(i)
+    hash = Math.imul(hash, 0x01000193)
+  }
+  return `ncert-yt-${(hash >>> 0).toString(16).padStart(8, '0')}-${playlistVideos.length}`
+}
+
 /** Backwards-compatible alias kept for any caller still importing the previous name. */
 export const mergeYouTubePlaylistsIntoCatalog = buildNcertYouTubeOnlyCatalog

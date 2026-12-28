@@ -4,12 +4,19 @@
  * Supports both legacy (single route) and new (routes array) manifest formats.
  */
 
+function withBase(path) {
+  if (!path || /^https?:\/\//i.test(path)) return path;
+  const base = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
+  const clean = path.startsWith('/') ? path : `/${path}`;
+  return `${base}${clean}`;
+}
+
 export async function bootstrap() {
   console.log("Bootstrap loader initialized.");
 
   try {
-    // 1. Fetch the manifest
-    const response = await fetch('/custom/manifest.json');
+    // 1. Fetch the manifest with revalidation so redeploys take effect immediately.
+    const response = await fetch(withBase('/custom/manifest.json'), { cache: 'no-cache' });
     if (!response.ok) {
       throw new Error(`Failed to load manifest: ${response.statusText}`);
     }
@@ -19,7 +26,7 @@ export async function bootstrap() {
     if (manifest.theme) {
       const link = document.createElement('link');
       link.rel = 'stylesheet';
-      link.href = manifest.theme;
+      link.href = withBase(manifest.theme);
       document.head.appendChild(link);
     }
 
@@ -32,13 +39,13 @@ export async function bootstrap() {
     }
 
     // 4. Dynamically load community JS files from /custom (parallel).
-    // Fetch the source and import it through a blob URL so the files stay
-    // external and editable after the app is built — no rebuild required.
+    // Fetch with `no-cache` so unhashed custom modules never drift out of sync
+    // across production Vercel deployments.
     if (manifest.files && Array.isArray(manifest.files)) {
       await Promise.all(
         manifest.files.map(async (file) => {
           try {
-            const res = await fetch(file);
+            const res = await fetch(withBase(file), { cache: 'no-cache' });
             if (!res.ok) {
               throw new Error(`HTTP ${res.status}`);
             }

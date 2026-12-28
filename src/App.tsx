@@ -17,6 +17,7 @@ import Playground from '@/pages/playground'
  */
 const routes = defineRoutes([
   { path: '/', component: Home },
+  { path: '/home', component: Home },
   { path: '/learning', component: Learning },
   // Legacy URL — the Library and Learning pages are merged into /learning.
   { path: '/library', component: Learning },
