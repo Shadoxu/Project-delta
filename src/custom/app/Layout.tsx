@@ -33,9 +33,18 @@ import { appStore } from '@/state/store'
 import { runAutoCloudSave } from '@/data/backup/cloud-snapshot'
 import { loadDatabaseSnapshot } from '@/data/content/local-content'
 import { startDbSync, withDbSyncSuspended } from '@/db/sqlite'
-import { setNavigator } from '@/lib/navigation'
-import { routePathFromPathname, tabFromPath } from '@/lib/routes'
+import { setNavigator, resolve } from '@/lib/navigation'
+import { pathForTab, routePathFromPathname, tabFromPath } from '@/lib/routes'
 import { setPageScrolled } from '@/state/page-scrolled.solid'
+import { playActionTick } from '@/lib/sound'
+import {
+  MOBILE_DOCK_ORDER,
+  computeNavTransition,
+  dockIndexForPath,
+  resolveDockSwipe,
+  rubberBandSwipeOffset,
+  type NavTransitionKind,
+} from '@/lib/mobile-nav-motion'
 
 // --- chrome ---
 import { DesktopSideRail, MobileBottomNav, MobileTopBar, TAB_LABELS } from '@/components/layout/SideRail'
@@ -47,6 +56,7 @@ import ShortcutsOverlay from '@/components/layout/ShortcutsOverlay'
 import VideoLayer from '@/components/layout/VideoLayer'
 import ScrollToTop from '@/components/layout/ScrollToTop'
 import CommandPalette from '@/components/layout/CommandPalette'
+import CurriculumPickerModal from '@/features/curriculum/CurriculumPickerModal'
 import { palette, closePalette, togglePalette } from '@/state/palette-state.solid'
 import { bootRuntime } from '@/platform/runtime'
 import { Key } from '@/lib/solid/key'
@@ -64,35 +74,48 @@ export default function Layout(props: { children?: JSX.Element }): JSX.Element {
   // --- 1. URL → activeTab mirror -------------------------------------------
   // The URL is the source of truth. Every navigation (goto, back/forward,
   // manual edit) lands here; the store mirror keeps legacy readers in sync.
+  function syncViewFromRoute(pathname: string) {
+    const routePath = routePathFromPathname(pathname)
+    const tab = tabFromPath(routePath)
+    if (tab && tab !== appStore.getState().activeTab) {
+      appStore.getState().syncActiveTab(tab)
+    }
+    if (typeof document !== 'undefined') {
+      const label =
+        routePath === '/focus'
+          ? 'Focus Studio'
+          : routePath === '/analytics'
+            ? 'Analytics'
+            : routePath === '/doubts'
+              ? 'Doubts'
+              : tab
+                ? TAB_LABELS[tab]
+                : undefined
+      document.title =
+        label && !(tab === 'home' && routePath !== '/focus' && routePath !== '/analytics')
+          ? `${label} — Project Delta`
+          : 'Project Delta — Personal Learning Assistant'
+    }
+    if (routePath === '/doubts') {
+      appStore.getState().setLibraryView('doubts')
+    } else if (routePath === '/learning' || routePath === '/library') {
+      appStore.getState().setLibraryView('lectures')
+    } else if (routePath === '/analytics') {
+      appStore.getState().setDashboardView('analytics')
+    } else if (routePath === '/focus') {
+      appStore.getState().setDashboardView('focus')
+    } else if (routePath === '/' || routePath === '/home') {
+      const dv = appStore.getState().dashboardView
+      if (dv === 'analytics' || dv === 'focus') {
+        appStore.getState().setDashboardView('quest')
+      }
+    }
+  }
+
   createEffect(
     () => location.pathname,
     (pathname) => {
-      const routePath = routePathFromPathname(pathname)
-      const tab = tabFromPath(routePath)
-      if (tab && tab !== appStore.getState().activeTab) {
-        appStore.getState().syncActiveTab(tab)
-      }
-      if (typeof document !== 'undefined') {
-        const label = tab ? TAB_LABELS[tab] : undefined
-        document.title =
-          tab && tab !== 'home' && label
-            ? `${label} — Project Delta`
-            : 'Project Delta — Personal Learning Assistant'
-      }
-      if (routePath === '/doubts') {
-        appStore.getState().setLibraryView('doubts')
-      } else if (routePath === '/learning' || routePath === '/library') {
-        appStore.getState().setLibraryView('lectures')
-      } else if (routePath === '/analytics') {
-        appStore.getState().setDashboardView('analytics')
-      } else if (routePath === '/focus') {
-        appStore.getState().setDashboardView('focus')
-      } else if (routePath === '/' || routePath === '/home') {
-        const dv = appStore.getState().dashboardView
-        if (dv === 'analytics' || dv === 'focus') {
-          appStore.getState().setDashboardView('quest')
-        }
-      }
+      syncViewFromRoute(pathname)
     },
   )
 
@@ -111,6 +134,8 @@ export default function Layout(props: { children?: JSX.Element }): JSX.Element {
           const store = appStore.getState()
           withDbSyncSuspended(() => {
             store.hydrateFromDatabase(snap.content, snap.videoProgress, snap.appState)
+            // Keep the URL authoritative over any persisted dashboardView/libraryView.
+            syncViewFromRoute(location.pathname)
           })
           if (unsubDb) {
             unsubDb()
@@ -340,6 +365,162 @@ export default function Layout(props: { children?: JSX.Element }): JSX.Element {
   // from <main>.
   const FULL_BLEED = ['home', 'notes', 'playground', 'learning']
 
+  // Directional mobile route transition (desktop keeps original fadeUp).
+  let prevTransitionPath: string | null = null
+  const navTransition = createMemo<NavTransitionKind>(() => {
+    const cur = routePathFromPathname(location.pathname)
+    if (prevTransitionPath === null) {
+      prevTransitionPath = cur
+      return 'none'
+    }
+    if (prevTransitionPath === cur) return 'none'
+    const dir = computeNavTransition(prevTransitionPath, cur, '/')
+    prevTransitionPath = cur
+    return dir
+  })
+
+  function mainAnimClass(): string {
+    const isMobile = typeof window !== 'undefined' && window.innerWidth < 1024
+    if (!isMobile || app.reduceMotion) {
+      return 'animate-[fadeUp_0.18s_cubic-bezier(0.16,1,0.3,1)]'
+    }
+    const dir = navTransition()
+    if (dir === 'forward') return 'animate-swipe-left'
+    if (dir === 'back') return 'animate-swipe-right'
+    if (dir === 'push') return 'animate-page-push'
+    if (dir === 'pop') return 'animate-page-pop'
+    return 'animate-[fadeUp_0.18s_cubic-bezier(0.16,1,0.3,1)]'
+  }
+
+  // Mobile horizontal swipe between the 6 dock tabs with live rubber-band drag.
+  let swipeContainerRef: HTMLDivElement | undefined
+  function shouldIgnoreSwipeStart(target: EventTarget | null, boundary: HTMLElement): boolean {
+    if (!(target instanceof Element)) return true
+    if (
+      target.closest(
+        'input, textarea, select, [contenteditable="true"], [role="dialog"], [role="slider"], video, audio, canvas, .smooothy, [data-no-tab-swipe], .scroll-none',
+      )
+    ) {
+      return true
+    }
+    let node: HTMLElement | null = target instanceof HTMLElement ? target : target.parentElement
+    while (node && node !== boundary) {
+      const style = window.getComputedStyle(node)
+      const scrollsX = style.overflowX === 'auto' || style.overflowX === 'scroll'
+      if (scrollsX && node.scrollWidth > node.clientWidth + 2) return true
+      node = node.parentElement
+    }
+    return false
+  }
+
+  onSettled(() => {
+    const container = swipeContainerRef
+    if (!container) return
+
+    let active = false
+    let axis: 'x' | 'y' | null = null
+    let startX = 0
+    let startY = 0
+    let startAt = 0
+    let curIdx = -1
+
+    const resetDrag = (animate: boolean) => {
+      const el = mainRef()
+      if (!el) return
+      if (animate) {
+        el.style.transition = 'transform 180ms cubic-bezier(0.22, 1, 0.36, 1)'
+        el.style.transform = ''
+        window.setTimeout(() => {
+          if (mainRef() === el) el.style.transition = ''
+        }, 190)
+      } else {
+        el.style.transition = ''
+        el.style.transform = ''
+      }
+    }
+
+    const onTouchStart = (e: TouchEvent) => {
+      if (window.innerWidth >= 1024 || e.touches.length !== 1) return
+      const s = appStore.getState()
+      if (s.onboardingActive || s.attemptActive || s.theaterVideoId || s.notifOpen || palette.open) return
+      const idx = dockIndexForPath(location.pathname)
+      if (idx < 0) return
+      if (shouldIgnoreSwipeStart(e.target, container)) return
+      const t = e.touches[0]!
+      active = true
+      axis = null
+      startX = t.clientX
+      startY = t.clientY
+      startAt = performance.now()
+      curIdx = idx
+    }
+
+    const onTouchMove = (e: TouchEvent) => {
+      if (!active || e.touches.length !== 1) return
+      const t = e.touches[0]!
+      const dx = t.clientX - startX
+      const dy = t.clientY - startY
+      if (axis === null) {
+        if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return
+        axis = Math.abs(dx) > Math.abs(dy) * 1.15 ? 'x' : 'y'
+        if (axis === 'y') {
+          active = false
+          return
+        }
+      }
+      if (axis !== 'x' || app.reduceMotion) return
+      const el = mainRef()
+      if (!el) return
+      const offset = rubberBandSwipeOffset(dx, curIdx, MOBILE_DOCK_ORDER.length)
+      el.style.transition = 'none'
+      el.style.transform = `translate3d(${offset}px, 0, 0)`
+    }
+
+    const onTouchEnd = (e: TouchEvent) => {
+      if (!active) return
+      const wasX = axis === 'x'
+      active = false
+      axis = null
+      if (!wasX || e.changedTouches.length !== 1) {
+        resetDrag(false)
+        return
+      }
+      const t = e.changedTouches[0]!
+      const res = resolveDockSwipe(
+        t.clientX - startX,
+        t.clientY - startY,
+        performance.now() - startAt,
+        curIdx,
+        MOBILE_DOCK_ORDER,
+      )
+      if (res) {
+        resetDrag(false)
+        playActionTick(app.soundEnabled)
+        navigate(resolve(pathForTab(res.targetTab)))
+      } else {
+        resetDrag(true)
+      }
+    }
+
+    const onTouchCancel = () => {
+      if (!active) return
+      active = false
+      axis = null
+      resetDrag(true)
+    }
+
+    container.addEventListener('touchstart', onTouchStart, { passive: true })
+    container.addEventListener('touchmove', onTouchMove, { passive: true })
+    container.addEventListener('touchend', onTouchEnd, { passive: true })
+    container.addEventListener('touchcancel', onTouchCancel, { passive: true })
+    return () => {
+      container.removeEventListener('touchstart', onTouchStart)
+      container.removeEventListener('touchmove', onTouchMove)
+      container.removeEventListener('touchend', onTouchEnd)
+      container.removeEventListener('touchcancel', onTouchCancel)
+    }
+  })
+
   // Platform runtime boot — one-shot init log (registries load lazily at
   // import time; this marker makes boot order visible in diagnostics).
   onSettled(() => {
@@ -370,7 +551,10 @@ export default function Layout(props: { children?: JSX.Element }): JSX.Element {
             <MobileTopBar />
             <div class="flex-1 min-h-0 flex flex-col lg:flex-row">
               <DesktopSideRail />
-              <div class="flex-1 min-w-0 min-h-0 flex flex-col lg:mb-1.5 lg:mr-1.5 lg:rounded-[16px] lg:overflow-hidden lg:canvas-surface lg:border lg:border-white/[0.08]">
+              <div
+                ref={(el) => (swipeContainerRef = el)}
+                class="flex-1 min-w-0 min-h-0 flex flex-col lg:mb-1.5 lg:mr-1.5 lg:rounded-[16px] lg:overflow-hidden lg:canvas-surface lg:border lg:border-white/[0.08]"
+              >
                 {/* Keyed by pathname: each navigation remounts the page fresh
                     (scroll resets, enter animation replays). */}
                 <Key value={location.pathname}>
@@ -380,8 +564,10 @@ export default function Layout(props: { children?: JSX.Element }): JSX.Element {
                       id="main"
                       tabindex="-1"
                       class={
-                        'flex-1 min-h-0 overflow-y-auto overflow-x-hidden scroll-thin scroll-smooth animate-[fadeUp_0.18s_cubic-bezier(0.16,1,0.3,1)] outline-none ' +
-                        (FULL_BLEED.includes(tabFromPath(location.pathname) ?? 'home') ? '' : 'px-4 sm:px-6 pt-5 pb-8')
+                        'flex-1 min-h-0 overflow-y-auto overflow-x-hidden scroll-thin scroll-smooth outline-none ' +
+                        mainAnimClass() +
+                        ' ' +
+                        (FULL_BLEED.includes(tabFromPath(location.pathname) ?? 'home') ? '' : 'px-4 sm:px-6 pt-5 pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-8')
                       }
                     >
                       <Errored
@@ -413,6 +599,7 @@ export default function Layout(props: { children?: JSX.Element }): JSX.Element {
       <VideoLayer />
       <ShortcutsOverlay />
       <CommandPalette />
+      <CurriculumPickerModal />
       <ScrollToTop show={showTop()} onclick={scrollToTop} />
       <Pwa />
       {/* PORT-NOTE: the original svelte-sonner Toaster also docked desktop

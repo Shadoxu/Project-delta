@@ -46,6 +46,13 @@ export default function Notes(props?: { embedded?: boolean }): JSX.Element {
         const subjectFilters = createMemo(() => ['All', ...subjectNames()])
         const subjectColorMap = createMemo(() => new Map(app.subjects.map((s) => [s.name, s.color] as const)))
         const [subjectFilter, setSubjectFilter] = createSignal('All')
+        createEffect(
+                () => subjectFilters(),
+                (filters) => {
+                        const cur = untrack(() => subjectFilter())
+                        if (!filters.includes(cur)) setSubjectFilter('All')
+                },
+        )
         const [query, setQuery] = createSignal('')
         const [backlinksOpen, setBacklinksOpen] = createSignal(true)
         // One-shot init snapshot (legacy useState initializer) — untrack marks
@@ -114,11 +121,20 @@ export default function Notes(props?: { embedded?: boolean }): JSX.Element {
                                 if (!id) return
                                 const current = appStore.getState().notes.find((n) => n.id === id)
                                 if (!current) return
+                                const nextTitle = title || 'Untitled note'
+                                const nextTags = tags.split(',').map((x) => x.trim()).filter(Boolean)
+                                const unchanged =
+                                        current.title === nextTitle &&
+                                        current.subject === subject &&
+                                        current.content === content &&
+                                        current.tags.length === nextTags.length &&
+                                        current.tags.every((tag, idx) => tag === nextTags[idx])
+                                if (unchanged) return
                                 appStore.getState().updateNote(id, {
-                                        title: title || 'Untitled note',
+                                        title: nextTitle,
                                         subject,
                                         content,
-                                        tags: tags.split(',').map((x) => x.trim()).filter(Boolean),
+                                        tags: nextTags,
                                 })
                                 setSavedFlash(true)
                                 setTimeout(() => setSavedFlash(false), 1200)
@@ -312,19 +328,19 @@ export default function Notes(props?: { embedded?: boolean }): JSX.Element {
                                                                 {filtered().length} note{filtered().length === 1 ? '' : 's'}
                                                         </span>
                                                 </div>
-                                                <button onClick={createNote} class="inline-flex items-center gap-1 rounded-[10px] btn-tint-solid px-2.5 py-1 text-[11.5px] font-medium shrink-0">
+                                                <button onClick={createNote} class="inline-flex items-center gap-1 rounded-[10px] max-lg:rounded-full max-lg:min-h-[38px] max-lg:px-3.5 btn-tint-solid px-2.5 py-1 text-[11.5px] max-lg:text-[12.5px] font-medium max-lg:font-semibold shrink-0 active:scale-[0.97]">
                                                         <Plus class="size-3.5" aria-hidden="true" /> New
                                                 </button>
                                         </div>
-                                <div class={cn('flex-1 min-h-0 flex', props?.embedded ? 'lg:divide-x lg:divide-white/[0.08]' : 'gap-4 p-4')}>
+                                <div class={cn('flex-1 min-h-0 flex', props?.embedded ? 'lg:divide-x lg:divide-white/[0.08]' : 'gap-4 p-3 lg:p-4')}>
                                         {/* List pane (full width below lg; left column on desktop) */}
                                         <div class={cn(
                                                 'w-full lg:w-[308px] shrink-0 flex flex-col overflow-hidden',
-                                                props?.embedded ? 'bg-white/[0.012]' : 'glass rounded-[14px] elev-1',
+                                                props?.embedded ? 'bg-white/[0.012]' : 'glass rounded-[14px] max-lg:rounded-[22px] elev-1 max-lg:cockpit-tile',
                                         )}>
                                                 <div class="p-3.5 border-b border-white/[0.08] space-y-2.5">
                                                         <SearchInput value={query()} onInput={setQuery} placeholder="Search notes, tags…" />
-                                                        <div class="flex items-center gap-1 flex-wrap">
+                                                        <div class="flex items-center gap-1.5 flex-wrap max-lg:flex-nowrap max-lg:overflow-x-auto max-lg:scroll-none max-lg:pb-0.5">
                                                                 <For each={subjectFilters()}>
                                                                         {(s) => <Pill active={subjectFilter() === s} onclick={() => setSubjectFilter(s)}>{s}</Pill>}
                                                                 </For>
@@ -340,7 +356,7 @@ export default function Notes(props?: { embedded?: boolean }): JSX.Element {
                                                                                         <button
                                                                                                 onClick={() => openNote(n.id)}
                                                                                                 class={cn(
-                                                                                                        'group w-full px-3.5 py-3 text-left transition-colors relative block',
+                                                                                                        'group w-full px-3.5 py-3 max-lg:px-4 max-lg:py-3.5 max-lg:min-h-[68px] text-left transition-colors relative block active:bg-white/[0.05]',
                                                                                                         n.id === activeId() ? 'bg-white/[0.065]' : 'hover:bg-white/[0.03]',
                                                                                                 )}
                                                                                         >
@@ -388,7 +404,7 @@ export default function Notes(props?: { embedded?: boolean }): JSX.Element {
                                                                                                                 }
                                                                                                         }}
                                                                                                         class={cn(
-                                                                                                                'absolute top-2.5 right-2.5 grid place-items-center size-5 rounded-[8px] transition-all',
+                                                                                                                'absolute top-2.5 right-2.5 grid place-items-center size-5 max-lg:size-8 rounded-[8px] transition-all',
                                                                                                                 'opacity-100 lg:opacity-0 lg:group-hover:opacity-100',
                                                                                                                 n.pinned
                                                                                                                         ? 'bg-primary/20 text-primary'

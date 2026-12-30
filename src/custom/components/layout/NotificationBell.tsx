@@ -3,9 +3,10 @@
 // rebuild, Phase A). Deep-links still go through setTab (the store mirror
 // follows the URL), live kinds additionally land in the Library's live view.
 import { createEffect, createMemo, createSignal, For, Show } from 'solid-js'
-import type { JSX } from '@solidjs/web'
+import { Portal, type JSX } from '@solidjs/web'
 import { app } from '@/state/store.solid'
 import { appStore, type DeltaNotification, type NotificationKind } from '@/state/store'
+import { mediaQuery } from '@/state/media.solid'
 import { cn } from '@/lib/utils'
 import {
         Bell, BellOff, Award, Target, ClipboardCheck, Timer, Play, Radio,
@@ -14,6 +15,7 @@ import {
 import type { LucideIconProps } from '@/components/icons'
 import type { Component } from 'solid-js'
 import { Key } from '@/lib/solid/key'
+import { shouldDismissSheet } from '@/lib/mobile-nav-motion'
 
 // PORT-NOTE: the original typed icon slots with `IconComponent` from
 // '@/lib/icon-type'. Under strictFunctionTypes the vendored lucide components
@@ -78,6 +80,42 @@ export default function NotificationBell(props: { placement?: 'top' | 'rail'; co
         // PORT-NOTE: the Svelte source used `SvelteSet` (svelte/reactivity); a
         // signal-held Set with copy-on-write is the Solid equivalent.
         const [expandedRuns, setExpandedRuns] = createSignal<Set<string>>(new Set<string>())
+        const isMobileSheet = mediaQuery('(max-width: 639px)')
+        let sheetRef: HTMLDivElement | undefined
+        let sheetStartY = 0
+        let sheetStartAt = 0
+        let sheetDragging = false
+
+        function onSheetTouchStart(e: TouchEvent) {
+                if (typeof window === 'undefined' || window.innerWidth >= 640 || e.touches.length !== 1) return
+                sheetDragging = true
+                sheetStartY = e.touches[0]!.clientY
+                sheetStartAt = performance.now()
+                if (sheetRef) sheetRef.style.transition = 'none'
+        }
+
+        function onSheetTouchMove(e: TouchEvent) {
+                if (!sheetDragging || !sheetRef || e.touches.length !== 1) return
+                const dy = Math.max(0, e.touches[0]!.clientY - sheetStartY)
+                sheetRef.style.transform = `translate3d(0, ${dy}px, 0)`
+        }
+
+        function onSheetTouchEnd(e: TouchEvent) {
+                if (!sheetDragging || !sheetRef) return
+                sheetDragging = false
+                const dy = e.changedTouches.length === 1 ? e.changedTouches[0]!.clientY - sheetStartY : 0
+                const dt = performance.now() - sheetStartAt
+                if (shouldDismissSheet(dy, dt)) {
+                        sheetRef.style.transition = 'transform 180ms cubic-bezier(0.22, 1, 0.36, 1)'
+                        sheetRef.style.transform = 'translate3d(0, 100%, 0)'
+                        window.setTimeout(() => {
+                                appStore.getState().setNotifOpen(false)
+                        }, 160)
+                } else {
+                        sheetRef.style.transition = 'transform 200ms cubic-bezier(0.22, 1, 0.36, 1)'
+                        sheetRef.style.transform = ''
+                }
+        }
         function toggleRun(key: string) {
                 setExpandedRuns((prev) => {
                         const next = new Set(prev)
@@ -110,7 +148,9 @@ export default function NotificationBell(props: { placement?: 'top' | 'rail'; co
                 (open) => {
                         if (!open) return
                         const onDown = (e: MouseEvent) => {
-                                if (wrapRef && !wrapRef.contains(e.target as Node)) appStore.getState().setNotifOpen(false)
+                                const target = e.target as Node
+                                if (wrapRef?.contains(target) || sheetRef?.contains(target)) return
+                                appStore.getState().setNotifOpen(false)
                         }
                         const onKey = (e: KeyboardEvent) => {
                                 if (e.key === 'Escape') appStore.getState().setNotifOpen(false)
@@ -171,18 +211,32 @@ export default function NotificationBell(props: { placement?: 'top' | 'rail'; co
                                 aria-label={`Notifications${unread() ? ` — ${unread()} unread` : ''}`}
                                 aria-expanded={app.notifOpen ? 'true' : 'false'}
                                 class={cn(
-                                        'relative grid place-items-center rounded-full transition-all border border-border',
-                                        props.compact ? 'size-8' : 'size-9',
-                                        app.notifOpen
-                                                ? 'bg-primary text-primary-foreground'
-                                                : 'bg-white/5 text-muted-foreground hover:bg-white/10 hover:text-foreground'
+                                        'relative grid place-items-center rounded-full transition-all active:scale-95',
+                                        props.compact
+                                                ? cn(
+                                                        'size-11',
+                                                        app.notifOpen
+                                                                ? 'bg-primary text-primary-foreground'
+                                                                : 'bg-transparent text-muted-foreground hover:bg-white/[0.07] hover:text-foreground',
+                                                )
+                                                : cn(
+                                                        'size-9 border border-border',
+                                                        app.notifOpen
+                                                                ? 'bg-primary text-primary-foreground'
+                                                                : 'bg-white/5 text-muted-foreground hover:bg-white/10 hover:text-foreground',
+                                                ),
                                 )}
                         >
-                                <Bell class="size-4" />
+                                <Bell class={props.compact ? 'size-[18px]' : 'size-4'} />
                                 {unread() > 0 ? (
                                         <Key value={unread()}>
                                                 {() => (
-                                                        <span class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 grid place-items-center rounded-full bg-white text-black text-[11px] font-bold tabular ring-2 ring-background animate-[pop_0.35s_cubic-bezier(0.22,1,0.36,1)]">
+                                                        <span
+                                                                class={cn(
+                                                                        'absolute min-w-[18px] h-[18px] px-1 grid place-items-center rounded-full bg-white text-black text-[11px] font-bold tabular ring-2 ring-background animate-[pop_0.35s_cubic-bezier(0.22,1,0.36,1)]',
+                                                                        props.compact ? 'top-1.5 right-1.5' : '-top-1 -right-1',
+                                                                )}
+                                                        >
                                                                 {unread() > 9 ? '9+' : unread()}
                                                         </span>
                                                 )}
@@ -191,18 +245,45 @@ export default function NotificationBell(props: { placement?: 'top' | 'rail'; co
                         </button>
 
                         <Show when={app.notifOpen}>
-                                <div
-                                        role="dialog"
-                                        aria-label="Notification center"
-                                        class={cn(
-                                                'fixed left-3 right-3 top-[60px] z-[95] glass-strong rounded-[14px] elev-3 border border-border overflow-hidden animate-[notifPanel_0.22s_cubic-bezier(0.22,1,0.36,1)]',
-                                                props.placement === 'rail'
-                                                        ? 'lg:absolute lg:left-[calc(100%+12px)] lg:right-auto lg:top-auto lg:bottom-0 lg:w-[380px] origin-bottom-left'
-                                                        : 'sm:absolute sm:left-auto sm:right-0 sm:top-11 sm:w-[min(380px,calc(100vw-24px))] origin-top-right',
-                                        )}
-                                >
+                                {(() => {
+                                        const panel = () => (
+                                                <>
+                                                        <button
+                                                                type="button"
+                                                                aria-label="Close notifications"
+                                                                onClick={() => appStore.getState().setNotifOpen(false)}
+                                                                class="sm:hidden fixed inset-0 z-[94] bg-black/55 backdrop-blur-[2px] animate-backdrop-in cursor-default"
+                                                        />
+                                                        <div
+                                                                ref={(el) => (sheetRef = el)}
+                                                                role="dialog"
+                                                                aria-label="Notification center"
+                                                                class={cn(
+                                                                        'fixed inset-x-0 bottom-0 z-[95] flex flex-col max-h-[82dvh] glass-strong rounded-t-[24px] sm:rounded-[14px] elev-3 border-t border-white/[0.1] sm:border sm:border-border pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:pb-0 overflow-hidden animate-sheet-up sm:animate-[notifPanel_0.22s_cubic-bezier(0.22,1,0.36,1)] sm:inset-x-auto sm:bottom-auto sm:max-h-none',
+                                                                        props.placement === 'rail'
+                                                                                ? 'lg:absolute lg:left-[calc(100%+12px)] lg:right-auto lg:top-auto lg:bottom-0 lg:w-[380px] origin-bottom-left'
+                                                                                : 'sm:absolute sm:left-auto sm:right-0 sm:top-12 sm:w-[min(380px,calc(100vw-24px))] origin-top-right',
+                                                                )}
+                                                        >
+                                        {/* Mobile drag grabber handle */}
+                                        <div
+                                                class="sm:hidden shrink-0 pt-2.5 pb-1 flex justify-center touch-none cursor-grab active:cursor-grabbing"
+                                                onTouchStart={onSheetTouchStart}
+                                                onTouchMove={onSheetTouchMove}
+                                                onTouchEnd={onSheetTouchEnd}
+                                                onTouchCancel={onSheetTouchEnd}
+                                        >
+                                                <span aria-hidden="true" class="h-1 w-10 rounded-full bg-white/22" />
+                                        </div>
+
                                         {/* Header */}
-                                        <div class="flex items-center gap-2 px-4 h-13 py-3 border-b border-border">
+                                        <div
+                                                class="flex items-center gap-2 px-4 py-3 border-b border-border shrink-0"
+                                                onTouchStart={onSheetTouchStart}
+                                                onTouchMove={onSheetTouchMove}
+                                                onTouchEnd={onSheetTouchEnd}
+                                                onTouchCancel={onSheetTouchEnd}
+                                        >
                                                 <Bell class="size-4 text-primary" />
                                                 <span class="text-sm font-medium">Notifications</span>
                                                 {unread() > 0 ? (
@@ -326,7 +407,15 @@ export default function NotificationBell(props: { placement?: 'top' | 'rail'; co
                                                         </div>
                                                 </div>
                                         </Show>
-                                </div>
+                                                        </div>
+                                                </>
+                                        )
+                                        return (
+                                                <Show when={isMobileSheet.current} fallback={panel()}>
+                                                        <Portal mount={document.body}>{panel()}</Portal>
+                                                </Show>
+                                        )
+                                })()}
                         </Show>
                 </div>
         )

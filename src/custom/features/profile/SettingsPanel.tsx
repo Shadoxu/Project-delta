@@ -39,6 +39,8 @@ import { cn } from '@/lib/utils'
 import { toast } from '@/lib/toast'
 import Row from './SettingsRow'
 import PackagesPanel from './PackagesPanel'
+import { openCurriculumPicker } from '@/features/curriculum/curriculum-modal.solid'
+import { getMarkingSchemeForExam } from '@/data/content/curriculum'
 
 export default function SettingsPanel(): JSX.Element {
         // Mirrors KIND_META in the notification center — same icon language so users
@@ -551,7 +553,7 @@ export default function SettingsPanel(): JSX.Element {
                         </div>
 
                         {/* Goals */}
-                        <GlassCard data-guide="study-goals" class="p-5 shrink-0">
+                        <GlassCard data-guide="study-goals" class="p-4 lg:p-5 max-lg:rounded-[16px] shrink-0">
                                 <SectionTitle Ic={Target} title="Study Goals" />
                                 <div class="divide-y divide-white/[0.06]">
                                         <Row label="Daily study goal" hint="Target hours per day (powers your goal ring and daily streak)">
@@ -622,7 +624,7 @@ export default function SettingsPanel(): JSX.Element {
                         </GlassCard>
 
                         {/* Notifications — wired to the real per-kind preferences */}
-                        <GlassCard data-guide="settings-notifications" class="p-5 shrink-0">
+                        <GlassCard data-guide="settings-notifications" class="p-4 lg:p-5 max-lg:rounded-[16px] shrink-0">
                                 <SectionTitle Ic={Bell} title="Notifications" />
                                 <div class="flex flex-wrap items-center gap-2 mb-2.5">
                                         <span class={cn('text-[11.5px] font-medium px-2.5 py-1 rounded-[8px] border', allMuted() ? 'bg-white/10 border-white/25 text-white' : 'bg-white/[0.025] border-white/[0.08] text-muted-foreground')}>
@@ -671,7 +673,7 @@ export default function SettingsPanel(): JSX.Element {
                         </GlassCard>
 
                         {/* Appearance */}
-                        <GlassCard data-guide="settings-appearance" class="p-5 shrink-0">
+                        <GlassCard data-guide="settings-appearance" class="p-4 lg:p-5 max-lg:rounded-[16px] shrink-0">
                                 <SectionTitle Ic={Sliders} title="Appearance" />
                                 <div class="divide-y divide-white/[0.06]">
                                         <Row label="Accent tint" hint="Re-colors the active pill, toggles and focus ring — Mono is the pure monochrome theme">
@@ -753,7 +755,7 @@ export default function SettingsPanel(): JSX.Element {
                                                         aria-label="UI scale in percent"
                                                         onInput={(e) => appStore.getState().setUiScale(Number(e.currentTarget.value))}
                                                         onChange={() => flash()}
-                                                        class="w-full accent-primary"
+                                                        class="w-full accent-white"
                                                 />
                                                 <div class="flex items-center justify-between gap-2 mt-2 flex-wrap">
                                                         <span class="text-[11px] tabular-nums text-muted-foreground">{MIN_UI_SCALE}%–{MAX_UI_SCALE}%</span>
@@ -800,7 +802,7 @@ export default function SettingsPanel(): JSX.Element {
 						</GlassCard>
 
 						{/* Dashboard Layout & Board Editor */}
-						<GlassCard data-guide="settings-layout" class="p-5 shrink-0">
+						<GlassCard data-guide="settings-layout" class="p-4 lg:p-5 max-lg:rounded-[16px] shrink-0">
 								<SectionTitle Ic={LayoutGrid} title="Dashboard Layout & Board Editor" />
 								<p class="text-xs text-muted-foreground mb-3">
 										Switch instantly between curated monochrome presets, or add/remove individual tiles.
@@ -909,7 +911,7 @@ export default function SettingsPanel(): JSX.Element {
                         {/* App — native-style install story (Task 25): status, one-click
                         install when the browser offers the prompt, platform guidance
                         when it doesn't (iOS), and the offline guarantee. */}
-                        <GlassCard class="p-5 shrink-0">
+                        <GlassCard class="p-4 lg:p-5 max-lg:rounded-[16px] shrink-0">
                                 <SectionTitle Ic={Smartphone} title="App" />
                                 <div class="divide-y divide-white/[0.06]">
                                         <Row
@@ -975,12 +977,24 @@ export default function SettingsPanel(): JSX.Element {
                         </GlassCard>
 
                         {/* Dashboard & Curriculum */}
-                        <GlassCard class="p-5 shrink-0">
+                        <GlassCard class="p-4 lg:p-5 max-lg:rounded-[16px] shrink-0">
                                 <SectionTitle Ic={Layout} title="Dashboard &amp; Curriculum" />
                                 <div class="divide-y divide-white/[0.06]">
                                         <Row
-                                                label="Personalized setup & tips"
-                                                hint={`${app.profile.examName || 'Custom goal'} · ${app.onboardingPace === 'fast' ? 'minimal tips' : app.onboardingHintsMuted ? 'tips muted' : `${app.onboardingPace} tips`} · ${app.subjects.length} subject${app.subjects.length === 1 ? '' : 's'}`}
+                                                label="Curriculum &amp; exam track"
+                                                hint={`${app.profile.examName || 'Custom goal'} · ${app.subjects.length} subject${app.subjects.length === 1 ? '' : 's'} · ${getMarkingSchemeForExam(app.profile.examName).shortLabel}`}
+                                        >
+                                                <button
+                                                        type="button"
+                                                        onClick={() => openCurriculumPicker()}
+                                                        class="flex items-center gap-1.5 rounded-[10px] btn-tint-solid px-3.5 py-1.5 text-[12.5px] font-medium shrink-0"
+                                                >
+                                                        <Sparkles class="size-3.5" /> Switch track
+                                                </button>
+                                        </Row>
+                                        <Row
+                                                label="Tips &amp; welcome intro"
+                                                hint={`${app.onboardingPace === 'fast' ? 'Minimal tips' : app.onboardingHintsMuted ? 'Tips muted' : `${app.onboardingPace} tips`}`}
                                         >
                                                 <div class="flex items-center gap-2 shrink-0">
                                                         <button
@@ -994,9 +1008,9 @@ export default function SettingsPanel(): JSX.Element {
                                                         </button>
                                                         <button
                                                                 onClick={() => appStore.getState().openOnboarding(0)}
-                                                                class="btn-surface-cta flex items-center gap-2 rounded-[10px] px-3 py-1.5 text-[12.5px] font-medium shrink-0"
+                                                                class="btn-surface-cta flex items-center gap-1.5 rounded-[10px] px-3 py-1.5 text-[12.5px] font-medium shrink-0"
                                                         >
-                                                                <Sparkles class="size-3.5 text-primary" /> Setup
+                                                                Replay Intro
                                                         </button>
                                                 </div>
                                         </Row>
@@ -1025,7 +1039,7 @@ export default function SettingsPanel(): JSX.Element {
                         <div class="shrink-0"><PackagesPanel /></div>
 
                         {/* Data — export / import full local state */}
-                        <GlassCard class="p-5 shrink-0">
+                        <GlassCard class="p-4 lg:p-5 max-lg:rounded-[16px] shrink-0">
                                 <SectionTitle Ic={Database} title="Data" />
                                 <div class="divide-y divide-white/[0.08]">
                                         <Row label="Export backup" hint="Download every note, score, point and preference as a JSON file">
@@ -1049,7 +1063,7 @@ export default function SettingsPanel(): JSX.Element {
                         </GlassCard>
 
                         {/* Snapshot slots — named slots holding the ENTIRE local state, restorable in this browser */}
-                        <GlassCard class="p-5 shrink-0">
+                        <GlassCard class="p-4 lg:p-5 max-lg:rounded-[16px] shrink-0">
                                 <SectionTitle Ic={Cloud} title="Save Slots" />
                                 <div class="divide-y divide-white/[0.06]">
                                 <Row
@@ -1215,7 +1229,7 @@ export default function SettingsPanel(): JSX.Element {
                         </GlassCard>
 
                         {/* Local SQLite Database */}
-                        <GlassCard class="p-5 shrink-0">
+                        <GlassCard class="p-4 lg:p-5 max-lg:rounded-[16px] shrink-0">
                                 <SectionTitle Ic={Database} title="SQLite Database" />
                                 <div class="divide-y divide-white/[0.08]">
                                         <Row
@@ -1250,7 +1264,7 @@ export default function SettingsPanel(): JSX.Element {
                         </GlassCard>
 
                         {/* Danger */}
-                        <GlassCard class="p-5 shrink-0 border-white/[0.11]">
+                        <GlassCard class="p-4 lg:p-5 max-lg:rounded-[16px] shrink-0 border-white/[0.11]">
                                 <SectionTitle Ic={Trash2} title="Danger Zone" iconClass="size-4 text-foreground/85" />
                                 <Row label="Clear all local data" hint="Resets progress, notes, and test history on this device">
                                         <button

@@ -38,6 +38,7 @@ import { app, useSubjectProgress, useTotalHours } from '@/state/store.solid'
 import { appStore, type UserProfile } from '@/state/store'
 import { buildExperienceLadder, computePlayerLevel } from '@/domain/game-progression'
 import SettingsPanel from '@/features/profile/SettingsPanel'
+import { openCurriculumPicker } from '@/features/curriculum/curriculum-modal.solid'
 import { cn } from '@/lib/utils'
 import type { IconComponent } from '@/lib/icon-type'
 
@@ -124,7 +125,7 @@ export default function ProfilePage(): JSX.Element {
 
         const avg = createMemo(() =>
                 app.history.length
-                        ? Math.round(app.history.reduce((a, h) => a + (h.score / h.total) * 100, 0) / app.history.length)
+                        ? Math.round(app.history.reduce((a, h) => a + (h.total > 0 ? (h.score / h.total) * 100 : 0), 0) / app.history.length)
                         : 0
         )
 
@@ -199,8 +200,9 @@ export default function ProfilePage(): JSX.Element {
                                         {/* LEFT — user profile */}
                                         <aside class="w-full lg:w-[400px] xl:w-[430px] shrink-0 lg:h-full lg:overflow-y-auto scroll-area flex flex-col gap-4 lg:pr-1.5">
                                                 {/* Identity + inline editable profile details */}
-                                                <GlassCard data-guide="profile-details" strong class={cn('relative p-5 shrink-0', ANIM)}>
-                                                        <div class="absolute top-3 right-3 flex items-center gap-1">
+                                                <GlassCard data-guide="profile-details" strong class={cn('relative p-5 max-lg:rounded-[24px] max-lg:cockpit-hero shrink-0', ANIM)}>
+                                                        {/* Desktop top-right actions (unchanged) */}
+                                                        <div class="hidden lg:flex absolute top-3 right-3 items-center gap-1">
                                                                 <Show when={saved()}>
                                                                         <span class="flex items-center gap-1 text-[11.5px] text-foreground/85 mr-1">
                                                                                 <Check class="size-3" /> Saved
@@ -240,7 +242,71 @@ export default function ProfilePage(): JSX.Element {
                                                                 </button>
                                                         </div>
 
-                                                        <div class="flex items-center gap-4 pr-16">
+                                                        {/* Mobile-only (< lg) centered Obsidian Cockpit profile spotlight */}
+                                                        <div class="lg:hidden flex flex-col items-center text-center pt-1">
+                                                                <div class="relative p-1.5 rounded-full ring-1 ring-white/[0.16] bg-white/[0.03]">
+                                                                        <Avatar name={app.profile.name} size={78} />
+                                                                        <span
+                                                                                title={`Level ${levelInfo().level} — ${points().toLocaleString()} XP`}
+                                                                                class="absolute -bottom-1.5 left-1/2 -translate-x-1/2 rounded-full bg-[var(--tint-signal)] px-2.5 py-0.5 text-[10.5px] font-bold text-[var(--tint-signal-foreground)] tabular-nums whitespace-nowrap shadow-md"
+                                                                        >
+                                                                                Lv.{levelInfo().level}
+                                                                        </span>
+                                                                </div>
+                                                                <h3 class="font-heading text-[23px] font-bold tracking-[-0.03em] mt-4">
+                                                                        {app.profile.name.trim() || 'Your Profile'}
+                                                                </h3>
+                                                                <p class="text-[12.5px] text-muted-foreground mt-1 flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5">
+                                                                        <span class="font-semibold text-foreground/90 tabular-nums">{points().toLocaleString()} XP</span>
+                                                                        <span aria-hidden="true" class="text-white/20">·</span>
+                                                                        <span>{app.profile.examName.trim() || 'Custom goal'}</span>
+                                                                        <Show when={app.profile.location.trim()}>
+                                                                                <span aria-hidden="true" class="text-white/20">·</span>
+                                                                                <span>{app.profile.location}</span>
+                                                                        </Show>
+                                                                </p>
+                                                                <Show when={saved()}>
+                                                                        <span class="mt-2 inline-flex items-center gap-1 text-[11.5px] font-medium text-foreground">
+                                                                                <Check class="size-3" /> Saved
+                                                                        </span>
+                                                                </Show>
+                                                                <div class="mt-5 flex items-center justify-center gap-2.5 w-full">
+                                                                        <Show
+                                                                                when={isDetailsEditing()}
+                                                                                fallback={
+                                                                                        <button
+                                                                                                type="button"
+                                                                                                onClick={() => setEditingDetails(true)}
+                                                                                                class="flex-1 min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-full btn-tint-solid px-5 text-[13px] font-semibold active:scale-[0.97]"
+                                                                                        >
+                                                                                                <Pencil class="size-3.5" aria-hidden="true" />
+                                                                                                <span>Edit Profile</span>
+                                                                                        </button>
+                                                                                }
+                                                                        >
+                                                                                <button
+                                                                                        type="button"
+                                                                                        onClick={() => setEditingDetails(false)}
+                                                                                        class="flex-1 min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-full btn-tint-solid px-5 text-[13px] font-semibold active:scale-[0.97]"
+                                                                                >
+                                                                                        <Check class="size-3.5" aria-hidden="true" />
+                                                                                        <span>Done</span>
+                                                                                </button>
+                                                                        </Show>
+                                                                        <button
+                                                                                type="button"
+                                                                                onClick={copyProfileLink}
+                                                                                aria-label="Copy profile link"
+                                                                                class="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-full bg-white/[0.08] border border-white/[0.11] px-5 text-[13px] font-medium text-foreground active:scale-[0.97]"
+                                                                        >
+                                                                                <Link2 class="size-3.5" aria-hidden="true" />
+                                                                                <span>Share</span>
+                                                                        </button>
+                                                                </div>
+                                                        </div>
+
+                                                        {/* Desktop horizontal header (unchanged) */}
+                                                        <div class="hidden lg:flex items-center gap-4 pr-16">
                                                                 <div class="relative shrink-0">
                                                                         <Avatar name={app.profile.name} size={72} />
                                                                         <span
@@ -282,10 +348,14 @@ export default function ProfilePage(): JSX.Element {
                                                                         </p>
                                                                         <button
                                                                                 type="button"
-                                                                                onClick={() => setEditingDetails(true)}
+                                                                                onClick={() =>
+                                                                                        !app.profile.examName.trim()
+                                                                                                ? openCurriculumPicker()
+                                                                                                : setEditingDetails(true)
+                                                                                }
                                                                                 class="inline-flex items-center gap-1 text-[11.5px] font-medium text-foreground hover:underline underline-offset-4 whitespace-nowrap shrink-0"
                                                                         >
-                                                                                <span>Personalize</span>
+                                                                                <span>{!app.profile.examName.trim() ? 'Choose track' : 'Personalize'}</span>
                                                                                 <ChevronRight class="size-3" aria-hidden="true" />
                                                                         </button>
                                                                 </div>
@@ -366,7 +436,7 @@ export default function ProfilePage(): JSX.Element {
                                                 </GlassCard>
 
                                                 {/* Stat strip */}
-                                                <GlassCard class={cn('overflow-hidden shrink-0', ANIM)} style="animation-delay: 40ms">
+                                                <GlassCard class={cn('overflow-hidden max-lg:rounded-[16px] shrink-0', ANIM)} style="animation-delay: 40ms">
                                                         <div class="grid grid-cols-2 gap-px bg-white/[0.075]">
                                                                 <For each={statRows()}>
                                                                         {(row) => {
@@ -374,7 +444,7 @@ export default function ProfilePage(): JSX.Element {
                                                                                 return (
                                                                                         <div class="bg-[oklch(0.132_0_0)] p-4 flex flex-col gap-1.5 min-w-0">
                                                                                                 <span class="flex items-center gap-1.5 kicker truncate">
-                                                                                                        <Icon class={`size-3.5 shrink-0 opacity-75 ${row.iconCls}`} aria-hidden="true" />
+                                                                                                        <Icon class={`size-3.5 shrink-0 opacity-80 ${row.iconCls}`} aria-hidden="true" />
                                                                                                         <span class="truncate">{row.label}</span>
                                                                                                 </span>
                                                                                                 <p class="font-heading text-[24px] font-bold tracking-[-0.025em] tabular leading-none mt-1">{row.value}</p>
@@ -386,7 +456,7 @@ export default function ProfilePage(): JSX.Element {
                                                 </GlassCard>
 
                                                 {/* Infinite Experience Ladder */}
-                                                <GlassCard class={cn('p-5 relative overflow-hidden shrink-0', ANIM)} style="animation-delay: 80ms">
+                                                <GlassCard class={cn('p-4 lg:p-5 max-lg:rounded-[16px] relative overflow-hidden shrink-0', ANIM)} style="animation-delay: 80ms">
                                                         <div class="flex items-start gap-4 flex-wrap sm:flex-nowrap">
                                                                 <div class="flex flex-col items-center gap-2 shrink-0 mx-auto sm:mx-0">
                                                                         <ProgressRing value={journeyProgress()} size={104} stroke={5.5} ticks={48}>
@@ -442,7 +512,7 @@ export default function ProfilePage(): JSX.Element {
                                                 {/* Subject Mastery — cached/hydrated rings win (offline-with-cache must
                                                                          render the persisted catalog, brief trap 12); shimmer only before
                                                                          the FIRST ever hydration, i.e. catalog still empty (upgrade #1). */}
-                                                <GlassCard class={cn('p-5 shrink-0', ANIM)} style="animation-delay: 110ms">
+                                                <GlassCard class={cn('p-4 lg:p-5 max-lg:rounded-[16px] shrink-0', ANIM)} style="animation-delay: 110ms">
                                                         <p class="font-heading text-[14px] font-semibold tracking-tight mb-4">Subject Mastery</p>
                                                         <Show
                                                                 when={app.subjects.length > 0}
@@ -480,7 +550,7 @@ export default function ProfilePage(): JSX.Element {
                                                 </GlassCard>
 
                                                 {/* Recent Activity */}
-                                                <GlassCard class={cn('p-5 overflow-hidden shrink-0', ANIM)} style="animation-delay: 140ms">
+                                                <GlassCard class={cn('p-4 lg:p-5 max-lg:rounded-[16px] overflow-hidden shrink-0', ANIM)} style="animation-delay: 140ms">
                                                         <p class="font-heading text-[14px] font-semibold tracking-tight mb-3">Recent Activity</p>
                                                         <Show
                                                                 when={app.activity.length > 0}
@@ -534,7 +604,7 @@ export default function ProfilePage(): JSX.Element {
                                                 </GlassCard>
 
                                                 {/* Experience Standing — Level, Rank & Infinite XP Rate */}
-                                                <GlassCard class={cn('p-5 shrink-0', ANIM)} style="animation-delay: 170ms">
+                                                <GlassCard class={cn('p-4 lg:p-5 max-lg:rounded-[16px] shrink-0', ANIM)} style="animation-delay: 170ms">
                                                         <div class="flex items-center justify-between mb-3">
                                                                 <p class="font-heading text-[14px] font-semibold tracking-tight flex items-center gap-2">
                                                                         <Crown class="size-4 text-primary" aria-hidden="true" />

@@ -16,7 +16,7 @@ export default function ScrollToTop(props: ScrollToTopProps): JSX.Element {
                         onClick={props.onclick}
                         aria-label="Scroll to top"
                         class={
-                                'fixed bottom-20 right-4 lg:bottom-6 lg:right-6 z-[80] grid place-items-center size-9 rounded-[10px] glass-strong elev-2 border border-white/[0.09] text-muted-foreground hover:text-foreground hover:bg-white/[0.1] transition-all duration-150 ' +
+                                'fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] right-4 lg:bottom-6 lg:right-6 z-[80] grid place-items-center size-11 lg:size-9 rounded-full lg:rounded-[10px] glass-strong elev-2 border border-white/[0.09] text-muted-foreground hover:text-foreground hover:bg-white/[0.1] transition-all duration-150 ' +
                                 (props.show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2 pointer-events-none')
                         }
                 >

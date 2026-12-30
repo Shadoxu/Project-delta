@@ -15,6 +15,7 @@ import { GlassCard, ProgressRing } from '@/components/ui'
 import { app } from '@/state/store.solid'
 import { cn } from '@/lib/utils'
 import type { ResultData } from '@/features/tests/types'
+import { safeScorePercent } from '@/features/tests/analysis-math'
 
 // PORT-NOTE: the `resultStat` {#snippet} maps to a local component (Solid has
 // no snippets); call sites and classes are unchanged.
@@ -34,7 +35,7 @@ interface ResultsViewProps {
 }
 
 export default function ResultsView(props: ResultsViewProps): JSX.Element {
-        const pct = createMemo(() => (props.result.score / props.result.total) * 100)
+        const pct = createMemo(() => safeScorePercent(props.result.score, props.result.total))
         const accuracy = createMemo(
                 () => (props.result.correct + props.result.wrong > 0 ? (props.result.correct / (props.result.correct + props.result.wrong)) * 100 : 0)
         )

@@ -16,6 +16,7 @@ import { cn } from '@/lib/utils'
 import { app } from '@/state/store.solid'
 import type { HistoryRow } from '@/state/store'
 import type { ResultData } from '@/features/tests/types'
+import { estimateSubjectBreakdown } from '@/features/tests/analysis-math'
 
 // PORT-NOTE: the `bar` {#snippet} maps to a local component (Solid has no
 // snippets); call sites and classes are unchanged.
@@ -56,13 +57,7 @@ export default function AnalysisView(props: AnalysisViewProps): JSX.Element {
 		}
 		const fallbackSubjects =
 			app.subjects.length > 0 ? app.subjects.slice(0, 4).map((s) => s.name) : ['General']
-		const seed = props.row ? props.row.score : 150
-		return fallbackSubjects.map((sub, k) => {
-			const total = 10
-			const correct = Math.max(2, Math.round((seed / 300) * 10) - k)
-			const wrong = Math.min(total - correct, 2 + k)
-			return { sub, total, correct, wrong, unattempted: total - correct - wrong }
-		})
+		return estimateSubjectBreakdown(fallbackSubjects, props.row)
 	})
 
 	return (

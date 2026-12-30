@@ -44,6 +44,7 @@ import type { TestItem, Question } from '@/data/content/content-types'
 import { queryQuestionsFromDb } from '@/db/sqlite'
 import type { HistoryRow } from '@/state/store'
 import { cn } from '@/lib/utils'
+import { getMarkingSchemeForExam } from '@/data/content/curriculum'
 import type { ResultData, View } from '@/features/tests/types'
 import AttemptView from '@/features/tests/AttemptView'
 import ResultsView from '@/features/tests/ResultsView'
@@ -98,6 +99,7 @@ export default function TestsPage(): JSX.Element {
         type SortKey = 'deadline' | 'name' | 'questions'
         const [type, setType] = createSignal<string>('All')
         const types = createMemo(() => ['All', ...Array.from(new Set(app.tests.map((t) => t.type)))])
+        const markingScheme = createMemo(() => getMarkingSchemeForExam(app.profile.examName))
         const [query, setQuery] = createSignal('')
         const [diff, setDiff] = createSignal<string>('All')
         const DIFFS = ['All', 'Easy', 'Moderate', 'Hard']
@@ -331,8 +333,9 @@ export default function TestsPage(): JSX.Element {
                         else wrong++
                 })
                 const unattempted = qs.length - correct - wrong
-                const score = correct * 4 - wrong // JEE marking
-                const scaledTotal = qs.length * 4
+                const scheme = markingScheme()
+                const score = correct * scheme.correct + wrong * scheme.wrong
+                const scaledTotal = qs.length * scheme.correct
                 toast('Test submitted', {
                         description: `Scored ${Math.max(0, score)}/${scaledTotal} — ${correct} correct · ${wrong} wrong · ${unattempted} skipped`,
                 })
@@ -440,7 +443,7 @@ export default function TestsPage(): JSX.Element {
                                                                         <h2 class="font-heading text-[20px] font-semibold tracking-tight leading-tight">Available tests</h2>
                                                                         <p class="mt-0.5 text-[12.5px] text-muted-foreground">Pick a paper, start the timer, review your analysis.</p>
                                                                 </div>
-                                                                <button onClick={() => setView('history')} class="flex shrink-0 items-center gap-1.5 rounded-[10px] btn-surface-cta px-3 py-1.5 text-[12.5px] font-medium">
+                                                                <button onClick={() => setView('history')} class="flex shrink-0 items-center gap-1.5 rounded-[10px] max-lg:rounded-full max-lg:min-h-[40px] max-lg:px-3.5 btn-surface-cta px-3 py-1.5 text-[12.5px] font-medium">
                                                                         <History class="size-3.5" /> Test History
                                                                 </button>
                                                         </div>
@@ -454,7 +457,7 @@ export default function TestsPage(): JSX.Element {
                                                                                                 onClick={() => setType(t)}
                                                                                                 aria-pressed={type() === t ? 'true' : 'false'}
                                                                                                 class={cn(
-                                                                                                        'relative px-3 pb-2.5 pt-1 text-[13px] transition-colors whitespace-nowrap shrink-0',
+                                                                                                        'relative px-3 pb-2.5 pt-1 max-lg:min-h-[44px] inline-flex items-center text-[13px] transition-colors whitespace-nowrap shrink-0',
                                                                                                         type() === t
                                                                                                                 ? 'text-foreground font-semibold'
                                                                                                                 : 'text-muted-foreground hover:text-foreground font-medium',
@@ -468,26 +471,29 @@ export default function TestsPage(): JSX.Element {
                                                                                 )}
                                                                         </For>
                                                                 </div>
-                                                                <div class="flex items-center gap-2 mb-2">
-                                                                        <span class="kicker">Sort</span>
-                                                                        <select
-                                                                                value={sort()}
-                                                                                onChange={(e) => setSort(e.currentTarget.value as SortKey)}
-                                                                                aria-label="Sort tests"
-                                                                                class="h-8 rounded-[10px] bg-white/[0.03] border border-white/[0.08] px-2.5 text-[12px] text-foreground outline-none transition-colors focus:border-white/30 cursor-pointer [&>option]:bg-neutral-900"
-                                                                        >
-                                                                                <For each={SORTS}>
-                                                                                        {([v, l]) => <option value={v}>{l}</option>}
-                                                                                </For>
-                                                                        </select>
+                                                                <div class="flex items-center justify-between gap-2 mb-2 max-lg:w-full">
+                                                                        <div class="flex items-center gap-2">
+                                                                                <span class="kicker">Sort</span>
+                                                                                <select
+                                                                                        value={sort()}
+                                                                                        onChange={(e) => setSort(e.currentTarget.value as SortKey)}
+                                                                                        aria-label="Sort tests"
+                                                                                        class="h-8 max-lg:h-9 rounded-[10px] max-lg:rounded-[12px] bg-white/[0.03] max-lg:bg-[oklch(0.142_0_0)] border border-white/[0.08] px-2.5 text-[12px] text-foreground outline-none transition-colors focus:border-white/30 cursor-pointer [&>option]:bg-neutral-900"
+                                                                                >
+                                                                                        <For each={SORTS}>
+                                                                                                {([v, l]) => <option value={v}>{l}</option>}
+                                                                                        </For>
+                                                                                </select>
+                                                                        </div>
+                                                                        <span class="lg:hidden text-[11.5px] text-muted-foreground tabular">{testList().length} test{testList().length === 1 ? '' : 's'}</span>
                                                                 </div>
                                                         </div>
 
                                                         <div class="flex items-center gap-3 flex-wrap">
                                                                 <SearchInput value={query()} onInput={setQuery} placeholder="Search tests or subjects…" class="w-full sm:w-64" />
-                                                                <div class="flex items-center gap-2 flex-wrap">
-                                                                        <span class="kicker">Difficulty</span>
-                                                                        <div class="inline-flex items-center rounded-[10px] border border-white/[0.08] bg-white/[0.025] p-0.5">
+                                                                <div class="flex items-center gap-2 max-lg:w-full">
+                                                                        <span class="kicker max-lg:hidden">Difficulty</span>
+                                                                        <div class="inline-flex items-center rounded-[10px] max-lg:rounded-full max-lg:w-full max-lg:overflow-x-auto max-lg:scroll-none border border-white/[0.08] bg-white/[0.025] p-0.5">
                                                                                 <For each={DIFFS}>
                                                                                         {(d) => (
                                                                                                 <button
@@ -495,9 +501,9 @@ export default function TestsPage(): JSX.Element {
                                                                                                         onClick={() => setDiff(d)}
                                                                                                         aria-pressed={diff() === d ? 'true' : 'false'}
                                                                                                         class={cn(
-                                                                                                                'rounded-[8px] px-2.5 py-1 text-[12px] font-medium transition-colors whitespace-nowrap',
+                                                                                                                'rounded-[8px] max-lg:rounded-full max-lg:flex-1 max-lg:min-h-[38px] px-2.5 py-1 text-[12px] font-medium transition-colors whitespace-nowrap shrink-0',
                                                                                                                 diff() === d
-                                                                                                                        ? 'bg-white/[0.11] text-foreground'
+                                                                                                                        ? 'bg-white/[0.11] text-foreground max-lg:bg-[var(--tint-signal)] max-lg:text-[var(--tint-signal-foreground)] max-lg:font-semibold'
                                                                                                                         : 'text-muted-foreground hover:text-foreground',
                                                                                                         )}
                                                                                                 >
@@ -507,14 +513,136 @@ export default function TestsPage(): JSX.Element {
                                                                                 </For>
                                                                         </div>
                                                                 </div>
-                                                                <span class="ml-auto text-[11.5px] text-muted-foreground tabular">{testList().length} test{testList().length === 1 ? '' : 's'}</span>
+                                                                <span class="hidden lg:inline ml-auto text-[11.5px] text-muted-foreground tabular">{testList().length} test{testList().length === 1 ? '' : 's'}</span>
                                                         </div>
 
                                                         <div class="flex-1 overflow-y-auto scroll-area pr-1">
                                                                 <Show
                                                                         when={!app.contentHydrated && app.tests.length === 0}
                                                                         fallback={
-                                                                                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
+                                                                        <Show
+                                                                                when={testList().length > 0}
+                                                                                fallback={
+                                                                                        <div class="py-6">
+                                                                                                <EmptyState
+                                                                                                        title="No tests match"
+                                                                                                        hint={query().trim() ? `Nothing named “${query().trim()}” with these filters — try clearing the search or difficulty.` : 'Try a different type or difficulty.'}
+                                                                                                        icon={<FileText class="size-6" />}
+                                                                                                />
+                                                                                        </div>
+                                                                                }
+                                                                        >
+                                                                                {/* Mobile-only (< lg): luminous Featured Next Test + sleek native hairline deck */}
+                                                                                <div class="lg:hidden flex flex-col gap-5 pb-4">
+                                                                                        <Show when={testList()[0]}>
+                                                                                                {(featured) => {
+                                                                                                        const fDue = () => featured().deadlineHours
+                                                                                                        const fAttempted = () => attemptedNames().has(featured().name)
+                                                                                                        const fCat = () =>
+                                                                                                                featured().subject && featured().subject !== featured().type
+                                                                                                                        ? `${featured().type} · ${featured().subject}`
+                                                                                                                        : featured().type
+                                                                                                        return (
+                                                                                                                <article class="cockpit-hero rounded-[24px] p-5 flex flex-col gap-4">
+                                                                                                                        <div class="flex items-center justify-between gap-2 text-[12px] text-muted-foreground">
+                                                                                                                                <span class="truncate font-medium text-foreground/85">Next up · {fCat()}</span>
+                                                                                                                                <Show
+                                                                                                                                        when={fDue() !== null}
+                                                                                                                                        fallback={<span class="shrink-0">Open</span>}
+                                                                                                                                >
+                                                                                                                                        <span class={cn('inline-flex items-center gap-1 tabular shrink-0', (fDue() ?? 99) <= 4 && 'text-foreground font-semibold')}>
+                                                                                                                                                <Clock class="size-3" /> {(fDue() ?? 0) <= 24 ? `${fDue()}h left` : `${Math.round((fDue() ?? 0) / 24)}d left`}
+                                                                                                                                        </span>
+                                                                                                                                </Show>
+                                                                                                                        </div>
+                                                                                                                        <div class="flex flex-col gap-1.5">
+                                                                                                                                <h3 class="font-heading text-[20px] font-bold tracking-[-0.025em] leading-[1.2] text-foreground">
+                                                                                                                                        {featured().name}
+                                                                                                                                </h3>
+                                                                                                                                <p class="text-[12.5px] text-muted-foreground tabular flex items-center gap-2 flex-wrap">
+                                                                                                                                        <span>{featured().questionCount} questions</span>
+                                                                                                                                        <span aria-hidden="true" class="text-white/20">·</span>
+                                                                                                                                        <span>{featured().durationMin} min</span>
+                                                                                                                                        <span aria-hidden="true" class="text-white/20">·</span>
+                                                                                                                                        <span>{featured().difficulty}</span>
+                                                                                                                                        <Show when={fAttempted()}>
+                                                                                                                                                <span class="inline-flex items-center gap-1 text-foreground/90 font-medium">
+                                                                                                                                                        · <Check class="size-3" /> Done
+                                                                                                                                                </span>
+                                                                                                                                        </Show>
+                                                                                                                                </p>
+                                                                                                                        </div>
+                                                                                                                        <button
+                                                                                                                                type="button"
+                                                                                                                                onClick={() => startAttempt(featured())}
+                                                                                                                                class="w-full min-h-[46px] inline-flex items-center justify-center gap-2 rounded-full btn-tint-solid px-5 text-[13.5px] font-semibold active:scale-[0.97]"
+                                                                                                                        >
+                                                                                                                                Start Test <ChevronRight class="size-4" />
+                                                                                                                        </button>
+                                                                                                                </article>
+                                                                                                        )
+                                                                                                }}
+                                                                                        </Show>
+
+                                                                                        <Show when={testList().length > 1}>
+                                                                                                <div class="flex flex-col gap-1">
+                                                                                                        <p class="px-0.5 text-[12px] font-medium text-muted-foreground">More papers</p>
+                                                                                                        <div class="divide-y divide-white/[0.07] border-t border-white/[0.07]">
+                                                                                                                <For each={testList().slice(1)}>
+                                                                                                                        {(t) => {
+                                                                                                                                const due = untrack(() => t.deadlineHours)
+                                                                                                                                const attempted = () => attemptedNames().has(t.name)
+                                                                                                                                const level = untrack(() => (t.difficulty === 'Hard' ? 3 : t.difficulty === 'Moderate' ? 2 : 1))
+                                                                                                                                return (
+                                                                                                                                        <button
+                                                                                                                                                type="button"
+                                                                                                                                                onClick={() => startAttempt(t)}
+                                                                                                                                                class="w-full min-h-[70px] py-3.5 px-0.5 flex items-center gap-3.5 text-left transition-colors active:bg-white/[0.04]"
+                                                                                                                                        >
+                                                                                                                                                <div class="min-w-0 flex-1 flex flex-col gap-1">
+                                                                                                                                                        <span class="font-heading text-[14.5px] font-semibold tracking-tight text-foreground/95 leading-snug truncate">
+                                                                                                                                                                {t.name}
+                                                                                                                                                        </span>
+                                                                                                                                                        <div class="flex items-center gap-2 text-[12px] text-muted-foreground tabular flex-wrap">
+                                                                                                                                                                <span>{t.questionCount} Q</span>
+                                                                                                                                                                <span aria-hidden="true" class="text-white/20">·</span>
+                                                                                                                                                                <span>{t.durationMin}m</span>
+                                                                                                                                                                <span aria-hidden="true" class="text-white/20">·</span>
+                                                                                                                                                                <span class="inline-flex items-center gap-1">
+                                                                                                                                                                        <span class="inline-flex items-end gap-[2px] h-2.5" aria-hidden="true">
+                                                                                                                                                                                <span class={cn('w-[2px] h-1 rounded-full', level >= 1 ? 'bg-foreground/85' : 'bg-white/15')} />
+                                                                                                                                                                                <span class={cn('w-[2px] h-[6.5px] rounded-full', level >= 2 ? 'bg-foreground/85' : 'bg-white/15')} />
+                                                                                                                                                                                <span class={cn('w-[2px] h-2.5 rounded-full', level >= 3 ? 'bg-foreground/90' : 'bg-white/15')} />
+                                                                                                                                                                        </span>
+                                                                                                                                                                        {t.difficulty}
+                                                                                                                                                                </span>
+                                                                                                                                                                <Show when={due !== null}>
+                                                                                                                                                                        <span aria-hidden="true" class="text-white/20">·</span>
+                                                                                                                                                                        <span class={due! <= 4 ? 'text-foreground font-medium' : ''}>
+                                                                                                                                                                                {due! <= 24 ? `${due}h left` : `${Math.round(due! / 24)}d left`}
+                                                                                                                                                                        </span>
+                                                                                                                                                                </Show>
+                                                                                                                                                                <Show when={attempted()}>
+                                                                                                                                                                        <span class="inline-flex items-center gap-0.5 text-foreground/85 font-medium">
+                                                                                                                                                                                · <Check class="size-3" /> Done
+                                                                                                                                                                        </span>
+                                                                                                                                                                </Show>
+                                                                                                                                                        </div>
+                                                                                                                                                </div>
+                                                                                                                                                <span class="size-10 rounded-full cockpit-tile grid place-items-center text-foreground/85 shrink-0">
+                                                                                                                                                        <ChevronRight class="size-4" aria-hidden="true" />
+                                                                                                                                                </span>
+                                                                                                                                        </button>
+                                                                                                                                )
+                                                                                                                        }}
+                                                                                                                </For>
+                                                                                                        </div>
+                                                                                                </div>
+                                                                                        </Show>
+                                                                                </div>
+
+                                                                                {/* Desktop (lg+): original 3-column GlassCard grid untouched */}
+                                                                                <div class="hidden lg:grid lg:grid-cols-2 xl:grid-cols-3 gap-3.5">
                                                                                         <For each={testList()}>
                                                                                                 {(t, i) => {
                                                                                                         const due = untrack(() => t.deadlineHours)
@@ -526,7 +654,7 @@ export default function TestsPage(): JSX.Element {
                                                                                                         return (
                                                                                                                 <GlassCard
                                                                                                                         class={cn(
-                                                                                                                                'group p-4 sm:p-5 flex flex-col gap-3 card-hover',
+                                                                                                                                'group p-5 flex flex-col gap-3 card-hover',
                                                                                                                                 !app.reduceMotion && 'animate-[fadeUp_0.22s_cubic-bezier(0.16,1,0.3,1)_both]'
                                                                                                                         )}
                                                                                                                         style={app.reduceMotion ? undefined : `animation-delay: ${Math.min(i(), 10) * 22}ms`}
@@ -571,7 +699,7 @@ export default function TestsPage(): JSX.Element {
                                                                                                                         </div>
                                                                                                                         <button
                                                                                                                                 onClick={() => startAttempt(t)}
-                                                                                                                                class="flex items-center justify-center gap-1.5 rounded-[10px] btn-instrument py-2.5 lg:py-2 text-[12.5px] font-medium whitespace-nowrap"
+                                                                                                                                class="flex items-center justify-center gap-1.5 rounded-[10px] btn-instrument py-2 text-[12.5px] font-medium whitespace-nowrap active:scale-[0.985]"
                                                                                                                         >
                                                                                                                                 Start Test <ChevronRight class="size-3.5" />
                                                                                                                         </button>
@@ -579,16 +707,8 @@ export default function TestsPage(): JSX.Element {
                                                                                                         )
                                                                                                 }}
                                                                                         </For>
-                                                                                        <Show when={testList().length === 0}>
-                                                                                                <div class="md:col-span-2 xl:col-span-3 py-6">
-                                                                                                        <EmptyState
-                                                                                                                title="No tests match"
-                                                                                                                hint={query().trim() ? `Nothing named “${query().trim()}” with these filters — try clearing the search or difficulty.` : 'Try a different type or difficulty.'}
-                                                                                                                icon={<FileText class="size-6" />}
-                                                                                                        />
-                                                                                                </div>
-                                                                                        </Show>
                                                                                 </div>
+                                                                        </Show>
                                                                         }
                                                                 >
                                                                         <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5" role="status" aria-live="polite" aria-busy="true">
@@ -627,6 +747,7 @@ export default function TestsPage(): JSX.Element {
                                                                 palette={palette()}
                                                                 totalSeconds={t.durationMin * 60}
                                                                 answeredCount={answeredCount()}
+                                                                markingLabel={markingScheme().shortLabel}
                                                                 timeExpired={secondsLeft() <= 0}
                                                                 onExit={requestExit}
                                                                 onTogglePalette={() => setPalette((p) => !p)}
@@ -674,7 +795,7 @@ export default function TestsPage(): JSX.Element {
                                                                                         <div class="flex-1 overflow-y-auto scroll-area">
                                                                                                 <For each={app.history}>
                                                                                                         {(h) => {
-                                                                                                                const hpct = () => (h.score / h.total) * 100
+                                                                                                                const hpct = () => (h.total > 0 ? (h.score / h.total) * 100 : 0)
                                                                                                                 return (
                                                                                                                         <button
                                                                                                                                 onClick={() => { setAnalysisRow(h); setView('analysis') }}
@@ -763,7 +884,7 @@ export default function TestsPage(): JSX.Element {
                                                         <div class="min-w-0">
                                                                 <p class="text-sm font-medium">Submit “{activeTest()?.name}”?</p>
                                                                 <p class="text-xs text-muted-foreground mt-1 leading-relaxed">
-                                                                        {answeredCount()} of {questions()?.length ?? 0} answered · {Math.max(0, (questions()?.length ?? 0) - answeredCount())} will be scored as skipped. Grading is final — +4 per correct, −1 per wrong.
+                                                                        {answeredCount()} of {questions()?.length ?? 0} answered · {Math.max(0, (questions()?.length ?? 0) - answeredCount())} will be scored as skipped. Grading is final — {markingScheme().label}.
                                                                 </p>
                                                         </div>
                                                 </div>

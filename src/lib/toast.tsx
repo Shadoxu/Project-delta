@@ -47,21 +47,15 @@ export function Toaster(props: { position?: 'bottom-right' | 'top-center' }): JS
   return (
     <Portal mount={document.body}>
       <div
-        class="fixed z-[9999] flex flex-col gap-2 pointer-events-none"
-        style={{
-          right: position() === 'bottom-right' ? '24px' : undefined,
-          bottom: position() === 'bottom-right' ? '24px' : undefined,
-          top: position() === 'top-center' ? '16px' : undefined,
-          left: position() === 'top-center' ? '50%' : undefined,
-          transform: position() === 'top-center' ? 'translateX(-50%)' : undefined,
-        }}
+        data-position={position()}
+        class="delta-toaster fixed z-[9999] flex flex-col gap-2 pointer-events-none"
         role="region"
         aria-label="Notifications"
       >
         <For each={toasts()}>
           {(t) => (
             <div
-              class="pointer-events-auto animate-[fadeUp_0.2s_ease] max-w-sm rounded-[14px] px-4 py-3 shadow-lg"
+              class="pointer-events-auto animate-sheet-up lg:animate-[fadeUp_0.2s_ease] max-w-sm rounded-[14px] px-4 py-3 shadow-lg"
               style={{
                 background: 'oklch(0.16 0 0)',
                 border: '1px solid oklch(1 0 0 / 0.1)',

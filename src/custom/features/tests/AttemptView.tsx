@@ -48,6 +48,7 @@ interface AttemptViewProps {
 	palette: boolean
 	totalSeconds: number
 	answeredCount: number
+	markingLabel?: string
 	timeExpired?: boolean
 	onExit: () => void
 	onTogglePalette: () => void
@@ -151,7 +152,7 @@ export default function AttemptView(props: AttemptViewProps): JSX.Element {
 										</button>
 										<div class="min-w-0">
 											<p class="text-sm font-medium truncate">{props.test.name}</p>
-											<p class="text-[12px] text-muted-foreground">{questions.length} questions · +4 / −1 marking</p>
+											<p class="text-[12px] text-muted-foreground">{questions.length} questions · {props.markingLabel ?? '+1 / 0 marking'}</p>
 										</div>
 									</div>
 									<div class="flex items-center gap-2 sm:gap-3 flex-wrap">

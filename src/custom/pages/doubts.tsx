@@ -12,7 +12,7 @@
 import { toast } from '@/lib/toast'
 // PORT-NOTE: svelte/transition's slide → CSS animation class on the thread
 // wrapper below (rulebook: transitions become mount/unmount + app.css classes).
-import { For, Show, createMemo, createSignal, untrack } from 'solid-js'
+import { For, Show, createEffect, createMemo, createSignal, untrack } from 'solid-js'
 import type { JSX } from '@solidjs/web'
 import {
         MessageCircleQuestion, Plus, ArrowBigUp, MessageSquare, CheckCircle2,
@@ -38,6 +38,15 @@ export default function DoubtsPage(props?: { embedded?: boolean }): JSX.Element 
         const [filter, setFilter] = createSignal('All')
         const [composing, setComposing] = createSignal(false)
         const [draft, setDraft] = createSignal({ text: '', subject: untrack(() => app.subjects[0]?.name ?? 'General') })
+        createEffect(
+                () => subjectOptions(),
+                (opts) => {
+                        const cur = untrack(() => draft().subject)
+                        if (opts.length > 0 && !opts.includes(cur)) {
+                                setDraft((d) => ({ ...d, subject: opts[0]! }))
+                        }
+                },
+        )
         const [query, setQuery] = createSignal('')
 
         // Task 48 — thread UI state (local, not persisted): which threads are

@@ -206,7 +206,7 @@ export default function AnalyticsPage(props?: { embedded?: boolean; horizontal?:
         const avgScore = createMemo(
                 () =>
                         history().length
-                                ? Math.round(history().reduce((a, h) => a + (h.score / h.total) * 100, 0) / history().length)
+                                ? Math.round(history().reduce((a, h) => a + (h.total > 0 ? (h.score / h.total) * 100 : 0), 0) / history().length)
                                 : 0
         )
 
@@ -223,7 +223,7 @@ export default function AnalyticsPage(props?: { embedded?: boolean; horizontal?:
         // V6 builds from history (12 newest attempts, reversed to chronological) —
         // NOT from app.scoreTrend (whose values are raw marks/300, legacy truth).
         const accuracyData = createMemo(() =>
-                history().slice(0, 12).reverse().map((h, i) => ({ t: `T${i + 1}`, score: Math.round((h.score / h.total) * 100) }))
+                history().slice(0, 12).reverse().map((h, i) => ({ t: `T${i + 1}`, score: Math.round(h.total > 0 ? (h.score / h.total) * 100 : 0) }))
         )
 
         // --- You vs. You (self-stats engine — zero other-learner inputs) ---

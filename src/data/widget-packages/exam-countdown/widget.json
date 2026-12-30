@@ -4,7 +4,7 @@
 	"package": "delta.widgets.custom",
 	"version": "1.0.0",
 	"data": {
-		"exam": "JEE Main",
+		"exam": "Target Exam",
 		"days": "84",
 		"date": "Jan 24",
 		"phase": "Revision sprint · Full mocks weekly"

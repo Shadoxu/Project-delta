@@ -13,6 +13,7 @@ import { Avatar, DeltaLogo, IconButton } from '@/components/ui'
 import NotificationBell from './NotificationBell'
 import { openPalette } from '@/state/palette-state.solid'
 import { playActionTick } from '@/lib/sound'
+import { clearLecture } from '@/services/learning'
 import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 import {
@@ -209,6 +210,7 @@ export function DesktopSideRail(): JSX.Element {
                   )}
                   style={active() ? 'color: var(--tint-signal)' : undefined}
                   onClick={() => {
+                    if (item.id === 'learning') clearLecture()
                     if (!active()) playActionTick(app.soundEnabled)
                   }}
                 >
@@ -251,39 +253,51 @@ export function MobileTopBar(): JSX.Element {
   const onProfile = createMemo(() => app.activeTab === 'profile')
   const pageTitle = createMemo(() => {
     if (app.activeTab === 'learning' && app.libraryView === 'doubts') return 'Doubts'
+    if (app.activeTab === 'home' && app.dashboardView === 'focus') return 'Focus Studio'
+    if (app.activeTab === 'home' && app.dashboardView === 'analytics') return 'Analytics'
     return TAB_LABELS[app.activeTab] ?? 'Project Delta'
   })
 
   return (
-    <header class="lg:hidden shrink-0 h-12 px-4 border-b border-white/[0.08] bg-background/95 backdrop-blur-md flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5 min-w-0">
+    <header class="lg:hidden shrink-0 h-[54px] px-3.5 bg-[oklch(0.105_0_0_/_0.82)] backdrop-blur-2xl flex items-center justify-between gap-2 border-b border-white/[0.05]">
+      <div class="flex items-center gap-1.5 min-w-0">
         <a
           href={resolve(pathForTab('home'))}
           aria-label="Project Delta — go to Quest Hub"
-          class="grid place-items-center size-7 rounded-[10px] shrink-0 transition-transform active:scale-95"
+          class="grid place-items-center size-10 -ml-1.5 rounded-full shrink-0 transition-all hover:bg-white/[0.06] active:scale-92 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
         >
           <DeltaLogo class="size-5.5" />
         </a>
-        <h1 class="font-heading text-[14.5px] font-semibold tracking-tight text-foreground truncate">
+        <h1 class="font-heading text-[16px] font-bold tracking-[-0.02em] text-foreground truncate">
           {pageTitle()}
         </h1>
       </div>
 
-      <div class="flex items-center gap-1.5 shrink-0">
-        <IconButton label="Search Project Delta" class="size-8" onclick={() => openPalette('topbar')}>
-          <Search class="size-3.5" />
+      <div class="flex items-center gap-0.5 shrink-0 -mr-1.5">
+        <IconButton
+          label="Search Project Delta"
+          class="size-10 rounded-full bg-transparent! border-transparent! text-muted-foreground hover:text-foreground hover:bg-white/[0.08]!"
+          onclick={() => openPalette('topbar')}
+        >
+          <Search class="size-[18px]" />
         </IconButton>
         <NotificationBell compact />
         <a
           href={resolve(pathForTab('profile'))}
           aria-label="Your profile and settings"
           aria-current={onProfile() ? 'page' : undefined}
-          class={cn(
-            'rounded-full transition-all shrink-0',
-            onProfile() && 'ring-2 ring-[var(--tint-ring)] ring-offset-2 ring-offset-background',
-          )}
+          class="grid place-items-center size-10 rounded-full shrink-0 transition-all hover:bg-white/[0.06] active:scale-92 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
         >
-          <Avatar name={profileName()} size={28} />
+          <span
+            class={cn(
+              'rounded-full transition-all',
+              onProfile()
+                ? 'ring-2 ring-[var(--tint-ring)] ring-offset-2 ring-offset-background'
+                : 'ring-1 ring-white/[0.16]',
+            )}
+          >
+            <Avatar name={profileName()} size={28} />
+          </span>
         </a>
       </div>
     </header>
@@ -296,45 +310,98 @@ const MOBILE_ITEMS: { id: TabId; label: string; icon: IconComponent }[] = [
 ]
 
 export function MobileBottomNav(): JSX.Element {
+  let navRef: HTMLElement | undefined
+  const itemRefs: (HTMLAnchorElement | undefined)[] = []
+  const [pillRect, setPillRect] = createSignal<{ x: number; w: number } | null>(null)
+
+  const activeIdx = createMemo(() => {
+    const isFocus = app.activeTab === 'focus' || (app.activeTab === 'home' && app.dashboardView === 'focus')
+    if (isFocus) return MOBILE_ITEMS.findIndex((i) => i.id === 'focus')
+    if (app.activeTab === 'home') return MOBILE_ITEMS.findIndex((i) => i.id === 'home')
+    return MOBILE_ITEMS.findIndex((i) => i.id === app.activeTab)
+  })
+
+  function measurePill(idx: number) {
+    const itemEl = idx >= 0 ? itemRefs[idx] : undefined
+    if (!navRef || !itemEl || itemEl.offsetWidth === 0) {
+      setPillRect(null)
+      return
+    }
+    setPillRect({ x: itemEl.offsetLeft, w: itemEl.offsetWidth })
+  }
+
+  createEffect(
+    () => activeIdx(),
+    (idx) => {
+      measurePill(idx)
+    },
+  )
+
+  onSettled(() => {
+    measurePill(activeIdx())
+    if (typeof ResizeObserver === 'undefined' || !navRef) return
+    const ro = new ResizeObserver(() => measurePill(activeIdx()))
+    ro.observe(navRef)
+    return () => ro.disconnect()
+  })
+
   return (
-    <nav
-      aria-label="Mobile navigation"
-      class="lg:hidden shrink-0 border-t border-white/[0.08] bg-background/95 backdrop-blur-md px-1 pt-0 pb-[max(0.25rem,env(safe-area-inset-bottom))] flex items-stretch justify-around"
-    >
-      <For each={MOBILE_ITEMS}>
-        {(item) => {
-          const active = () =>
-            item.id === 'focus'
-              ? app.activeTab === 'home' && app.dashboardView === 'focus'
-              : item.id === 'home'
-                ? app.activeTab === 'home' && app.dashboardView !== 'focus'
-                : app.activeTab === item.id
-          return (
-            <a
-              href={resolve(pathForTab(item.id))}
-              aria-current={active() ? 'page' : undefined}
-              onClick={() => {
-                if (!active()) playActionTick(app.soundEnabled)
-              }}
-              class={cn(
-                'relative flex-1 flex flex-col items-center justify-center gap-0.5 pt-2 pb-1 text-[10.5px] font-medium transition-all duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.92] whitespace-nowrap',
-                active() ? 'text-foreground font-semibold' : 'text-muted-foreground hover:text-foreground',
-              )}
-              style={active() ? 'color: var(--tint-signal)' : undefined}
-            >
-              <Show when={active()}>
-                <span
+    <div class="lg:hidden fixed inset-x-0 bottom-0 z-[70] pointer-events-none px-4 pt-5 pb-[max(0.8rem,env(safe-area-inset-bottom))] bg-gradient-to-t from-[oklch(0.105_0_0_/_0.96)] via-[oklch(0.105_0_0_/_0.52)] to-transparent flex justify-center">
+      <nav
+        ref={(el) => (navRef = el)}
+        aria-label="Mobile navigation"
+        class="pointer-events-auto relative w-full max-w-[400px] h-[60px] p-1.5 rounded-full cockpit-dock flex items-center justify-between gap-0.5"
+      >
+        {/* Sliding active luminous halo capsule */}
+        <span
+          aria-hidden="true"
+          class={cn(
+            'pointer-events-none absolute top-1.5 bottom-1.5 left-0 rounded-full bg-white/[0.11] ring-1 ring-inset ring-white/[0.15] transition-[transform,width,opacity] duration-[280ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform',
+            pillRect() === null ? 'opacity-0' : 'opacity-100',
+          )}
+          style={{
+            width: pillRect() ? `${pillRect()!.w}px` : '44px',
+            transform: pillRect() ? `translate3d(${pillRect()!.x}px, 0, 0)` : 'translate3d(0,0,0)',
+          }}
+        >
+          <span
+            class="absolute bottom-[5px] left-1/2 -translate-x-1/2 size-[3.5px] rounded-full"
+            style={{ background: 'var(--tint-signal)' }}
+          />
+        </span>
+        <For each={MOBILE_ITEMS}>
+          {(item, i) => {
+            const active = () => activeIdx() === i()
+            return (
+              <a
+                ref={(el) => {
+                  itemRefs[i()] = el
+                }}
+                href={resolve(pathForTab(item.id))}
+                aria-label={item.label}
+                title={item.label}
+                aria-current={active() ? 'page' : undefined}
+                onClick={() => {
+                  if (item.id === 'learning') clearLecture()
+                  if (!active()) playActionTick(app.soundEnabled)
+                }}
+                class={cn(
+                  'relative z-10 flex-1 min-w-[44px] h-[48px] rounded-full flex items-center justify-center transition-all duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.88] outline-none focus-visible:ring-2 focus-visible:ring-white/40',
+                  active()
+                    ? 'text-[var(--tint-signal)]'
+                    : 'text-muted-foreground/85 hover:text-foreground',
+                )}
+              >
+                <item.icon
+                  class={cn('size-[20px] shrink-0 transition-transform duration-150', active() && '-translate-y-[2px] dock-pop')}
                   aria-hidden="true"
-                  class="nav-snap-x absolute top-0 left-1/2 -translate-x-1/2 h-[2px] w-7 rounded-full"
-                  style="background: var(--tint-signal)"
                 />
-              </Show>
-              <item.icon class={cn('size-4 shrink-0 transition-transform duration-150', active() && 'scale-[1.06]')} aria-hidden="true" />
-              <span>{item.label}</span>
-            </a>
-          )
-        }}
-      </For>
-    </nav>
+                <span class="sr-only">{item.label}</span>
+              </a>
+            )
+          }}
+        </For>
+      </nav>
+    </div>
   )
 }

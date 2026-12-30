@@ -10,6 +10,7 @@ import { DB_SCHEMA_VERSION } from './schema'
 
 const REAL_APP_SEED_SOURCE = 'real-app-v2'
 const CATALOG_SIGNATURE_META_KEY = 'catalog_sync_signature'
+const NEUTRAL_CATALOG_META_KEY = 'neutral_catalog_v1'
 
 const MOCK_APP_STATE_KEYS_TO_RESET = [
   'streak',
@@ -201,6 +202,59 @@ export async function seedDatabaseIfEmpty(db: Database): Promise<boolean> {
       await syncYouTubePlaylistsIntoDb(db, now, currentSignature)
       changed = true
     }
+    // One-time neutral catalog migration: refresh hardcoded JEE default tests
+    // and topic titles only when the user has NOT enabled a custom curriculum.
+    if (getMetaValue(db, NEUTRAL_CATALOG_META_KEY) !== '1') {
+      const customCurriculumVal = (() => {
+        try {
+          const stmt = db.prepare(`SELECT value_json FROM app_state WHERE key = 'customCurriculum' LIMIT 1`)
+          const val = stmt.step() ? stmt.getAsObject().value_json : null
+          stmt.free()
+          return val === 'true'
+        } catch {
+          return false
+        }
+      })()
+      const seed = await import('../data/content/mock-data')
+      db.run('BEGIN TRANSACTION')
+      try {
+        if (!customCurriculumVal) {
+          db.run('DELETE FROM tests')
+          const testStmt = db.prepare(
+            `INSERT OR REPLACE INTO tests (id, name, type, subject, question_count, duration_min, deadline_hours, difficulty, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          )
+          seed.tests.forEach((t, i) => {
+            testStmt.run([
+              t.id,
+              t.name,
+              t.type,
+              t.subject,
+              t.questionCount,
+              t.durationMin,
+              t.deadlineHours,
+              t.difficulty,
+              i,
+            ])
+          })
+          testStmt.free()
+        }
+        db.run(
+          `UPDATE videos SET title = REPLACE(title, 'JEE Level Problems', 'Problem Solving & Drills') WHERE title LIKE '%JEE Level Problems%'`,
+        )
+        const metaStmt = db.prepare(`INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)`)
+        metaStmt.run([NEUTRAL_CATALOG_META_KEY, '1'])
+        metaStmt.free()
+        db.run('COMMIT')
+        changed = true
+      } catch (err) {
+        try {
+          db.run('ROLLBACK')
+        } catch {
+          /* ignore rollback failure */
+        }
+        throw err
+      }
+    }
     return changed
   }
 
@@ -325,6 +379,7 @@ export async function seedDatabaseIfEmpty(db: Database): Promise<boolean> {
     metaStmt.run(['seeded_at', new Date(now).toISOString()])
     metaStmt.run(['seed_source', REAL_APP_SEED_SOURCE])
     metaStmt.run([CATALOG_SIGNATURE_META_KEY, initialSignature])
+    metaStmt.run([NEUTRAL_CATALOG_META_KEY, '1'])
     metaStmt.run(['catalog_synced_at', new Date(now).toISOString()])
     metaStmt.free()
 

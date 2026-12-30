@@ -9,7 +9,7 @@
 // Panels adapt to provider capabilities: bookmarks only render when
 // supported; notes always exist (they live in the store, tagged lecture:<id>).
 // ============================================================================
-import { createMemo, createSignal, For, onSettled, Show } from 'solid-js'
+import { createMemo, createSignal, For, onSettled, Show, untrack } from 'solid-js'
 import type { JSX } from '@solidjs/web'
 // PORT-NOTE: svelte-sonner's toast.success/toast.error collapse to
 // `toast(msg, opts)` in '@/lib/toast' (same call shape, see module note).
@@ -64,7 +64,7 @@ export default function LectureDetail(props: LectureDetailProps): JSX.Element {
         // as a PLAIN object keeps the player $effect from re-running when the
         // service refreshes the catalog (new object identities, same ids).
         // svelte-ignore state_referenced_locally
-        const sessionLecture: LearningLecture = { ...lecture }
+        const sessionLecture: LearningLecture = untrack(() => ({ ...lecture }))
 
         // --- player session state --------------------------------------------------
         const [player, setPlayer] = createSignal<PlayerController | null>(null)

@@ -138,15 +138,16 @@ export default function LibraryPage(): JSX.Element {
                         chsLen: app.chapters.length,
                         hydrated: app.contentHydrated,
                 }),
-                ({ subs, chs }) => {
+                ({ subsLen, chsLen }) => {
+                        const { subjects: subs, chapters: chs } = appStore.getState()
                         const curSub = untrack(() => subject())
                         const curCh = untrack(() => chapterId())
                         let effectiveSub = curSub
-                        if (subs.length > 0 && !subs.some((s) => s.id === curSub)) {
+                        if (subsLen > 0 && !subs.some((s) => s.id === curSub)) {
                                 effectiveSub = subs[0]!.id
                                 setSubject(effectiveSub)
                         }
-                        if (chs.length > 0 && !chs.some((c) => c.id === curCh && c.subjectId === effectiveSub)) {
+                        if (chsLen > 0 && !chs.some((c) => c.id === curCh && c.subjectId === effectiveSub)) {
                                 const firstCh = chs.find((c) => c.subjectId === effectiveSub)?.id ?? ''
                                 setChapterId(firstCh)
                         }
@@ -480,10 +481,69 @@ export default function LibraryPage(): JSX.Element {
         const ss = createMemo(() => elapsed() % 60)
         const liveAccent = createMemo(() => (liveNow() ? accentOf(app.subjects, liveNow()!.subject) : app.subjects[0]!))
 
+        function stripLectureHistoryFlag() {
+                if (typeof window === 'undefined') return
+                const st = window.history.state as Record<string, unknown> | null
+                if (st && 'deltaLectureOpen' in st) {
+                        const nextState = { ...st }
+                        delete nextState.deltaLectureOpen
+                        window.history.replaceState(nextState, '', window.location.href)
+                }
+        }
+
+        function pushLectureHistoryFlag(id: string) {
+                if (typeof window === 'undefined') return
+                const st = (window.history.state ?? {}) as Record<string, unknown>
+                if (st.deltaLectureOpen === id) return
+                window.history.pushState({ ...st, deltaLectureOpen: id }, '', window.location.href)
+        }
+
+        function exitPlayer(closeLecture = true) {
+                setPlayerOpen(false)
+                if (closeLecture) {
+                        clearLecture()
+                        stripLectureHistoryFlag()
+                }
+        }
+
+        onSettled(() => {
+                const onPopState = () => {
+                        const st = window.history.state as Record<string, unknown> | null
+                        if (learning.activeLectureId && !(st && 'deltaLectureOpen' in st)) {
+                                setPlayerOpen(false)
+                                clearLecture()
+                        }
+                }
+                const onKeyDown = (e: KeyboardEvent) => {
+                        if (e.key !== 'Escape') return
+                        if (mobilePickerOpen()) {
+                                setMobilePickerOpen(false)
+                                return
+                        }
+                        const el = document.activeElement
+                        const typing =
+                                el &&
+                                (el.tagName === 'INPUT' ||
+                                        el.tagName === 'TEXTAREA' ||
+                                        (el as HTMLElement).isContentEditable)
+                        if (typing) return
+                        if (showingPlayer()) {
+                                exitPlayer(true)
+                        }
+                }
+                window.addEventListener('popstate', onPopState)
+                window.addEventListener('keydown', onKeyDown)
+                return () => {
+                        window.removeEventListener('popstate', onPopState)
+                        window.removeEventListener('keydown', onKeyDown)
+                }
+        })
+
         // --- handlers for the integrated lecture detail -----------------------------
         function openLectureById(id: string) {
                 setView('lectures')
                 setPlayerOpen(true)
+                pushLectureHistoryFlag(id)
                 if (learning.catalogs['delta-local']) {
                         selectLecture('delta-local', id)
                         return
@@ -515,6 +575,7 @@ export default function LibraryPage(): JSX.Element {
                 }
                 setView('lectures')
                 setPlayerOpen(true)
+                pushLectureHistoryFlag(l.id)
                 selectLecture('delta-local', l.id)
         }
 
@@ -565,14 +626,14 @@ export default function LibraryPage(): JSX.Element {
                                     Small screens: pinned horizontal subject pills + Chapter Roadmap drill-down. */}
                                 <div class="flex flex-col lg:flex-row lg:h-full overflow-hidden max-lg:overflow-visible bg-transparent">
                                         {/* Mobile (<lg): compact Subject & Chapter selector bar opening bottom sheet */}
-                                        <Show when={!doubtsView() && !live() && !showingPlayer()}>
+                                        <Show when={!doubtsView() && !live()}>
                                                 <button
                                                         type="button"
                                                         onClick={() => setMobilePickerOpen(true)}
                                                         aria-expanded={mobilePickerOpen() ? 'true' : 'false'}
                                                         aria-haspopup="dialog"
                                                         class={cn(
-                                                                'lg:hidden w-full flex items-center justify-between gap-2.5 px-4 py-2.5 border-b border-white/[0.075] bg-transparent text-left transition-colors hover:bg-white/[0.03]',
+                                                                'lg:hidden mx-3 mt-2.5 w-[calc(100%-1.5rem)] flex items-center justify-between gap-2.5 px-3.5 min-h-[48px] rounded-[14px] border border-white/[0.08] bg-[oklch(0.142_0_0)] text-left transition-colors active:scale-[0.99] hover:bg-[oklch(0.165_0_0)]',
                                                                 focusRing,
                                                         )}
                                                 >
@@ -616,6 +677,7 @@ export default function LibraryPage(): JSX.Element {
                                                                                                 setSubject(s.id)
                                                                                                 const first = app.chapters.find((c) => c.subjectId === s.id)
                                                                                                 if (first) setChapterId(first.id)
+                                                                                                if (showingPlayer()) exitPlayer(true)
                                                                                         }}
                                                                                         class={cn(
                                                                                                 'relative flex items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-left transition-colors group shrink-0',
@@ -665,6 +727,7 @@ export default function LibraryPage(): JSX.Element {
                                                                                                 <button
                                                                                                         onClick={() => {
                                                                                                                 setChapterId(c.id)
+                                                                                                                if (showingPlayer()) exitPlayer(true)
                                                                                                         }}
                                                                                                         class={cn(
                                                                                                                 'flex items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-left transition-colors shrink-0 max-lg:w-[230px]',
@@ -775,6 +838,18 @@ export default function LibraryPage(): JSX.Element {
                                                                 showingPlayer() || live() ? 'flex' : 'flex lg:hidden',
                                                         )}
                                                 >
+                                                        <Show when={showingPlayer()}>
+                                                                <button
+                                                                        type="button"
+                                                                        onClick={() => exitPlayer(true)}
+                                                                        class={cn(
+                                                                                'hidden lg:inline-flex items-center gap-1.5 mr-1 px-2.5 py-1.5 rounded-[9px] bg-white/[0.06] ring-1 ring-white/[0.1] text-[12px] font-medium text-foreground/90 hover:bg-white/[0.12] transition-colors whitespace-nowrap shrink-0',
+                                                                                focusRing,
+                                                                        )}
+                                                                >
+                                                                        <ArrowLeft class="size-3.5" aria-hidden="true" /> Back to lectures
+                                                                </button>
+                                                        </Show>
                                                         <button
                                                                 type="button"
                                                                 onClick={() => {
@@ -783,7 +858,7 @@ export default function LibraryPage(): JSX.Element {
                                                                 }}
                                                                 aria-pressed={!doubtsView() && !showingPlayer() ? 'true' : 'false'}
                                                                 class={cn(
-                                                                        'lg:hidden relative px-3 py-2.5 text-[13px] transition-colors whitespace-nowrap shrink-0',
+                                                                        'lg:hidden relative px-3 py-2.5 max-lg:min-h-[44px] inline-flex items-center text-[13px] transition-colors whitespace-nowrap shrink-0',
                                                                         focusRing,
                                                                         !doubtsView() && !showingPlayer()
                                                                                 ? 'text-foreground font-semibold'
@@ -822,7 +897,7 @@ export default function LibraryPage(): JSX.Element {
                                                                 onClick={() => setView('doubts')}
                                                                 aria-pressed={doubtsView() ? 'true' : 'false'}
                                                                 class={cn(
-                                                                        'lg:hidden relative px-3 py-2.5 text-[13px] transition-colors whitespace-nowrap shrink-0',
+                                                                        'lg:hidden relative px-3 py-2.5 max-lg:min-h-[44px] inline-flex items-center text-[13px] transition-colors whitespace-nowrap shrink-0',
                                                                         focusRing,
                                                                         doubtsView()
                                                                                 ? 'text-foreground font-semibold'
@@ -858,8 +933,8 @@ export default function LibraryPage(): JSX.Element {
 
                                                 {/* Secondary filter toolbar for the lecture catalog */}
                                                 <Show when={!live() && !doubtsView() && !showingPlayer()}>
-                                                        <div class="flex items-center gap-2.5 flex-wrap px-4 py-2.5 border-b border-white/[0.07] bg-transparent shrink-0">
-                                                                <div class="inline-flex items-center rounded-[10px] border border-white/[0.08] bg-white/[0.025] p-0.5 flex-wrap">
+                                                        <div class="flex items-center gap-2.5 flex-wrap px-3 sm:px-4 py-2.5 border-b border-white/[0.07] bg-transparent shrink-0">
+                                                                <div class="inline-flex items-center rounded-[10px] max-lg:rounded-full max-lg:w-full max-lg:overflow-x-auto max-lg:scroll-none max-lg:flex-nowrap border border-white/[0.08] bg-white/[0.025] p-0.5 flex-wrap max-lg:order-2">
                                                                         <For each={FILTERS}>
                                                                                 {([v, l]) => (
                                                                                         <button
@@ -867,9 +942,9 @@ export default function LibraryPage(): JSX.Element {
                                                                                                 onClick={() => setFilter(v)}
                                                                                                 aria-pressed={filter() === v ? 'true' : 'false'}
                                                                                                 class={cn(
-                                                                                                        'rounded-[8px] px-2.5 py-1 text-[12px] font-medium transition-colors whitespace-nowrap',
+                                                                                                        'rounded-[8px] max-lg:rounded-full max-lg:flex-1 max-lg:min-h-[38px] px-2.5 py-1 text-[12px] font-medium transition-colors whitespace-nowrap shrink-0',
                                                                                                         filter() === v
-                                                                                                                ? 'bg-white/[0.11] text-foreground'
+                                                                                                                ? 'bg-white/[0.11] text-foreground max-lg:bg-[var(--tint-signal)] max-lg:text-[var(--tint-signal-foreground)] max-lg:font-semibold'
                                                                                                                 : 'text-muted-foreground hover:text-foreground',
                                                                                                 )}
                                                                                         >
@@ -878,7 +953,7 @@ export default function LibraryPage(): JSX.Element {
                                                                                 )}
                                                                         </For>
                                                                 </div>
-                                                                <SearchInput value={query()} onInput={setQuery} placeholder="Search all lectures…" class="ml-auto w-full sm:w-56" />
+                                                                <SearchInput value={query()} onInput={setQuery} placeholder="Search all lectures…" class="ml-auto w-full sm:w-56 max-lg:ml-0 max-lg:order-1" />
                                                         </div>
                                                 </Show>
 
@@ -923,7 +998,7 @@ export default function LibraryPage(): JSX.Element {
                                                                                                                                         return (
                                                                                                                                                 <button
                                                                                                                                                         onClick={() => openLocalLecture(v)}
-                                                                                                                                                        class={cn('group text-left rounded-[12px] border border-white/[0.08] bg-transparent hover:bg-white/[0.035] hover:border-white/[0.16] transition-all overflow-hidden', focusRing, 'animate-[fadeUp_0.22s_cubic-bezier(0.16,1,0.3,1)_both]')}
+                                                                                                                                                        class={cn('group text-left rounded-[12px] max-lg:rounded-[20px] border border-white/[0.08] max-lg:border-transparent bg-transparent max-lg:cockpit-tile hover:bg-white/[0.035] hover:border-white/[0.16] transition-all overflow-hidden', focusRing, 'animate-[fadeUp_0.22s_cubic-bezier(0.16,1,0.3,1)_both]')}
                                                                                                                                                         style={`animation-delay: ${Math.min(i() * 18, 220)}ms`}
                                                                                                                                                         aria-label={`Play ${v.title}, ${fmtDuration(v.durationSec)}${completed() ? ', completed' : pct() > 0 ? `, ${pct()}% watched` : ''}`}
                                                                                                                                                 >
@@ -995,7 +1070,7 @@ export default function LibraryPage(): JSX.Element {
                                                                                                                 title={filter() === 'all' ? 'No lecture yet' : 'No lectures match'}
                                                                                                                 hint={
                                                                                                                         filter() === 'all'
-                                                                                                                                ? 'No YouTube lecture has been added for this NCERT chapter yet.'
+                                                                                                                                ? 'No lecture has been added for this chapter yet.'
                                                                                                                                 : 'Try a different filter.'
                                                                                                                 }
                                                                                                                 icon={<GraduationCap class="size-6" aria-hidden="true" />}
@@ -1273,7 +1348,7 @@ export default function LibraryPage(): JSX.Element {
                                                                                                 prev={prevLecture()}
                                                                                                 next={nextLecture()}
                                                                                                 onNavigate={handleLectureNavigate}
-                                                                                                onBack={() => clearLecture()}
+                                                                                                onBack={() => exitPlayer(true)}
                                                                                         />
                                                                                 )}
                                                                         </Key>
@@ -1339,6 +1414,7 @@ export default function LibraryPage(): JSX.Element {
                                                                                                         setSubject(s.id)
                                                                                                         const first = app.chapters.find((c) => c.subjectId === s.id)
                                                                                                         if (first) setChapterId(first.id)
+                                                                                                        if (showingPlayer()) exitPlayer(true)
                                                                                                 }}
                                                                                                 aria-pressed={active() ? 'true' : 'false'}
                                                                                                 class={cn(
@@ -1375,6 +1451,7 @@ export default function LibraryPage(): JSX.Element {
                                                                                                 playActionTick(app.soundEnabled)
                                                                                                 setChapterId(c.id)
                                                                                                 setMobilePickerOpen(false)
+                                                                                                if (showingPlayer()) exitPlayer(true)
                                                                                         }}
                                                                                         aria-pressed={active() ? 'true' : 'false'}
                                                                                         class={cn(

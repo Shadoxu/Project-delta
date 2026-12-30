@@ -531,11 +531,8 @@ export const appStore = createStore<DeltaState>()(
       // (browser back/forward, manual URL edits) and never navigates.
       setTab: (t) => {
         if (t === 'analytics' || t === 'focus') {
-          set({ dashboardView: t })
-          if (get().activeTab !== 'home') {
-            set({ activeTab: 'home' })
-            goto(resolve('/'))
-          }
+          set({ dashboardView: t, activeTab: 'home' })
+          goto(resolve(`/${t}`))
           return
         }
         if (get().activeTab === t) return

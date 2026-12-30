@@ -228,7 +228,7 @@ export default function SyllabusPage(): JSX.Element {
                                                         playActionTick(app.soundEnabled)
                                                         setOpenChapter((oc) => (oc === props.c.id ? null : props.c.id))
                                                 }}
-                                                class="flex-1 min-w-0 flex items-center gap-3.5 px-4 py-3 text-left"
+                                                class="flex-1 min-w-0 flex items-center gap-3.5 px-4 py-3 max-lg:min-h-[56px] text-left"
                                                 aria-expanded={open() ? 'true' : 'false'}
                                         >
                                                 <span class="w-6 shrink-0 text-[12px] font-medium tabular-nums text-muted-foreground/70">
@@ -288,20 +288,20 @@ export default function SyllabusPage(): JSX.Element {
                                                         {(v) => {
                                                                 const p = () => app.videoProgress[v.id]
                                                                 return (
-                                                                        <div class="flex items-center gap-3 pl-4 sm:pl-[54px] pr-4 py-2.5 hover:bg-white/[0.03] transition-colors">
+                                                                        <div class="flex items-center gap-3 pl-4 sm:pl-[54px] pr-4 py-2.5 max-lg:min-h-[48px] hover:bg-white/[0.03] transition-colors">
                                                                                 <button
                                                                                         type="button"
                                                                                         onClick={(e) => checkOffVideo(v.id, v.title, e)}
                                                                                         aria-label={p()?.completed ? `Watch ${v.title}` : `Mark ${v.title} complete (+XP)`}
                                                                                         title={p()?.completed ? 'Completed — click to watch' : 'Check off lesson (+XP)'}
                                                                                         class={cn(
-                                                                                                'grid place-items-center size-5 rounded-[7px] shrink-0 transition-transform active:scale-90',
+                                                                                                'grid place-items-center size-5 max-lg:size-6 rounded-[7px] shrink-0 transition-transform active:scale-90',
                                                                                                 p()?.completed
-                                                                                                        ? 'bg-white text-black ring-1 ring-inset ring-white'
-                                                                                                        : 'bg-white/[0.04] ring-1 ring-inset ring-white/[0.12] text-muted-foreground hover:bg-white/[0.12] hover:text-foreground',
+                                                                                                        ? 'bg-[var(--tint-signal)] text-[var(--tint-signal-foreground)] ring-1 ring-inset ring-[var(--tint-signal)]'
+                                                                                                        : 'bg-white/[0.04] ring-1 ring-inset ring-white/[0.16] text-muted-foreground hover:bg-white/[0.12] hover:text-foreground',
                                                                                         )}
                                                                                 >
-                                                                                        <Check class="size-3" aria-hidden="true" />
+                                                                                        <Check class="size-3 max-lg:size-3.5" aria-hidden="true" />
                                                                                 </button>
 
                                                                                 <button
@@ -336,8 +336,66 @@ export default function SyllabusPage(): JSX.Element {
                         <h1 class="sr-only">Syllabus Tracker</h1>
 
                         <div class="h-full flex flex-col gap-4">
-                                {/* Editorial header with active-subject readout and actions */}
-                                <div class="flex items-center justify-between flex-wrap gap-3">
+                                {/* Mobile-only (< lg): Obsidian Cockpit subject progress instrument */}
+                                <div class="lg:hidden cockpit-hero rounded-[24px] p-5 flex flex-col gap-4">
+                                        <div class="flex items-center justify-between gap-4">
+                                                <div class="min-w-0 flex-1">
+                                                        <p class="text-[12px] font-medium text-muted-foreground">Curriculum</p>
+                                                        <h2 class="font-heading text-[21px] font-bold tracking-[-0.025em] leading-tight truncate mt-0.5">
+                                                                {activeSubject()?.name ?? 'Syllabus'}
+                                                        </h2>
+                                                        <p class="text-[12.5px] text-muted-foreground tabular-nums mt-1.5">
+                                                                <span class="text-foreground font-semibold">{overall().done}</span>/{overall().total} topics · {subjectChapters().length} {subjectChapters().length === 1 ? 'chapter' : 'chapters'}
+                                                        </p>
+                                                </div>
+                                                <div class="relative size-[74px] shrink-0 grid place-items-center" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(overall().pct * 100)} aria-label="Subject completion">
+                                                        <svg viewBox="0 0 100 100" class="size-full -rotate-90" aria-hidden="true">
+                                                                <circle cx="50" cy="50" r="45" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1.5" stroke-dasharray="1.5 6.5" />
+                                                                <circle cx="50" cy="50" r="37" fill="none" stroke="rgba(255,255,255,0.09)" stroke-width="6.5" />
+                                                                <circle
+                                                                        cx="50"
+                                                                        cy="50"
+                                                                        r="37"
+                                                                        fill="none"
+                                                                        stroke="var(--tint-signal)"
+                                                                        stroke-width="6.5"
+                                                                        stroke-linecap="round"
+                                                                        stroke-dasharray="232.48"
+                                                                        stroke-dashoffset={String(232.48 * (1 - overall().pct))}
+                                                                        class="transition-[stroke-dashoffset] duration-500 ease-out"
+                                                                />
+                                                        </svg>
+                                                        <span class="font-heading text-[16px] font-bold leading-none tabular-nums text-[var(--tint-signal)] absolute">
+                                                                {Math.round(overall().pct * 100)}%
+                                                        </span>
+                                                </div>
+                                        </div>
+
+                                        <div class="flex items-center gap-2">
+                                                <button
+                                                        type="button"
+                                                        onClick={() => setEditorOpen(!editorOpen())}
+                                                        class={cn(
+                                                                'flex-1 min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-full px-4 text-[12.5px] font-semibold transition-all active:scale-[0.97]',
+                                                                showEditor() ? 'btn-tint-solid' : 'bg-white/[0.08] border border-white/[0.11] text-foreground',
+                                                        )}
+                                                >
+                                                        <Plus class="size-3.5" aria-hidden="true" />
+                                                        <span>{showEditor() ? 'Done' : 'Manage'}</span>
+                                                </button>
+                                                <button
+                                                        type="button"
+                                                        onClick={exportCsv}
+                                                        class="min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-full bg-white/[0.06] border border-white/[0.09] px-4 text-[12.5px] font-medium text-foreground/90 active:scale-[0.97]"
+                                                        aria-label={`Export ${subject()} progress as CSV`}
+                                                >
+                                                        <Download class="size-3.5" /> CSV
+                                                </button>
+                                        </div>
+                                </div>
+
+                                {/* Desktop editorial header (unchanged) */}
+                                <div class="hidden lg:flex items-center justify-between flex-wrap gap-3">
                                         <div class="flex items-center gap-3.5 min-w-0">
                                                 <ProgressRing value={overall().pct} size={48} stroke={4} strokeColor={overall().pct === 1 ? 'var(--tint-signal)' : activeColor()}>
                                                         <span class="text-[11.5px] font-semibold tabular-nums">{Math.round(overall().pct * 100)}%</span>
@@ -471,7 +529,7 @@ export default function SyllabusPage(): JSX.Element {
                                                                         >
                                                                                 <button
                                                                                         onClick={() => { playActionTick(app.soundEnabled); setSubject(s.id); setOpenChapter(null) }}
-                                                                                        class={cn('flex items-center gap-1.5 px-3 pb-2.5 pt-1 text-[13px] whitespace-nowrap', active() ? 'font-semibold' : 'font-medium')}
+                                                                                        class={cn('flex items-center gap-1.5 px-3 pb-2.5 pt-1 max-lg:min-h-[44px] text-[13px] whitespace-nowrap', active() ? 'font-semibold' : 'font-medium')}
                                                                                         aria-pressed={active() ? 'true' : 'false'}
                                                                                 >
                                                                                         {Icon && <Icon class="size-3.5" style={active() ? `color: ${s.color}` : undefined} />} {s.name}
@@ -512,7 +570,7 @@ export default function SyllabusPage(): JSX.Element {
                                         <SearchInput value={query()} onInput={setQuery} placeholder={`Search ${activeSubject()?.name ?? ''} syllabus…`} class="w-full sm:w-60 mb-2" />
                                 </div>
 
-                                <GlassCard class="flex-1 min-h-0 flex flex-col overflow-hidden">
+                                <GlassCard class="flex-1 min-h-0 flex flex-col overflow-hidden max-lg:rounded-[16px]">
                                         <div class="flex items-center justify-between gap-2 px-4 py-2.5 border-b border-white/[0.08] bg-white/[0.014] shrink-0">
                                                 <p class="kicker tabular-nums">
                                                         {activeSubject()?.name ?? 'Subject'} · {searching() ? `${visibleChapters().length} of ${subjectChapters().length}` : subjectChapters().length} {subjectChapters().length === 1 ? 'chapter' : 'chapters'}

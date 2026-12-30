@@ -6,6 +6,7 @@ import type { JSX } from '@solidjs/web'
 import { app } from '@/state/store.solid'
 import { appStore } from '@/state/store'
 import { toast } from '@/lib/toast'
+import { goto, resolve } from '@/lib/navigation'
 import { playActionTick } from '@/lib/sound'
 import {
   LayoutGrid,
@@ -19,7 +20,7 @@ import {
   RotateCcw,
   PackagePlus,
 } from '@/components/icons'
-import { GlassCard, Segmented } from '@/components/ui'
+import { GlassCard } from '@/components/ui'
 import QuestHub from '@/components/dashboard/QuestHub'
 import ExperienceHub from '@/components/dashboard/ExperienceHub'
 import LayoutPresetStrip from '@/components/widgets/LayoutPresetStrip'
@@ -89,6 +90,9 @@ export default function Home(): JSX.Element {
     setEditing(false)
     setAddOpen(false)
     appStore.getState().setDashboardView(v)
+    if (v === 'focus') goto(resolve('/focus'))
+    else if (v === 'analytics') goto(resolve('/analytics'))
+    else goto(resolve('/'))
     const main = document.getElementById('main')
     main?.scrollTo({ top: 0, behavior: 'auto' })
   }
@@ -234,23 +238,40 @@ export default function Home(): JSX.Element {
     <>
       <h1 class="sr-only">Dashboard</h1>
 
-      <div class="relative w-full min-w-0" style="min-height: calc(100vh - 64px)">
+      <div class="relative w-full min-w-0">
         <Show
           when={cold()}
           fallback={
-            <div class="min-w-0 px-4 sm:px-6 pt-5 pb-20 sm:pb-24 flex flex-col gap-4">
-              {/* Mobile/Tablet View Switcher (< lg) */}
-              <div
-                class={cn(
-                  'lg:hidden -mx-4 sm:-mx-6 px-4 sm:px-6 py-1.5 flex items-center justify-between gap-2.5 border-b border-white/[0.08] overflow-x-auto scroll-none',
-                )}
-              >
-                <Segmented blend compact options={VIEW_OPTIONS} value={currentView()} onchange={changeView} />
+            <div class="min-w-0 px-4 sm:px-6 pt-3 lg:pt-5 pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:pb-6 flex flex-col gap-4 max-lg:cockpit-ambient-top">
+              {/* Mobile/Tablet View Switcher (< lg) — compact floating pill capsule */}
+              <div class="lg:hidden flex items-center overflow-x-auto scroll-none -mx-1 px-1">
+                <div class="inline-flex items-center gap-0.5 p-1 rounded-full bg-white/[0.04] ring-1 ring-inset ring-white/[0.07] max-w-full overflow-x-auto scroll-none">
+                  <For each={VIEW_OPTIONS}>
+                    {(opt) => {
+                      const active = () => currentView() === opt.value
+                      return (
+                        <button
+                          type="button"
+                          onClick={() => changeView(opt.value)}
+                          aria-pressed={active() ? 'true' : 'false'}
+                          class={cn(
+                            'px-3.5 py-1.5 min-h-[34px] rounded-full text-[12px] font-medium whitespace-nowrap shrink-0 transition-all duration-150 active:scale-[0.95]',
+                            active()
+                              ? 'bg-[var(--tint-signal)] text-[var(--tint-signal-foreground)] font-semibold shadow-sm'
+                              : 'text-muted-foreground hover:text-foreground',
+                          )}
+                        >
+                          {opt.label}
+                        </button>
+                      )
+                    }}
+                  </For>
+                </div>
               </div>
 
               {/* View Body */}
               <Show when={currentView() === 'quest'}>
-                <div class="flex flex-col gap-8">
+                <div class="flex flex-col gap-6 lg:gap-8">
                   {/* Primary: Quest Hub */}
                   <QuestHub />
 
@@ -258,19 +279,19 @@ export default function Home(): JSX.Element {
                   <section
                     data-home-section="telemetry"
                     aria-label="Telemetry Board"
-                    class="telemetry-contain scroll-mt-20 pt-7 border-t border-white/[0.08] flex flex-col gap-4"
+                    class="telemetry-contain scroll-mt-20 pt-5 lg:pt-7 border-t border-white/[0.08] flex flex-col gap-3.5 lg:gap-4"
                   >
                     <div class="flex flex-wrap items-end justify-between gap-3 px-0.5">
                       <div class="min-w-0">
                         <div class="flex flex-wrap items-baseline gap-2.5">
-                          <h2 class="font-heading text-[18px] font-semibold tracking-tight text-foreground whitespace-nowrap">
+                          <h2 class="font-heading text-[16px] lg:text-[18px] font-semibold tracking-tight text-foreground whitespace-nowrap">
                             Telemetry Board
                           </h2>
                           <span class="hidden sm:inline text-[12.5px] text-muted-foreground tabular-nums whitespace-nowrap">
                             {rangeLabel()}
                           </span>
                         </div>
-                        <LayoutPresetStrip class="mt-2.5" />
+                        <LayoutPresetStrip class="mt-2 lg:mt-2.5" />
                       </div>
 
                       <Show when={app.widgets.length > 0}>
@@ -280,7 +301,7 @@ export default function Home(): JSX.Element {
                             <button
                               onClick={startEditing}
                               class={cn(
-                                'flex items-center gap-1.5 rounded-[10px] btn-surface-cta px-3 py-1.5 text-[12px] font-medium whitespace-nowrap',
+                                'flex items-center gap-1.5 rounded-[10px] max-lg:rounded-full max-lg:min-h-[38px] max-lg:px-3.5 btn-surface-cta px-3 py-1.5 text-[12px] font-medium whitespace-nowrap',
                                 focusRing,
                               )}
                             >
@@ -445,7 +466,7 @@ export default function Home(): JSX.Element {
             </div>
           }
         >
-          <div class="px-4 sm:px-6 pt-5 pb-20">
+          <div class="px-4 sm:px-6 pt-5 pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-6">
             <div
               class="grid w-full min-w-0 grid-flow-row-dense grid-cols-1 gap-4 sm:auto-rows-[120px] sm:grid-cols-2 lg:grid-cols-4"
               role="status"
@@ -458,7 +479,7 @@ export default function Home(): JSX.Element {
                     class={cn('group relative min-w-0 min-h-0 overflow-hidden p-5', spanClassFor({ id: type, type }))}
                     style={skeletonStyle(type, i())}
                   >
-                    <div class="h-full w-full rounded-[10px] bg-white/[0.04]"></div>
+                    <div class="h-full w-full rounded-[10px] skeleton-shimmer"></div>
                   </GlassCard>
                 )}
               </For>

@@ -526,18 +526,39 @@ html[data-numeric='sans'] .tabular-nums {
   to { opacity: 1; transform: none; }
 }
 
-/* Mobile ergonomics — bottom sheet & swipe tab transitions + nav snap */
+/* Mobile ergonomics — bottom sheet, directional tab/page transitions, dock pop, shimmer */
 @keyframes sheetUp {
-  from { opacity: 0.6; transform: translateY(28px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0.72; transform: translate3d(0, 100%, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes sheetBackdropIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 @keyframes swipeInLeft {
-  from { opacity: 0.55; transform: translateX(18px); }
-  to { opacity: 1; transform: translateX(0); }
+  from { opacity: 0.45; transform: translate3d(26px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 @keyframes swipeInRight {
-  from { opacity: 0.55; transform: translateX(-18px); }
-  to { opacity: 1; transform: translateX(0); }
+  from { opacity: 0.45; transform: translate3d(-26px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes pagePushIn {
+  from { opacity: 0.5; transform: translate3d(32px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes pagePopIn {
+  from { opacity: 0.6; transform: translate3d(-20px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes dockPop {
+  0% { transform: scale(0.92); }
+  55% { transform: scale(1.16); }
+  100% { transform: scale(1.06); }
+}
+@keyframes skeletonShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
 }
 @keyframes navSnapX {
   from { opacity: 0.3; transform: translateX(-50%) scaleX(0.45); }
@@ -548,19 +569,71 @@ html[data-numeric='sans'] .tabular-nums {
   to { opacity: 1; transform: translateY(-50%) scaleY(1); }
 }
 .animate-sheet-up {
-  animation: sheetUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: sheetUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.animate-backdrop-in {
+  animation: sheetBackdropIn 0.22s ease-out both;
 }
 .animate-swipe-left {
-  animation: swipeInLeft 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: swipeInLeft 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .animate-swipe-right {
-  animation: swipeInRight 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: swipeInRight 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.animate-page-push {
+  animation: pagePushIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.animate-page-pop {
+  animation: pagePopIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.dock-pop {
+  animation: dockPop 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.skeleton-shimmer {
+  background-image: linear-gradient(
+    90deg,
+    oklch(1 0 0 / 0.03) 0%,
+    oklch(1 0 0 / 0.08) 48%,
+    oklch(1 0 0 / 0.03) 100%
+  );
+  background-size: 220% 100%;
+  animation: skeletonShimmer 1.6s ease-in-out infinite;
+}
+.motion-reduced .skeleton-shimmer {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not(.motion-opt-out) .skeleton-shimmer {
+    animation: none;
+  }
 }
 .nav-snap-x {
   animation: navSnapX 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .nav-snap-y {
   animation: navSnapY 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Toaster responsive positioning: float centered above the mobile dock (< lg),
+   keep exact bottom-right corner on desktop (>= lg). */
+.delta-toaster[data-position='bottom-right'] {
+  bottom: 24px;
+  right: 24px;
+  align-items: flex-end;
+}
+@media (max-width: 1023px) {
+  .delta-toaster[data-position='bottom-right'] {
+    left: 12px;
+    right: 12px;
+    bottom: calc(5.25rem + env(safe-area-inset-bottom));
+    align-items: center;
+  }
+}
+.delta-toaster[data-position='top-center'] {
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  align-items: center;
 }
 
 /* Tactile XP bursts & Level-Up celebration banners */
@@ -3271,3 +3344,70 @@ pre {
   }
 }
 
+/* ==========================================================================
+   Obsidian Mobile Cockpit utilities (< lg only consumer classes — desktop untouched)
+   ========================================================================== */
+@layer utilities {
+  .cockpit-hero {
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(110% 95% at 88% 8%, oklch(1 0 0 / 0.11) 0%, oklch(1 0 0 / 0.03) 42%, transparent 72%),
+      linear-gradient(180deg, oklch(0.162 0 0) 0%, oklch(0.125 0 0) 100%);
+    box-shadow:
+      inset 0 1px 0 oklch(1 0 0 / 0.16),
+      inset 0 -1px 0 oklch(1 0 0 / 0.03),
+      0 0 0 1px oklch(1 0 0 / 0.09),
+      0 20px 44px -22px oklch(0 0 0 / 0.85);
+  }
+
+  .cockpit-tile {
+    position: relative;
+    background: linear-gradient(180deg, oklch(0.152 0 0) 0%, oklch(0.128 0 0) 100%);
+    box-shadow:
+      inset 0 1px 0 oklch(1 0 0 / 0.09),
+      0 0 0 1px oklch(1 0 0 / 0.075);
+  }
+
+  .cockpit-tile-press {
+    transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.16s ease;
+  }
+  .cockpit-tile-press:active {
+    transform: scale(0.97);
+  }
+
+  .cockpit-spotlight {
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(120% 100% at 95% 0%, oklch(1 0 0 / 0.12) 0%, oklch(1 0 0 / 0.025) 48%, transparent 75%),
+      linear-gradient(180deg, oklch(0.168 0 0) 0%, oklch(0.13 0 0) 100%);
+    box-shadow:
+      inset 0 1px 0 oklch(1 0 0 / 0.18),
+      0 0 0 1px oklch(1 0 0 / 0.1),
+      0 18px 40px -20px oklch(0 0 0 / 0.82);
+  }
+
+  .cockpit-dock {
+    background: linear-gradient(180deg, oklch(0.155 0 0 / 0.94) 0%, oklch(0.118 0 0 / 0.96) 100%);
+    backdrop-filter: blur(26px) saturate(140%);
+    -webkit-backdrop-filter: blur(26px) saturate(140%);
+    box-shadow:
+      inset 0 1px 0 oklch(1 0 0 / 0.16),
+      inset 0 -1px 0 oklch(1 0 0 / 0.04),
+      0 0 0 1px oklch(1 0 0 / 0.09),
+      0 18px 42px -12px oklch(0 0 0 / 0.9);
+  }
+
+  .cockpit-snap {
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+  }
+  .cockpit-snap > * {
+    scroll-snap-align: start;
+  }
+
+  .cockpit-ambient-top {
+    background: radial-gradient(85% 60% at 50% 0%, oklch(1 0 0 / 0.055) 0%, transparent 72%);
+  }
+}

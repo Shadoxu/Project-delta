@@ -29,7 +29,7 @@ export default function SearchInput(props: SearchInputProps): JSX.Element {
 
 	return (
 		<div class={cn('relative flex items-center min-w-0', props.class)}>
-			<Search class="pointer-events-none absolute left-3 size-3.5 text-muted-foreground" aria-hidden="true" />
+			<Search class="pointer-events-none absolute left-3 max-lg:left-3.5 size-3.5 max-lg:size-4 text-muted-foreground" aria-hidden="true" />
 			<input
 				type="text"
 				value={props.value ?? ''}
@@ -37,15 +37,16 @@ export default function SearchInput(props: SearchInputProps): JSX.Element {
 				placeholder={props.placeholder ?? 'Search…'}
 				aria-label={props.placeholder ?? 'Search…'}
 				onKeyDown={onKeydown}
-				class="w-full h-9 rounded-[10px] bg-white/[0.03] border border-white/[0.08] pl-9 pr-8 text-[13px] text-foreground placeholder:text-muted-foreground/60 outline-none transition-colors duration-150 focus:bg-white/[0.055] focus:border-white/25"
+				class="w-full h-9 max-lg:h-11 rounded-[10px] max-lg:rounded-[14px] bg-white/[0.03] max-lg:bg-[oklch(0.142_0_0)] border border-white/[0.08] pl-9 max-lg:pl-10 pr-8 max-lg:pr-10 text-[13px] max-lg:text-[14px] text-foreground placeholder:text-muted-foreground/60 outline-none transition-colors duration-150 focus:bg-white/[0.055] focus:border-white/30"
 			/>
 			<Show when={props.value}>
 				<button
+					type="button"
 					onClick={() => props.onInput?.('')}
-					class="absolute right-2 grid place-items-center size-5 rounded-[7px] bg-white/10 text-muted-foreground hover:bg-white/20 hover:text-foreground transition-colors"
+					class="absolute right-2 grid place-items-center size-5 max-lg:size-7 rounded-[7px] max-lg:rounded-full bg-white/10 text-muted-foreground hover:bg-white/20 hover:text-foreground transition-colors"
 					aria-label="Clear search"
 				>
-					<X class="size-3" />
+					<X class="size-3 max-lg:size-3.5" />
 				</button>
 			</Show>
 		</div>

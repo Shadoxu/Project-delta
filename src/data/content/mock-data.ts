@@ -92,7 +92,7 @@ const CHAPTER_TITLES: Record<SubjectId, string[]> = {
 }
 
 const TOPIC_FRAGMENTS = [
-  'Introduction & Fundamentals', 'Core Concepts', 'Solved Examples', 'JEE Level Problems',
+  'Introduction & Fundamentals', 'Core Concepts', 'Solved Examples', 'Problem Solving & Drills',
   'Advanced Applications', 'Previous Year Questions', 'Quick Revision', 'Tricks & Shortcuts',
 ]
 
@@ -126,9 +126,9 @@ SUBJECTS.forEach((subject) => {
 
 // Tests
 const TEST_TYPES: TestItem['type'][] = [
-  'JEE Main', 'JEE Advanced', 'Chapter Test', 'Full Syllabus', 'Previous Year',
+  'Full Mock', 'Advanced Mock', 'Chapter Test', 'Full Syllabus', 'Previous Year',
 ]
-const SUBJECT_NAMES = ['Physics', 'Chemistry', 'Maths', 'Full Syllabus']
+const SUBJECT_NAMES = ['Physics', 'Chemistry', 'Maths', 'Biology', 'Computer Science', 'Full Syllabus']
 export const tests: TestItem[] = Array.from({ length: 54 }, (_, i) => {
   const type = TEST_TYPES[i % TEST_TYPES.length]!
   const subject = type === 'Full Syllabus' ? 'Full Syllabus' : pick(SUBJECT_NAMES)
@@ -139,12 +139,12 @@ export const tests: TestItem[] = Array.from({ length: 54 }, (_, i) => {
     id: `test-${i + 1}`,
     name:
       type === 'Previous Year'
-        ? `JEE ${between(2014, 2025)} ${subject} Paper`
-        : `${type} Mock ${String(i + 1).padStart(2, '0')} — ${subject}`,
+        ? `${between(2016, 2025)} ${subject} Paper`
+        : `${type} ${String(i + 1).padStart(2, '0')} — ${subject}`,
     type,
     subject,
-    questionCount: type === 'JEE Advanced' ? 54 : 90,
-    durationMin: type === 'JEE Advanced' ? 180 : 120,
+    questionCount: type === 'Chapter Test' ? 45 : type === 'Advanced Mock' ? 60 : 90,
+    durationMin: type === 'Chapter Test' ? 60 : type === 'Advanced Mock' ? 180 : 120,
     deadlineHours,
     difficulty: pick<TestItem['difficulty']>(['Easy', 'Moderate', 'Hard']),
   }
@@ -258,8 +258,8 @@ export const notes: NoteItem[] = Array.from({ length: 28 }, (_, i) => ({
 
 // Activity feed
 const ACTIVITY_TEMPLATES = [
-  { type: 'video', label: 'Completed “Rotational Dynamics: JEE Level Problems”' },
-  { type: 'test', label: 'Scored 168/300 on JEE Main Mock 12' },
+  { type: 'video', label: 'Completed “Rotational Dynamics: Problem Solving & Drills”' },
+  { type: 'test', label: 'Scored 78/90 on Full Mock 12' },
   { type: 'note', label: 'Created note “Integration by parts cheatsheet”' },
   { type: 'live', label: 'Attended Live: Electrostatics with NV Sir' },
   { type: 'streak', label: 'Extended study streak to 23 days' },
@@ -331,20 +331,20 @@ const ANSWER_POOL: Record<string, string[]> = {
   Physics: [
     'Torque about the pivot is zero only when the line of action passes through it — draw the FBD first and it clicks.',
     'Try the rotating-frame view; the pseudo-torque makes the conservation argument obvious.',
-    'Classic JEE Advanced trap: check whether the external force acts AT the pivot before applying conservation.',
-    'HC Verma ch. 10, example 12 mirrors this exact setup — worked the long way there.',
+    'Common trap: check whether the external force acts AT the pivot before applying conservation.',
+    'Work through a rigid-body example from first principles — decomposing forces at the hinge clarifies it.',
   ],
   Chemistry: [
     'Polar protic solvent + weak nucleophile ⇒ SN1 almost always. That one-liner is worth memorizing.',
     'Check carbocation stability first — tertiary means SN1/E1 dominate and SN2 is basically out.',
     'Decide in this order: substrate → solvent → nucleophile strength. Fastest reliable elimination.',
-    'The leaving-group ability table in NCERT ch. 6 settles this instantly.',
+    'Comparing leaving-group pKa values settles this trade-off immediately.',
   ],
   Maths: [
     'Rewrite the base as e^(ln …) and use the standard 1^∞ limit — falls out in two lines.',
     'Substitute t = tan(x/2) and the integral collapses into partial fractions.',
     'A series expansion around the limit point beats L’Hôpital here — fewer terms to track.',
-    'Practice the 2023 JEE Main shift-2 variant of this one; same trick, nastier numbers.',
+    'Practice a few indeterminate-form variants back to back to spot the substitution quickly.',
   ],
 }
 

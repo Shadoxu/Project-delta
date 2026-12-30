@@ -100,6 +100,9 @@ export default function WorkspaceHeader(): JSX.Element {
     if (v === currentHomeMode()) return
     playActionTick(appStore.getState().soundEnabled)
     appStore.getState().setDashboardView(v)
+    if (v === 'focus') goto(resolve('/focus'))
+    else if (v === 'analytics') goto(resolve('/analytics'))
+    else goto(resolve('/'))
     document.getElementById('main')?.scrollTo({ top: 0, behavior: 'auto' })
   }
 

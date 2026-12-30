@@ -92,9 +92,11 @@ export default function ProgressiveHints(): JSX.Element {
   let pendingShowTimer = 0
   let pausedTabs = new Set<string>()
 
+  const [modalOpen, setModalOpen] = createSignal(false)
+
   const isVisible = createMemo(() => {
     if (!app.onboardingDone || app.onboardingActive) return false
-    if (mediaOpen()) return false
+    if (mediaOpen() || modalOpen()) return false
     if (app.onboardingHintsMuted) return false
     return true
   })
@@ -159,11 +161,15 @@ export default function ProgressiveHints(): JSX.Element {
 
   // Track if a .media-01 video modal is currently open so beacons stay out of the way
   onSettled(() => {
-    const checkMedia = () => {
+    const checkOverlays = () => {
       setMediaOpen(!!document.querySelector('.media-01.is-player-open'))
+      setModalOpen(
+        !!document.querySelector('[role="dialog"][aria-modal="true"]:not([data-discovery-callout])'),
+      )
     }
-    const mo = new MutationObserver(checkMedia)
-    mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] })
+    checkOverlays()
+    const mo = new MutationObserver(checkOverlays)
+    mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'aria-modal', 'role'] })
 
     let rafId = 0
     const scheduleMeasure = () => {
@@ -199,6 +205,9 @@ export default function ProgressiveHints(): JSX.Element {
 
   function autoOpenNext(force = false) {
     if (!isVisible()) return
+    // On mobile viewports, avoid auto-opening a floating dialog over real buttons;
+    // users can still tap any pulsing beacon manually.
+    if (!force && typeof window !== 'undefined' && window.innerWidth < 1024) return
     const s = appStore.getState()
     if (!force && (activeId() || pausedTabs.has(s.activeTab))) return
     const eligible = resolveBeaconsForTab(
@@ -231,10 +240,11 @@ export default function ProgressiveHints(): JSX.Element {
       dismissed: app.onboardingDismissedHints.length,
       completed: app.onboardingCompletedHints.length,
       media: mediaOpen(),
+      modal: modalOpen(),
     }),
-    ({ done, activeOnb, muted, media }) => {
+    ({ done, activeOnb, muted, media, modal }) => {
       window.clearTimeout(pendingShowTimer)
-      if (!done || activeOnb || muted || media) {
+      if (!done || activeOnb || muted || media || modal) {
         setActiveId(null)
         return
       }

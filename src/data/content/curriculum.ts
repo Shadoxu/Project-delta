@@ -108,6 +108,34 @@ export const SUBJECT_LIBRARY: LibrarySubject[] = [
 
 export const EXAM_PRESETS: ExamPreset[] = [
   {
+    id: 'neet',
+    name: 'NEET',
+    category: 'Medical Entrance',
+    blurb: 'Biology · Chemistry · Physics · Anatomy',
+    subjectIds: ['biology', 'chemistry', 'physics', 'anatomy'],
+  },
+  {
+    id: 'bsc',
+    name: 'BSc',
+    category: 'Undergraduate',
+    blurb: 'Physics · Chemistry · Mathematics · Biology · Statistics',
+    subjectIds: ['physics', 'chemistry', 'maths', 'biology', 'statistics'],
+  },
+  {
+    id: 'msc',
+    name: 'MSc',
+    category: 'Postgraduate',
+    blurb: 'Physics · Mathematics · Data Science · Statistics · Biochemistry',
+    subjectIds: ['physics', 'maths', 'data-science', 'statistics', 'biochemistry'],
+  },
+  {
+    id: 'engineering',
+    name: 'JEE / Engineering',
+    category: 'Engineering',
+    blurb: 'Physics · Chemistry · Mathematics · CS',
+    subjectIds: ['physics', 'chemistry', 'maths', 'cs'],
+  },
+  {
     id: 'university',
     name: 'University / College',
     category: 'Academic',
@@ -115,25 +143,18 @@ export const EXAM_PRESETS: ExamPreset[] = [
     subjectIds: ['maths', 'economics', 'english', 'cs'],
   },
   {
-    id: 'sat-act',
-    name: 'SAT / ACT / AP',
-    category: 'High School',
-    blurb: 'Maths · English · Physics · History',
-    subjectIds: ['maths', 'english', 'physics', 'history'],
-  },
-  {
     id: 'medical',
-    name: 'MCAT / USMLE / NEET',
+    name: 'MCAT / USMLE',
     category: 'Medicine',
     blurb: 'Biology · Biochemistry · Anatomy · Chemistry',
     subjectIds: ['biology', 'biochemistry', 'anatomy', 'chemistry'],
   },
   {
-    id: 'engineering',
-    name: 'JEE / GATE / FE',
-    category: 'Engineering',
-    blurb: 'Physics · Chemistry · Mathematics · CS',
-    subjectIds: ['physics', 'chemistry', 'maths', 'cs'],
+    id: 'sat-act',
+    name: 'SAT / ACT / AP',
+    category: 'High School',
+    blurb: 'Maths · English · Physics · History',
+    subjectIds: ['maths', 'english', 'physics', 'history'],
   },
   {
     id: 'civil-services',
@@ -174,10 +195,47 @@ export const EXAM_PRESETS: ExamPreset[] = [
     id: 'custom',
     name: 'Custom Exam / Self-Study',
     category: 'Any Goal',
-    blurb: 'Name your own exam & build any subject list',
+    blurb: 'Name your own curriculum & build any subject list',
     subjectIds: [],
   },
 ]
+
+export interface MarkingScheme {
+  correct: number
+  wrong: number
+  label: string
+  shortLabel: string
+  isCompetitive: boolean
+}
+
+export function getMarkingSchemeForExam(examName: string): MarkingScheme {
+  const normalized = examName.trim().toLowerCase()
+  const isFourMinusOne =
+    /\b(jee|neet|aiims|cuet|bitsat|viteee|kcet|wbjee|mht-?cet|comedk)\b/.test(normalized)
+  if (isFourMinusOne) {
+    return {
+      correct: 4,
+      wrong: -1,
+      label: '+4 per correct, −1 per wrong',
+      shortLabel: '+4 / −1 marking',
+      isCompetitive: true,
+    }
+  }
+  return {
+    correct: 1,
+    wrong: 0,
+    label: '+1 per correct, no negative marking',
+    shortLabel: '+1 / 0 marking',
+    isCompetitive: false,
+  }
+}
+
+export function isAcademicCurriculum(examName: string): boolean {
+  const normalized = examName.trim().toLowerCase()
+  return /\b(bsc|b\.sc|msc|m\.sc|university|college|undergraduate|postgraduate|semester|degree|bachelor|master|btech|b\.tech|ba|ma|bcom|mcom)\b/.test(
+    normalized,
+  )
+}
 
 const EXTRA_CHAPTER_TITLES: Record<string, string[]> = {
   statistics: [
@@ -421,7 +479,10 @@ export function buildCurriculumCatalog(
   })
 
   const cleanExam = examName.trim() || 'Study Track'
-  const testTypes = [`${cleanExam} Mock`, 'Chapter Test', 'Full Syllabus', 'Timed Drill', 'Previous Year']
+  const academic = isAcademicCurriculum(cleanExam)
+  const testTypes = academic
+    ? ['Unit Test', 'Midterm Mock', 'Final Exam', 'Full Syllabus', 'Previous Year']
+    : [`${cleanExam} Mock`, 'Chapter Test', 'Full Syllabus', 'Timed Drill', 'Previous Year']
   const difficulties: TestItem['difficulty'][] = ['Easy', 'Moderate', 'Hard']
 
   const tests: TestItem[] = []
@@ -431,6 +492,18 @@ export function buildCurriculumCatalog(
     const sub = subjects[i % subjects.length]!
     const subjectLabel = type === 'Full Syllabus' ? 'Full Syllabus' : sub.name
     const deadlineHours = i % 5 === 0 ? 4 + (i % 18) : i % 4 === 0 ? 28 + (i % 36) : null
+    const qCount =
+      type === 'Timed Drill' || type === 'Unit Test'
+        ? 30
+        : type === 'Chapter Test' || type === 'Midterm Mock'
+          ? 45
+          : 60
+    const durMin =
+      type === 'Timed Drill' || type === 'Unit Test'
+        ? 45
+        : type === 'Chapter Test' || type === 'Midterm Mock'
+          ? 90
+          : 120
     tests.push({
       id: `test-${sub.id}-${i + 1}`,
       name:
@@ -439,8 +512,8 @@ export function buildCurriculumCatalog(
           : `${type} ${String(i + 1).padStart(2, '0')} — ${subjectLabel}`,
       type,
       subject: subjectLabel,
-      questionCount: type === 'Timed Drill' ? 30 : type === 'Chapter Test' ? 45 : 60,
-      durationMin: type === 'Timed Drill' ? 45 : type === 'Chapter Test' ? 60 : 120,
+      questionCount: qCount,
+      durationMin: durMin,
       deadlineHours,
       difficulty: difficulties[i % difficulties.length]!,
     })
