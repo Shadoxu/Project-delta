@@ -641,20 +641,22 @@ export default function TestsPage(): JSX.Element {
                                                                                         </Show>
                                                                                 </div>
 
-                                                                                {/* Desktop (lg+): original 3-column GlassCard grid untouched */}
-                                                                                <div class="hidden lg:grid lg:grid-cols-2 xl:grid-cols-3 gap-3.5">
+                                                                                {/* Desktop (lg+): Obsidian Cockpit tactile grid */}
+                                                                                <div class="hidden lg:grid lg:grid-cols-2 xl:grid-cols-3 gap-4">
                                                                                         <For each={testList()}>
                                                                                                 {(t, i) => {
                                                                                                         const due = untrack(() => t.deadlineHours)
                                                                                                         const attempted = () => attemptedNames().has(t.name)
+                                                                                                        const featured = () => i() === 0 && due !== null && due <= 24
                                                                                                         const level = untrack(() => (t.difficulty === 'Hard' ? 3 : t.difficulty === 'Moderate' ? 2 : 1))
                                                                                                         const category = untrack(() =>
                                                                                                                 t.subject && t.subject !== t.type ? `${t.type} · ${t.subject}` : t.type,
                                                                                                         )
                                                                                                         return (
-                                                                                                                <GlassCard
+                                                                                                                <div
                                                                                                                         class={cn(
-                                                                                                                                'group p-5 flex flex-col gap-3 card-hover',
+                                                                                                                                'group rounded-[22px] p-5 flex flex-col gap-3.5 transition-all duration-150',
+                                                                                                                                featured() ? 'cockpit-hero' : 'cockpit-tile hover:bg-white/[0.045]',
                                                                                                                                 !app.reduceMotion && 'animate-[fadeUp_0.22s_cubic-bezier(0.16,1,0.3,1)_both]'
                                                                                                                         )}
                                                                                                                         style={app.reduceMotion ? undefined : `animation-delay: ${Math.min(i(), 10) * 22}ms`}
@@ -672,10 +674,10 @@ export default function TestsPage(): JSX.Element {
                                                                                                                                         <span class="text-[11px] text-muted-foreground/70 shrink-0">Open</span>
                                                                                                                                 )}
                                                                                                                         </div>
-                                                                                                                        <h3 class="font-heading text-[15px] font-semibold tracking-tight leading-snug line-clamp-2 text-foreground/95 min-h-[2.6em]">
+                                                                                                                        <h3 class="font-heading text-[16px] font-semibold tracking-tight leading-snug line-clamp-2 text-foreground min-h-[2.6em]">
                                                                                                                                 {t.name}
                                                                                                                         </h3>
-                                                                                                                        <div class="mt-auto pt-3 border-t border-white/[0.08] flex items-center gap-2 text-[11.5px] text-muted-foreground tabular flex-wrap">
+                                                                                                                        <div class="mt-auto pt-3 border-t border-white/[0.07] flex items-center gap-2 text-[11.5px] text-muted-foreground tabular flex-wrap">
                                                                                                                                 <span>{t.questionCount} Q</span>
                                                                                                                                 <span aria-hidden="true" class="text-white/20">·</span>
                                                                                                                                 <span>{t.durationMin}m</span>
@@ -699,11 +701,16 @@ export default function TestsPage(): JSX.Element {
                                                                                                                         </div>
                                                                                                                         <button
                                                                                                                                 onClick={() => startAttempt(t)}
-                                                                                                                                class="flex items-center justify-center gap-1.5 rounded-[10px] btn-instrument py-2 text-[12.5px] font-medium whitespace-nowrap active:scale-[0.985]"
+                                                                                                                                class={cn(
+                                                                                                                                        'flex items-center justify-center gap-1.5 rounded-full min-h-[40px] py-2 text-[12.5px] whitespace-nowrap transition-all active:scale-[0.97]',
+                                                                                                                                        featured()
+                                                                                                                                                ? 'btn-tint-solid font-semibold'
+                                                                                                                                                : 'bg-white/[0.07] hover:bg-white/[0.13] border border-white/[0.1] text-foreground font-medium',
+                                                                                                                                )}
                                                                                                                         >
                                                                                                                                 Start Test <ChevronRight class="size-3.5" />
                                                                                                                         </button>
-                                                                                                                </GlassCard>
+                                                                                                                </div>
                                                                                                         )
                                                                                                 }}
                                                                                         </For>

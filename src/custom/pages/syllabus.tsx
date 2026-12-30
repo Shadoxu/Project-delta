@@ -394,32 +394,32 @@ export default function SyllabusPage(): JSX.Element {
                                         </div>
                                 </div>
 
-                                {/* Desktop editorial header (unchanged) */}
-                                <div class="hidden lg:flex items-center justify-between flex-wrap gap-3">
-                                        <div class="flex items-center gap-3.5 min-w-0">
-                                                <ProgressRing value={overall().pct} size={48} stroke={4} strokeColor={overall().pct === 1 ? 'var(--tint-signal)' : activeColor()}>
-                                                        <span class="text-[11.5px] font-semibold tabular-nums">{Math.round(overall().pct * 100)}%</span>
+                                {/* Desktop Obsidian Cockpit header */}
+                                <div class="hidden lg:flex items-center justify-between flex-wrap gap-4 cockpit-hero rounded-[24px] p-5">
+                                        <div class="flex items-center gap-4 min-w-0">
+                                                <ProgressRing value={overall().pct} size={58} stroke={4.5} strokeColor={overall().pct === 1 ? 'var(--tint-signal)' : activeColor()}>
+                                                        <span class="text-[13px] font-semibold tabular-nums">{Math.round(overall().pct * 100)}%</span>
                                                 </ProgressRing>
                                                 <div class="min-w-0">
                                                         <p class="kicker">Curriculum</p>
-                                                        <h2 class="font-heading text-[20px] font-semibold tracking-tight leading-tight truncate">
+                                                        <h2 class="font-heading text-[22px] font-bold tracking-[-0.025em] leading-tight truncate">
                                                                 {activeSubject()?.name ?? 'Syllabus'}
                                                         </h2>
-                                                        <p class="text-[11.5px] text-muted-foreground tabular-nums mt-0.5">
+                                                        <p class="text-[12.5px] text-muted-foreground tabular-nums mt-0.5">
                                                                 {overall().done}/{overall().total} topics done · {subjectChapters().length} {subjectChapters().length === 1 ? 'chapter' : 'chapters'}
                                                         </p>
                                                 </div>
                                         </div>
 
-                                        <div class="flex items-center gap-2 ml-auto">
+                                        <div class="flex items-center gap-2.5 ml-auto">
                                                 <button
                                                         type="button"
                                                         onClick={() => setEditorOpen(!editorOpen())}
                                                         class={cn(
-                                                                'flex items-center gap-1.5 rounded-[10px] px-3 py-1.5 text-[12.5px] font-medium transition-colors',
+                                                                'min-h-[40px] flex items-center gap-1.5 rounded-full px-4 text-[12.5px] font-medium transition-all active:scale-[0.97]',
                                                                 showEditor()
                                                                         ? 'btn-tint-solid'
-                                                                        : 'btn-surface-cta',
+                                                                        : 'bg-white/[0.08] border border-white/[0.11] text-foreground hover:bg-white/[0.13]',
                                                         )}
                                                 >
                                                         <Plus class="size-3.5" aria-hidden="true" />
@@ -427,7 +427,7 @@ export default function SyllabusPage(): JSX.Element {
                                                 </button>
                                                 <button
                                                         onClick={exportCsv}
-                                                        class="flex items-center gap-1.5 rounded-[10px] btn-surface-cta px-3 py-1.5 text-[12.5px] font-medium"
+                                                        class="min-h-[40px] flex items-center gap-1.5 rounded-full bg-white/[0.06] border border-white/[0.09] hover:bg-white/[0.12] text-foreground/90 px-4 text-[12.5px] font-medium transition-all active:scale-[0.97]"
                                                         aria-label={`Export ${subject()} progress as CSV`}
                                                 >
                                                         <Download class="size-3.5" /> Export CSV

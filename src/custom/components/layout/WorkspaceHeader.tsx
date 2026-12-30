@@ -186,13 +186,13 @@ export default function WorkspaceHeader(): JSX.Element {
           type="button"
           onClick={() => openPalette('topbar')}
           aria-label="Search or jump to anything"
-          class="group flex items-center justify-between gap-4 h-8 w-52 xl:w-64 px-2.5 rounded-[10px] bg-[oklch(0.118_0_0)] border border-white/[0.08] text-[12px] text-muted-foreground hover:bg-[oklch(0.145_0_0)] hover:border-white/[0.16] hover:text-foreground/90 transition-colors duration-150"
+          class="group flex items-center justify-between gap-4 h-8 w-52 xl:w-64 px-3 rounded-full cockpit-tile hover:bg-white/[0.07] text-[12px] text-muted-foreground hover:text-foreground/90 transition-colors duration-150"
         >
           <span class="flex items-center gap-2 truncate">
             <Search class="size-3.5 shrink-0 text-muted-foreground/75 group-hover:text-foreground/80" aria-hidden="true" />
             <span class="truncate">Quick switch…</span>
           </span>
-          <kbd class="shrink-0 rounded-[7px] bg-white/[0.05] px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground/80 border border-white/[0.08]">
+          <kbd class="shrink-0 rounded-full bg-white/[0.06] px-2 py-0.5 text-[10px] font-medium text-muted-foreground/85 border border-white/[0.09]">
             ⌘K
           </kbd>
         </button>
@@ -205,7 +205,7 @@ export default function WorkspaceHeader(): JSX.Element {
           }}
           title="Open or create today's Daily Note"
           aria-label="Open Daily Note"
-          class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-[10px] bg-[oklch(0.118_0_0)] border border-white/[0.08] text-[11.5px] font-medium text-muted-foreground hover:bg-[oklch(0.145_0_0)] hover:border-white/[0.16] hover:text-foreground transition-colors shrink-0"
+          class="inline-flex items-center gap-1.5 h-8 px-3 rounded-full cockpit-tile cockpit-tile-press text-[11.5px] font-medium text-muted-foreground hover:text-foreground transition-colors shrink-0"
         >
           <CalendarDays class="size-3.5 shrink-0" aria-hidden="true" />
           <span class="hidden xl:inline">Daily</span>
@@ -219,7 +219,7 @@ export default function WorkspaceHeader(): JSX.Element {
           }}
           title="Open Knowledge Graph"
           aria-label="Open Knowledge Graph"
-          class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-[10px] bg-[oklch(0.118_0_0)] border border-white/[0.08] text-[11.5px] font-medium text-muted-foreground hover:bg-[oklch(0.145_0_0)] hover:border-white/[0.16] hover:text-foreground transition-colors shrink-0"
+          class="inline-flex items-center gap-1.5 h-8 px-3 rounded-full cockpit-tile cockpit-tile-press text-[11.5px] font-medium text-muted-foreground hover:text-foreground transition-colors shrink-0"
         >
           <svg class="size-3.5 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true">
             <line x1="4" y1="5" x2="12" y2="4" opacity="0.65" />
@@ -284,10 +284,10 @@ export default function WorkspaceHeader(): JSX.Element {
           type="button"
           onClick={openExperienceHub}
           title={`${levelInfo().rankTitle}, ${levelInfo().xpIntoLevel}/${levelInfo().xpForNextLevel} XP to next level`}
-          class="flex items-center gap-1.5 rounded-[10px] bg-[oklch(0.118_0_0)] border border-white/[0.08] hover:bg-[oklch(0.145_0_0)] hover:border-white/[0.16] px-2.5 py-1 text-[12px] font-semibold text-foreground transition-colors duration-150 whitespace-nowrap shrink-0 ml-0.5 tabular-nums"
+          class="flex items-center gap-1.5 rounded-full cockpit-tile cockpit-tile-press hover:bg-white/[0.08] px-3 py-1 text-[12px] font-semibold text-foreground transition-colors duration-150 whitespace-nowrap shrink-0 ml-0.5 tabular-nums"
         >
           <span>Lv {levelInfo().level}</span>
-          <span aria-hidden="true" class="h-2.5 w-px bg-white/[0.12]" />
+          <span aria-hidden="true" class="h-2.5 w-px bg-white/[0.14]" />
           <span class="text-[11.5px] text-foreground/80 font-medium">{levelInfo().totalXp.toLocaleString()} XP</span>
         </button>
       </div>

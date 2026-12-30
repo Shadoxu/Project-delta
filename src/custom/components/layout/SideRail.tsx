@@ -139,10 +139,10 @@ export function DesktopSideRail(): JSX.Element {
             aria-haspopup="menu"
             title="Quick create"
             class={cn(
-              'grid place-items-center size-9 rounded-[10px] transition-all duration-150 active:scale-95',
+              'grid place-items-center size-10 rounded-[14px] transition-all duration-150 active:scale-95',
               quickOpen()
                 ? 'btn-tint-solid'
-                : 'bg-white/[0.06] hover:bg-white/[0.12] text-foreground border border-white/[0.09]',
+                : 'cockpit-tile cockpit-tile-press text-foreground hover:bg-white/[0.08]',
             )}
           >
             <Show when={quickOpen()} fallback={<Pencil class="size-[15px]" aria-hidden="true" />}>
@@ -205,16 +205,17 @@ export function DesktopSideRail(): JSX.Element {
                   title={item.label}
                   aria-current={active() ? 'page' : undefined}
                   class={cn(
-                    'relative group grid place-items-center size-9 bg-transparent transition-colors duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.93] outline-none',
-                    active() ? 'text-foreground' : 'text-muted-foreground hover:text-foreground',
+                    'relative group grid place-items-center size-10 rounded-[14px] transition-all duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.92] outline-none focus-visible:ring-2 focus-visible:ring-white/40',
+                    active()
+                      ? 'bg-white/[0.11] ring-1 ring-inset ring-white/[0.16] text-[var(--tint-signal)] shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]'
+                      : 'text-muted-foreground hover:text-foreground hover:bg-white/[0.055]',
                   )}
-                  style={active() ? 'color: var(--tint-signal)' : undefined}
                   onClick={() => {
                     if (item.id === 'learning') clearLecture()
                     if (!active()) playActionTick(app.soundEnabled)
                   }}
                 >
-                  <item.icon class="size-[17px] shrink-0" aria-hidden="true" />
+                  <item.icon class="size-[18px] shrink-0" aria-hidden="true" />
                   <span class="sr-only">{item.label}</span>
                 </a>
               )

@@ -205,9 +205,9 @@ export default function ProgressiveHints(): JSX.Element {
 
   function autoOpenNext(force = false) {
     if (!isVisible()) return
-    // On mobile viewports, avoid auto-opening a floating dialog over real buttons;
-    // users can still tap any pulsing beacon manually.
-    if (!force && typeof window !== 'undefined' && window.innerWidth < 1024) return
+    // Keep pulsing radar beacons non-intrusive; never auto-pop a floating
+    // dialog over real controls on desktop or mobile unless user advances a step.
+    if (!force) return
     const s = appStore.getState()
     if (!force && (activeId() || pausedTabs.has(s.activeTab))) return
     const eligible = resolveBeaconsForTab(

@@ -659,7 +659,7 @@ export default function LibraryPage(): JSX.Element {
 
                                         {/* Column 1: Subjects (desktop rail — mobile uses bottom sheet above) */}
                                         <Show when={!doubtsView()}>
-                                        <div class="hidden lg:flex lg:w-[200px] shrink-0 flex-col bg-transparent overflow-hidden">
+                                        <div class="hidden lg:flex lg:w-[200px] lg:border-r lg:border-white/[0.06] shrink-0 flex-col bg-transparent overflow-hidden">
                                                 <div class="flex items-center justify-between px-3.5 py-2.5 shrink-0">
                                                         <p class="kicker">Subjects</p>
                                                         <span class="text-[11px] tabular-nums text-muted-foreground/75">{app.subjects.length}</span>
@@ -713,7 +713,7 @@ export default function LibraryPage(): JSX.Element {
                                         <Show
                                                 when={live()}
                                                 fallback={
-                                                        <div class="hidden lg:flex lg:w-[272px] shrink-0 flex-col overflow-hidden bg-transparent">
+                                                        <div class="hidden lg:flex lg:w-[272px] lg:border-r lg:border-white/[0.06] shrink-0 flex-col overflow-hidden bg-transparent">
                                                                 <div class="flex items-center justify-between px-3.5 py-2.5 shrink-0">
                                                                         <p class="kicker">Chapters</p>
                                                                         <span class="text-[11px] tabular-nums text-muted-foreground/75">{subjectChapters().length}</span>
@@ -998,7 +998,7 @@ export default function LibraryPage(): JSX.Element {
                                                                                                                                         return (
                                                                                                                                                 <button
                                                                                                                                                         onClick={() => openLocalLecture(v)}
-                                                                                                                                                        class={cn('group text-left rounded-[12px] max-lg:rounded-[20px] border border-white/[0.08] max-lg:border-transparent bg-transparent max-lg:cockpit-tile hover:bg-white/[0.035] hover:border-white/[0.16] transition-all overflow-hidden', focusRing, 'animate-[fadeUp_0.22s_cubic-bezier(0.16,1,0.3,1)_both]')}
+                                                                                                                                                        class={cn('group text-left rounded-[16px] max-lg:rounded-[20px] cockpit-tile cockpit-tile-press border-transparent hover:bg-white/[0.06] transition-all overflow-hidden', focusRing, 'animate-[fadeUp_0.22s_cubic-bezier(0.16,1,0.3,1)_both]')}
                                                                                                                                                         style={`animation-delay: ${Math.min(i() * 18, 220)}ms`}
                                                                                                                                                         aria-label={`Play ${v.title}, ${fmtDuration(v.durationSec)}${completed() ? ', completed' : pct() > 0 ? `, ${pct()}% watched` : ''}`}
                                                                                                                                                 >
@@ -1109,7 +1109,7 @@ export default function LibraryPage(): JSX.Element {
                                                                                                                                 return (
                                                                                                                                         <button
                                                                                                                                                 onClick={() => openLocalLecture(v)}
-                                                                                                                                                class={cn('group text-left rounded-[12px] border border-white/[0.075] bg-transparent hover:bg-white/[0.035] hover:border-white/[0.16] transition-all overflow-hidden', focusRing, 'animate-[fadeUp_0.22s_cubic-bezier(0.16,1,0.3,1)_both]')}
+                                                                                                                                                class={cn('group text-left rounded-[16px] max-lg:rounded-[20px] cockpit-tile cockpit-tile-press border-transparent hover:bg-white/[0.06] transition-all overflow-hidden', focusRing, 'animate-[fadeUp_0.22s_cubic-bezier(0.16,1,0.3,1)_both]')}
                                                                                                                                                 style={`animation-delay: ${Math.min(i() * 18, 220)}ms`}
                                                                                                                                                 aria-label={`Play ${v.title}, ${fmtDuration(v.durationSec)}${completed() ? ', completed' : pct() > 0 ? `, ${pct()}% watched` : ''}`}
                                                                                                                                         >

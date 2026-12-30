@@ -242,7 +242,7 @@ export default function Home(): JSX.Element {
         <Show
           when={cold()}
           fallback={
-            <div class="min-w-0 px-4 sm:px-6 pt-3 lg:pt-5 pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:pb-6 flex flex-col gap-4 max-lg:cockpit-ambient-top">
+            <div class="min-w-0 px-4 sm:px-6 pt-3 lg:pt-5 pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:pb-8 flex flex-col gap-4 cockpit-ambient-top">
               {/* Mobile/Tablet View Switcher (< lg) — compact floating pill capsule */}
               <div class="lg:hidden flex items-center overflow-x-auto scroll-none -mx-1 px-1">
                 <div class="inline-flex items-center gap-0.5 p-1 rounded-full bg-white/[0.04] ring-1 ring-inset ring-white/[0.07] max-w-full overflow-x-auto scroll-none">
