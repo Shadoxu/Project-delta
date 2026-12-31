@@ -34,7 +34,7 @@ export default function WidgetActiveDays(): JSX.Element {
 							class={cn(
 								'flex-1 rounded-t-[2px] rounded-b-[1px] min-w-[2px]',
 								c.minutes >= goalMin() ? '' : c.minutes > 0 ? 'bg-white/35' : 'bg-white/[0.08]',
-								i() === cells().length - 1 && c.minutes < goalMin() && 'ring-1 ring-white/40'
+								i() === cells().length - 1 && c.minutes < goalMin() && 'bg-white/[0.14]'
 							)}
 							style={`height: ${Math.max(9, (c.minutes / max()) * 100)}%;${c.minutes >= goalMin() ? ' background: var(--tint-signal)' : ''}`}
 						></span>

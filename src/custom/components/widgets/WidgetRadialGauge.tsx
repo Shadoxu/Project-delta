@@ -49,7 +49,7 @@ export default function WidgetRadialGauge(): JSX.Element {
 					</div>
 				</div>
 			</div>
-			<div class="mt-2 w-full max-w-[260px] border-t border-white/[0.07] pt-2.5 flex items-center justify-between gap-3">
+			<div class="mt-2 w-full max-w-[260px] pt-2.5 flex items-center justify-between gap-3">
 				<div class="flex items-center gap-3 text-[11px] text-muted-foreground whitespace-nowrap">
 					<span class="flex items-center gap-1.5"><span class="size-1.5 rounded-[1.5px]" style="background: var(--tint-signal)"></span>Done</span>
 					<span class="flex items-center gap-1.5"><span class="size-1.5 rounded-[1.5px] bg-white/18"></span>Left</span>

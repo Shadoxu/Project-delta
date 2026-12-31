@@ -111,7 +111,7 @@ export default function WidgetCustomCountdown(): JSX.Element {
                                         </Show>
                                         <div class="flex items-center gap-1.5">
                                                 <button onClick={save} disabled={pastDate() || !draftDate()} class="rounded-[10px] btn-tint-solid px-3 py-1 text-[12px] font-semibold disabled:opacity-40 disabled:cursor-not-allowed">Save</button>
-                                                <button onClick={() => setEditing(false)} class="rounded-[10px] bg-[oklch(0.118_0_0)] border border-white/[0.08] px-3 py-1 text-[12px] text-muted-foreground hover:text-foreground">Cancel</button>
+                                                <button onClick={() => setEditing(false)} class="rounded-[12px] bg-white/[0.05] hover:bg-white/[0.09] px-3 py-1 text-[12px] text-muted-foreground hover:text-foreground transition-colors">Cancel</button>
                                         </div>
                                 </div>
                         </Show>

@@ -177,7 +177,7 @@ function PbTile(props: { title: string; value: string; sub: string }): JSX.Eleme
         )
 }
 
-export default function AnalyticsPage(props?: { embedded?: boolean; horizontal?: boolean }): JSX.Element {
+export default function AnalyticsPage(props?: { embedded?: boolean; horizontal?: boolean; hideExperience?: boolean }): JSX.Element {
         // --- data (inline app.* reads only — destructuring loses reactivity) ---
         const subjectProgress = createMemo(() => useSubjectProgress())
         const totalHours = createMemo(() => useTotalHours())
@@ -378,7 +378,7 @@ export default function AnalyticsPage(props?: { embedded?: boolean; horizontal?:
                                         <div class={cn(props?.horizontal ? 'shrink-0 w-[min(92vw,760px)] snap-start flex flex-col justify-center gap-4' : 'contents')}>
                                         {/* ===================== V1 — lifetime KPI row ===================== */}
                                         <GlassCard class={cn('relative z-20 overflow-visible', ANIM)}>
-                                                <div class="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-white/[0.08] [&>*:nth-child(odd)]:border-r [&>*:nth-child(odd)]:border-white/[0.08] lg:[&>*:nth-child(odd)]:border-r-0 lg:[&>*:nth-child(n+3)]:border-t-0 [&>*:nth-child(-n+2)]:border-t-0">
+                                                <div class="grid grid-cols-2 lg:grid-cols-4 gap-2">
                                                         <KpiCard icon={Clock} label="Watched Hours" scope="watched" value={kpi().hours} suffix="h" tone="text-primary" aria={`Watched video hours all time: ${kpi().hours} hours`} />
                                                         <KpiCard icon={Flame} label="Current Streak" value={kpi().streak} suffix="d" tone="text-primary" aria={`Current streak: ${kpi().streak} days`} />
                                                         <KpiCard icon={Target} label="Avg Test Score" value={history().length ? kpi().avg : '—'} suffix="%" tone="text-foreground/80" aria={history().length ? `Average test score: ${kpi().avg} percent across ${history().length} tests` : 'Average test score: no tests yet'} />
@@ -411,7 +411,7 @@ export default function AnalyticsPage(props?: { embedded?: boolean; horizontal?:
                                                                         </span>
                                                                 </div>
                                                         </div>
-                                                        <div class="flex-1 min-w-0 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4 gap-x-6 gap-y-5 pt-4 border-t border-white/[0.08] lg:pt-0 lg:border-t-0 lg:border-l lg:border-white/[0.08] lg:pl-7">
+                                                        <div class="flex-1 min-w-0 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4 gap-x-6 gap-y-5 pt-4 lg:pt-0 lg:pl-7">
                                                                 <div>
                                                                         <p class="kicker">Active days</p>
                                                                         <p class="font-heading text-2xl font-bold tracking-[-0.02em] tabular mt-1.5 leading-none">{pb().activeDays105}</p>
@@ -554,7 +554,7 @@ export default function AnalyticsPage(props?: { embedded?: boolean; horizontal?:
                                                         </p>
                                                 </div>
                                                 <div class="flex items-center gap-2 flex-wrap">
-                                                        <div class="inline-flex items-center gap-0.5 rounded-[10px] border border-white/[0.08] bg-white/[0.025] p-0.5" role="group" aria-label="Comparison period">
+                                                        <div class="inline-flex items-center gap-0.5 rounded-full bg-white/[0.035] p-0.5" role="group" aria-label="Comparison period">
                                                                 <For each={PERIODS}>
                                                                         {(p) => {
                                                                                 const active = () => period() === p.id
@@ -589,7 +589,7 @@ export default function AnalyticsPage(props?: { embedded?: boolean; horizontal?:
 
                                         {/* ============ V2 — period deltas: this window vs YOUR last ======= */}
                                         <GlassCard class={cn('relative z-10 overflow-visible', ANIM)} style="animation-delay: 140ms">
-                                                <div class="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-white/[0.08] [&>*:nth-child(odd)]:border-r [&>*:nth-child(odd)]:border-white/[0.08] lg:[&>*:nth-child(odd)]:border-r-0 lg:[&>*:nth-child(n+3)]:border-t-0 [&>*:nth-child(-n+2)]:border-t-0">
+                                                <div class="grid grid-cols-2 lg:grid-cols-4 gap-2">
                                                 <DeltaCard
                                                         icon={Clock}
                                                         label="Study time"
@@ -746,7 +746,7 @@ export default function AnalyticsPage(props?: { embedded?: boolean; horizontal?:
                                                                 when={comparisons().length === 0}
                                                                 fallback={
                                                                         /* U4: real list semantics; rows are non-interactive by design */
-                                                                        <ul class="max-h-72 overflow-y-auto scroll-area divide-y divide-white/[0.07] border-t border-white/[0.08] -mx-5 px-5">
+                                                                        <ul class="max-h-72 overflow-y-auto scroll-area flex flex-col gap-0.5 -mx-5 px-5">
                                                                                 <For each={comparisons()}>
                                                                                         {(c) => (
                                                                                                 <li
@@ -759,7 +759,7 @@ export default function AnalyticsPage(props?: { embedded?: boolean; horizontal?:
                                                                                                         <span
                                                                                                                 class={cn(
                                                                                                                         'grid place-items-center size-9 rounded-[10px] shrink-0 text-[11.5px] tabular font-medium',
-                                                                                                                        c.isPB ? 'btn-tint-soft font-semibold' : 'bg-white/[0.04] border border-white/[0.08] text-white/85'
+                                                                                                                        c.isPB ? 'btn-tint-soft font-semibold' : 'bg-white/[0.05] text-white/85'
                                                                                                                 )}
                                                                                                                 title={c.isPB ? 'Personal best at the time' : undefined}
                                                                                                         >
@@ -811,8 +811,8 @@ export default function AnalyticsPage(props?: { embedded?: boolean; horizontal?:
                                                                 <p class="font-heading text-[14px] font-semibold tracking-tight flex items-center gap-2"><Trophy class="size-4 text-primary" aria-hidden="true" /> Personal bests</p>
                                                                 <span class="text-[11.5px] text-muted-foreground">yours alone</span>
                                                         </div>
-                                                        <div class="-mx-5 mt-3.5 overflow-hidden border-y border-white/[0.08] bg-white/[0.075]">
-                                                                <div class="grid grid-cols-2 gap-px">
+                                                        <div class="mt-3.5">
+                                                                <div class="grid grid-cols-2 gap-3">
                                                                         <PbTile
                                                                                 title="Best test"
                                                                                 value={pb().bestTest ? `${Math.round(pb().bestTest!.pct)}%` : '—'}
@@ -835,15 +835,17 @@ export default function AnalyticsPage(props?: { embedded?: boolean; horizontal?:
                                         </div>
 
                                         {/* --- Infinite Experience: endless progression & XP channels --- */}
-                                        <div
-                                                class={cn(
-                                                        ANIM,
-                                                        props?.horizontal && 'shrink-0 h-full snap-start flex flex-col',
-                                                )}
-                                                style="animation-delay: 200ms"
-                                        >
-                                                <ExperienceSection />
-                                        </div>
+                                        <Show when={!props?.hideExperience}>
+                                                <div
+                                                        class={cn(
+                                                                ANIM,
+                                                                props?.horizontal && 'shrink-0 h-full snap-start flex flex-col',
+                                                        )}
+                                                        style="animation-delay: 200ms"
+                                                >
+                                                        <ExperienceSection />
+                                                </div>
+                                        </Show>
                                 </div>
                         </Show>
                 </>

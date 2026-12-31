@@ -119,9 +119,9 @@ export default function DoubtsPage(props?: { embedded?: boolean }): JSX.Element 
                         <div class={cn('h-full flex flex-col', !props?.embedded && 'gap-4')}>
                                 <div class={cn(
                                         'flex items-center gap-2.5 flex-wrap',
-                                        props?.embedded && 'px-4 py-3 border-b border-white/[0.08] bg-white/[0.01] shrink-0',
+                                        props?.embedded && 'px-4 py-3 shrink-0',
                                 )}>
-                                        <div class="inline-flex items-center rounded-[10px] border border-white/[0.08] bg-white/[0.025] p-0.5 flex-wrap">
+                                        <div class="inline-flex items-center rounded-full bg-white/[0.035] p-0.5 flex-wrap">
                                                 <For each={FILTERS}>
                                                         {(f) => (
                                                                 <button

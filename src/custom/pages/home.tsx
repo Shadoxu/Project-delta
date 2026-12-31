@@ -6,8 +6,6 @@ import type { JSX } from '@solidjs/web'
 import { app } from '@/state/store.solid'
 import { appStore } from '@/state/store'
 import { toast } from '@/lib/toast'
-import { goto, resolve } from '@/lib/navigation'
-import { playActionTick } from '@/lib/sound'
 import {
   LayoutGrid,
   Plus,
@@ -41,14 +39,11 @@ import { isEnabled } from '@/services/packages.service.solid'
 import { mediaQuery } from '@/state/media.solid'
 import { cn } from '@/lib/utils'
 
-type DashboardView = 'quest' | 'focus' | 'analytics' | 'experience'
-
-const VIEW_OPTIONS: { value: DashboardView; label: string }[] = [
-  { value: 'quest', label: 'Quest Hub' },
-  { value: 'focus', label: 'Focus' },
-  { value: 'analytics', label: 'Analytics' },
-  { value: 'experience', label: 'Experience' },
-]
+const SECTION_FOR_VIEW: Record<string, string> = {
+  focus: 'home-focus',
+  analytics: 'home-analytics',
+  experience: 'home-experience',
+}
 
 export default function Home(): JSX.Element {
   const focusRing = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40'
@@ -61,21 +56,19 @@ export default function Home(): JSX.Element {
   })
 
   const board = createMemo(() => effectiveBoard(dashboardPage, app.widgets))
-  const currentView = createMemo<DashboardView>(() => {
-    const v = app.dashboardView
-    if (!v || v === 'bento') return 'quest'
-    if (v === 'trophies') return 'experience'
-    return v
-  })
 
   const [editing, setEditing] = createSignal(false)
   const [addOpen, setAddOpen] = createSignal(false)
 
   createEffect(
-    () => currentView(),
-    () => {
-      setEditing(false)
-      setAddOpen(false)
+    () => app.dashboardView,
+    (v) => {
+      const targetId = v ? SECTION_FOR_VIEW[v] : undefined
+      if (!targetId) return
+      requestAnimationFrame(() => {
+        document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      })
+      appStore.getState().setDashboardView('quest')
     },
   )
 
@@ -83,19 +76,6 @@ export default function Home(): JSX.Element {
     const placed = new Set(board().map((w) => w.type))
     return Object.values(WIDGET_MANIFESTS).filter((m) => !placed.has(m.type))
   })
-
-  function changeView(v: DashboardView): void {
-    if (v === currentView()) return
-    playActionTick(app.soundEnabled)
-    setEditing(false)
-    setAddOpen(false)
-    appStore.getState().setDashboardView(v)
-    if (v === 'focus') goto(resolve('/focus'))
-    else if (v === 'analytics') goto(resolve('/analytics'))
-    else goto(resolve('/'))
-    const main = document.getElementById('main')
-    main?.scrollTo({ top: 0, behavior: 'auto' })
-  }
 
   function startEditing(): void {
     setEditing(true)
@@ -242,45 +222,54 @@ export default function Home(): JSX.Element {
         <Show
           when={cold()}
           fallback={
-            <div class="min-w-0 px-4 sm:px-6 pt-3 lg:pt-5 pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:pb-8 flex flex-col gap-4 cockpit-ambient-top">
-              {/* Mobile/Tablet View Switcher (< lg) — compact floating pill capsule */}
-              <div class="lg:hidden flex items-center overflow-x-auto scroll-none -mx-1 px-1">
-                <div class="inline-flex items-center gap-0.5 p-1 rounded-full bg-white/[0.04] ring-1 ring-inset ring-white/[0.07] max-w-full overflow-x-auto scroll-none">
-                  <For each={VIEW_OPTIONS}>
-                    {(opt) => {
-                      const active = () => currentView() === opt.value
-                      return (
-                        <button
-                          type="button"
-                          onClick={() => changeView(opt.value)}
-                          aria-pressed={active() ? 'true' : 'false'}
-                          class={cn(
-                            'px-3.5 py-1.5 min-h-[34px] rounded-full text-[12px] font-medium whitespace-nowrap shrink-0 transition-all duration-150 active:scale-[0.95]',
-                            active()
-                              ? 'bg-[var(--tint-signal)] text-[var(--tint-signal-foreground)] font-semibold shadow-sm'
-                              : 'text-muted-foreground hover:text-foreground',
-                          )}
-                        >
-                          {opt.label}
-                        </button>
-                      )
-                    }}
-                  </For>
-                </div>
-              </div>
+            <div class="min-w-0 px-4 sm:px-8 lg:pl-6 lg:pr-12 pt-px pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:pb-12 flex flex-col gap-4">
+              {/* Unified Merged Home Flow: Quest Hub · Focus Studio · Analytics · Telemetry · Experience */}
+              <div class="flex flex-col gap-10 lg:gap-14 max-w-[1380px] mx-auto w-full">
+                {/* 1. Quest Hub */}
+                <QuestHub />
 
-              {/* View Body */}
-              <Show when={currentView() === 'quest'}>
-                <div class="flex flex-col gap-6 lg:gap-8">
-                  {/* Primary: Quest Hub */}
-                  <QuestHub />
+                {/* 2. Focus Studio */}
+                <section
+                  id="home-focus"
+                  data-home-section="focus"
+                  aria-label="Focus Studio"
+                  class="scroll-mt-20 flex flex-col gap-4"
+                >
+                  <div class="flex flex-wrap items-baseline justify-between gap-2 px-0.5">
+                    <h2 class="font-heading text-[18px] lg:text-[21px] font-semibold tracking-[-0.02em] text-foreground">
+                      Focus Studio
+                    </h2>
+                    <span class="text-[12.5px] text-muted-foreground">
+                      Deep-work timer, Zen Mode, weekly cadence & session history
+                    </span>
+                  </div>
+                  <FocusStudio embedded />
+                </section>
 
-                  {/* Secondary: Customizable Telemetry Board */}
-                  <section
-                    data-home-section="telemetry"
-                    aria-label="Telemetry Board"
-                    class="telemetry-contain scroll-mt-20 pt-5 lg:pt-7 border-t border-white/[0.08] flex flex-col gap-3.5 lg:gap-4"
-                  >
+                {/* 3. Analytics & Self-Comparison */}
+                <section
+                  id="home-analytics"
+                  data-home-section="analytics"
+                  aria-label="Analytics"
+                  class="scroll-mt-20 flex flex-col gap-4"
+                >
+                  <div class="flex flex-wrap items-baseline justify-between gap-2 px-0.5">
+                    <h2 class="font-heading text-[18px] lg:text-[21px] font-semibold tracking-[-0.02em] text-foreground">
+                      Analytics
+                    </h2>
+                    <span class="text-[12.5px] text-muted-foreground">
+                      Lifetime consistency, score trends & personal bests
+                    </span>
+                  </div>
+                  <AnalyticsPage embedded hideExperience />
+                </section>
+
+                {/* 4. Customizable Telemetry Board */}
+                <section
+                  data-home-section="telemetry"
+                  aria-label="Telemetry Board"
+                  class="telemetry-contain scroll-mt-20 pt-2 lg:pt-4 flex flex-col gap-3.5 lg:gap-4"
+                >
                     <div class="flex flex-wrap items-end justify-between gap-3 px-0.5">
                       <div class="min-w-0">
                         <div class="flex flex-wrap items-baseline gap-2.5">
@@ -449,20 +438,25 @@ export default function Home(): JSX.Element {
                       </div>
                     </Show>
                   </section>
-                </div>
-              </Show>
 
-              <Show when={currentView() === 'focus'}>
-                <FocusStudio embedded />
-              </Show>
-
-              <Show when={currentView() === 'analytics'}>
-                <AnalyticsPage embedded />
-              </Show>
-
-              <Show when={currentView() === 'experience'}>
-                <ExperienceHub />
-              </Show>
+                {/* 5. Experience & Infinite Ranks */}
+                <section
+                  id="home-experience"
+                  data-home-section="experience"
+                  aria-label="Experience"
+                  class="scroll-mt-20 flex flex-col gap-4"
+                >
+                  <div class="flex flex-wrap items-baseline justify-between gap-2 px-0.5">
+                    <h2 class="font-heading text-[18px] lg:text-[21px] font-semibold tracking-[-0.02em] text-foreground">
+                      Experience
+                    </h2>
+                    <span class="text-[12.5px] text-muted-foreground">
+                      Rank horizon, endless XP ladder & recent XP log
+                    </span>
+                  </div>
+                  <ExperienceHub />
+                </section>
+              </div>
             </div>
           }
         >

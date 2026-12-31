@@ -6,6 +6,10 @@
 
 import type { Database } from 'sql.js'
 import type { Chapter, Video } from '../data/content/content-types'
+import {
+  buildNcertYouTubeOnlyCatalog,
+  getCatalogSyncSignature,
+} from '../data/content/youtube-playlists'
 import { DB_SCHEMA_VERSION } from './schema'
 
 const REAL_APP_SEED_SOURCE = 'real-app-v2'
@@ -105,8 +109,6 @@ async function syncYouTubePlaylistsIntoDb(
   now: number,
   signature: string,
 ): Promise<boolean> {
-  const { buildNcertYouTubeOnlyCatalog } = await import('../data/content/youtube-playlists')
-
   const chStmt = db.prepare(
     `SELECT id, subject_id, number, title, topic_count, duration_min FROM chapters ORDER BY sort_order ASC`,
   )
@@ -196,7 +198,6 @@ export async function seedDatabaseIfEmpty(db: Database): Promise<boolean> {
     // Signature-driven sync: skips with 0 DB writes when unchanged, and
     // automatically picks up any future repo changes to chapters or YouTube
     // lectures while keeping all user progress, notes, doubts, XP, and settings.
-    const { getCatalogSyncSignature } = await import('../data/content/youtube-playlists')
     const currentSignature = getCatalogSyncSignature()
     if (getMetaValue(db, CATALOG_SIGNATURE_META_KEY) !== currentSignature) {
       await syncYouTubePlaylistsIntoDb(db, now, currentSignature)
@@ -260,9 +261,6 @@ export async function seedDatabaseIfEmpty(db: Database): Promise<boolean> {
 
   // Dynamic import ensures mock-data is never loaded once SQLite is initialized.
   const seed = await import('../data/content/mock-data')
-  const { buildNcertYouTubeOnlyCatalog, getCatalogSyncSignature } = await import(
-    '../data/content/youtube-playlists'
-  )
   const merged = buildNcertYouTubeOnlyCatalog(seed.chapters, seed.videos)
   const initialSignature = getCatalogSyncSignature()
 

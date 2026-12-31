@@ -39,7 +39,7 @@ export default function WidgetAiInsight(): JSX.Element {
 
         return (
                 <div class="flex flex-col h-full min-h-0">
-                        <div class="flex items-center justify-between pb-2.5 border-b border-white/[0.07]">
+                        <div class="flex items-center justify-between pb-2.5">
                                 <span class="flex items-center gap-2 text-[12.5px] font-medium text-muted-foreground">
                                         <span class="grid size-6 place-items-center rounded-[8px] btn-tint-soft">
                                                 <Sparkles class="size-3" aria-hidden="true" />

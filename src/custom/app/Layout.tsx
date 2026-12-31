@@ -35,7 +35,7 @@ import { loadDatabaseSnapshot } from '@/data/content/local-content'
 import { startDbSync, withDbSyncSuspended } from '@/db/sqlite'
 import { setNavigator, resolve } from '@/lib/navigation'
 import { pathForTab, routePathFromPathname, tabFromPath } from '@/lib/routes'
-import { setPageScrolled } from '@/state/page-scrolled.solid'
+import { setPageScrolled, setPageScrollProgress } from '@/state/page-scrolled.solid'
 import { playActionTick } from '@/lib/sound'
 import {
   MOBILE_DOCK_ORDER,
@@ -49,6 +49,7 @@ import {
 // --- chrome ---
 import { DesktopSideRail, MobileBottomNav, MobileTopBar, TAB_LABELS } from '@/components/layout/SideRail'
 import WorkspaceHeader from '@/components/layout/WorkspaceHeader'
+import CelestialBackdrop from '@/components/layout/CelestialBackdrop'
 import Onboarding from '@/components/layout/Onboarding'
 import InstallBanner from '@/components/layout/InstallBanner'
 import Pwa from '@/components/layout/Pwa'
@@ -127,7 +128,9 @@ export default function Layout(props: { children?: JSX.Element }): JSX.Element {
     let disposed = false
     let unsubDb: (() => void) | null = null
 
-    const bootDb = () => {
+    let retryTimer: ReturnType<typeof setTimeout> | null = null
+
+    const bootDb = (attempt = 0) => {
       void loadDatabaseSnapshot()
         .then((snap) => {
           if (disposed) return
@@ -154,6 +157,14 @@ export default function Layout(props: { children?: JSX.Element }): JSX.Element {
           }
         })
         .catch((err) => {
+          if (disposed) return
+          if (attempt < 1) {
+            retryTimer = setTimeout(() => {
+              retryTimer = null
+              if (!disposed) bootDb(attempt + 1)
+            }, 500)
+            return
+          }
           console.error('[sqlite] failed to initialize database:', err)
         })
     }
@@ -168,6 +179,7 @@ export default function Layout(props: { children?: JSX.Element }): JSX.Element {
 
     return () => {
       disposed = true
+      if (retryTimer !== null) clearTimeout(retryTimer)
       clearInterval(iv)
       if (unsubDb) unsubDb()
     }
@@ -336,11 +348,15 @@ export default function Layout(props: { children?: JSX.Element }): JSX.Element {
       scrollTarget = null
       setShowTop(false)
       setPageScrolled(false)
+      setPageScrollProgress(0)
       if (!el) return
       const onScroll = (e: Event) => {
         const t = e.target
         if (!(t instanceof HTMLElement)) return
-        setPageScrolled(t.scrollTop > 48)
+        if (t === el) {
+          setPageScrolled(t.scrollTop > 12)
+          setPageScrollProgress((t.scrollTop - 8) / 140)
+        }
         if (t.scrollTop > 420) {
           scrollTarget = t
           setShowTop(true)
@@ -540,25 +556,34 @@ export default function Layout(props: { children?: JSX.Element }): JSX.Element {
           the classic full-bleed column on phones. Motion damping classes live on
           <html> (see effect 6b) so they also cover overlays outside the shell. */}
       <div
-        class="ambient grain flex flex-col"
+        class="flex flex-col bg-[oklch(0.118_0_0)]"
         // Inline positioning guarantees the shell always fills the viewport,
         // independent of stylesheet cascade order.
         style="position: fixed; inset: 0"
       >
-        <div class="relative flex flex-col h-full lg:p-1.5">
-          <div class="desktop-frame flex flex-col flex-1 min-h-0 lg:rounded-[20px] lg:overflow-hidden">
+        <CelestialBackdrop />
+        <div class="relative z-10 flex flex-col h-full">
+          <div class="desktop-frame relative flex flex-col flex-1 min-h-0">
             <WorkspaceHeader />
             <MobileTopBar />
             <div class="flex-1 min-h-0 flex flex-col lg:flex-row">
               <DesktopSideRail />
               <div
                 ref={(el) => (swipeContainerRef = el)}
-                class="flex-1 min-w-0 min-h-0 flex flex-col lg:mb-1.5 lg:mr-1.5 lg:rounded-[16px] lg:overflow-hidden lg:canvas-surface lg:border lg:border-white/[0.08]"
+                class="flex-1 min-w-0 min-h-0 flex flex-col"
               >
                 {/* Keyed by pathname: each navigation remounts the page fresh
                     (scroll resets, enter animation replays). */}
                 <Key value={location.pathname}>
-                  {() => (
+                  {() => {
+                    const activeTab = tabFromPath(location.pathname) ?? 'home'
+                    const mainPadClass =
+                      activeTab === 'home'
+                        ? ''
+                        : FULL_BLEED.includes(activeTab)
+                          ? 'lg:pt-[64px]'
+                          : 'px-4 sm:px-8 lg:pl-6 lg:pr-12 pt-4 lg:pt-[76px] pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-12'
+                    return (
                     <main
                       ref={(el) => setMainRef(el)}
                       id="main"
@@ -567,7 +592,7 @@ export default function Layout(props: { children?: JSX.Element }): JSX.Element {
                         'flex-1 min-h-0 overflow-y-auto overflow-x-hidden scroll-thin scroll-smooth outline-none ' +
                         mainAnimClass() +
                         ' ' +
-                        (FULL_BLEED.includes(tabFromPath(location.pathname) ?? 'home') ? '' : 'px-4 sm:px-6 pt-5 pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-8')
+                        mainPadClass
                       }
                     >
                       <Errored
@@ -581,7 +606,8 @@ export default function Layout(props: { children?: JSX.Element }): JSX.Element {
                         {props.children}
                       </Errored>
                     </main>
-                  )}
+                    )
+                  }}
                 </Key>
               </div>
               <MobileBottomNav />

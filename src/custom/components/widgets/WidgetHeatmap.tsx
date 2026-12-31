@@ -56,7 +56,7 @@ export default function WidgetHeatmap(): JSX.Element {
 						<div class="overflow-x-auto scroll-none min-w-0 flex-1 flex @min-[520px]:justify-center">
 							<StudyHeatmap size="md" />
 						</div>
-						<div class="grid grid-cols-4 @min-[380px]:grid-cols-2 gap-x-6 gap-y-3.5 shrink-0 @min-[380px]:border-l @min-[380px]:border-white/[0.08] @min-[380px]:pl-6">
+						<div class="grid grid-cols-4 @min-[380px]:grid-cols-2 gap-x-6 gap-y-3.5 shrink-0 @min-[380px]:pl-6">
 							<For each={stats()}>
 								{(s) => (
 									<div>

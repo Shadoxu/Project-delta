@@ -84,11 +84,11 @@ export default function WidgetStreak(): JSX.Element {
                                                                                 aria-pressed={active() ? 'true' : 'false'}
                                                                                 aria-label={`Toggle ${d} study day`}
                                                                                 class={cn(
-                                                                                        'flex items-center justify-center h-6 w-full rounded-[7px] text-[11px] font-medium transition-colors duration-150',
+                                                                                        'flex items-center justify-center h-6 w-full rounded-[8px] text-[11px] font-medium transition-colors duration-150',
                                                                                         active()
-                                                                                                ? 'bg-[oklch(0.185_0_0)] text-foreground ring-1 ring-inset ring-white/[0.22]'
-                                                                                                : 'bg-[oklch(0.118_0_0)] text-muted-foreground/75 hover:bg-white/[0.08] hover:text-foreground',
-                                                                                        isToday() && 'ring-1 ring-inset ring-[var(--tint-ring)]'
+                                                                                                ? 'bg-white/[0.14] text-foreground'
+                                                                                                : 'bg-white/[0.04] text-muted-foreground/75 hover:bg-white/[0.08] hover:text-foreground',
+                                                                                        isToday() && !active() && 'bg-white/[0.09] text-foreground'
                                                                                 )}
                                                                         >
                                                                                 {d}

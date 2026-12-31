@@ -104,7 +104,7 @@ function IntervalStepper(props: IntervalStepperProps): JSX.Element {
 			</div>
 			<div
 				class={cn(
-					'flex items-center rounded-[10px] bg-[oklch(0.118_0_0)] border border-white/[0.08] transition-colors focus-within:border-white/25',
+					'flex items-center rounded-[12px] bg-white/[0.045] transition-colors focus-within:bg-white/[0.075]',
 					props.compact ? 'h-8' : 'h-9',
 					props.disabled && 'opacity-50',
 				)}
@@ -184,7 +184,7 @@ function CompactSwitch(props: { checked: boolean; label: string; onChange: (v: b
 			<span
 				aria-hidden="true"
 				class={cn(
-					'relative h-4 w-7 rounded-full transition-colors duration-200 ring-1 ring-white/[0.1]',
+					'relative h-4 w-7 rounded-full transition-colors duration-200',
 					!props.checked && 'bg-white/[0.12]',
 				)}
 				style={props.checked ? 'background: var(--tint-signal)' : undefined}
@@ -470,8 +470,8 @@ export default function WidgetFocusTimer(props: WidgetFocusTimerProps): JSX.Elem
 									aria-label="Customize Pomodoro intervals"
 									title="Customize work and break intervals"
 									class={cn(
-										'inline-flex items-center gap-1.5 rounded-[10px] transition-colors duration-150 whitespace-nowrap shrink-0',
-										isHero() ? 'px-2.5 py-1.5 text-[12px] font-medium btn-surface-cta' : 'grid place-items-center size-7 bg-white/[0.05] text-muted-foreground hover:text-foreground hover:bg-white/[0.1]',
+										'inline-flex items-center gap-1.5 rounded-full transition-colors duration-150 whitespace-nowrap shrink-0',
+										isHero() ? 'px-3 py-1.5 text-[12px] font-medium bg-white/[0.06] hover:bg-white/[0.11] text-foreground/90' : 'grid place-items-center size-7 bg-white/[0.06] text-muted-foreground hover:text-foreground hover:bg-white/[0.12]',
 										focusRing,
 									)}
 								>
@@ -496,12 +496,12 @@ export default function WidgetFocusTimer(props: WidgetFocusTimerProps): JSX.Elem
 							</div>
 						</div>
 
-						{/* Hero variant: crisp segmented phase selector */}
+						{/* Hero variant: soft pill phase selector */}
 						<Show when={isHero()}>
 							<div
 								role="group"
 								aria-label="Pomodoro phase"
-								class="grid grid-cols-3 gap-0.5 rounded-[10px] bg-[oklch(0.118_0_0)] border border-white/[0.08] p-0.5 shrink-0"
+								class="grid grid-cols-3 gap-1 rounded-full bg-white/[0.045] p-1 shrink-0"
 							>
 								<For each={PHASES}>
 									{(p) => {
@@ -513,9 +513,9 @@ export default function WidgetFocusTimer(props: WidgetFocusTimerProps): JSX.Elem
 												aria-pressed={active() ? 'true' : 'false'}
 												onClick={() => handlePhaseSelect(p.id)}
 												class={cn(
-													'rounded-[8px] px-2 py-1.5 text-[12px] font-medium transition-colors duration-150 whitespace-nowrap shrink-0 disabled:opacity-40 disabled:cursor-not-allowed',
+													'rounded-full px-2.5 py-1.5 text-[12px] font-medium transition-all duration-150 whitespace-nowrap shrink-0 disabled:opacity-40 disabled:cursor-not-allowed',
 													active()
-														? 'font-semibold text-foreground bg-white/[0.12] ring-1 ring-inset ring-white/[0.14]'
+														? 'font-semibold text-foreground bg-white/[0.12]'
 														: 'text-muted-foreground hover:text-foreground',
 													focusRing,
 												)}
@@ -543,15 +543,15 @@ export default function WidgetFocusTimer(props: WidgetFocusTimerProps): JSX.Elem
 								fallback={
 									<>
 										<div class="hidden @min-[320px]:block shrink-0">
-											{renderRing(116, 4, 'text-[20px] font-semibold', 'text-[11px]', 60)}
+											{renderRing(116, 6.5, 'text-[20px] font-semibold', 'text-[11px]')}
 										</div>
 										<div class="@min-[320px]:hidden shrink-0">
-											{renderRing(80, 4.5, 'text-[15px] font-semibold', 'text-[10.5px]', 24)}
+											{renderRing(80, 6, 'text-[15px] font-semibold', 'text-[10.5px]')}
 										</div>
 									</>
 								}
 							>
-								{renderRing(148, 4.5, 'text-[25px] font-semibold', 'text-[12px]', 60)}
+								{renderRing(148, 7.5, 'text-[24px] font-semibold', 'text-[12px]')}
 							</Show>
 
 							<div
@@ -565,7 +565,7 @@ export default function WidgetFocusTimer(props: WidgetFocusTimerProps): JSX.Elem
 									<div
 										role="group"
 										aria-label="Pomodoro phase"
-										class="grid grid-cols-3 gap-0.5 rounded-[10px] bg-[oklch(0.118_0_0)] border border-white/[0.08] p-0.5"
+										class="grid grid-cols-3 gap-0.5 rounded-full bg-white/[0.045] p-1"
 									>
 										<For each={PHASES}>
 											{(p) => {
@@ -577,9 +577,9 @@ export default function WidgetFocusTimer(props: WidgetFocusTimerProps): JSX.Elem
 														aria-pressed={active() ? 'true' : 'false'}
 														onClick={() => handlePhaseSelect(p.id)}
 														class={cn(
-															'rounded-[8px] px-1.5 py-1 text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 disabled:opacity-40 disabled:cursor-not-allowed',
+															'rounded-full px-1.5 py-1 text-[11px] font-medium transition-all whitespace-nowrap shrink-0 disabled:opacity-40 disabled:cursor-not-allowed',
 															active()
-																? 'font-semibold text-foreground bg-white/[0.12] ring-1 ring-inset ring-white/[0.14]'
+																? 'font-semibold text-foreground bg-white/[0.12]'
 																: 'text-muted-foreground hover:text-foreground',
 															focusRing,
 														)}
@@ -603,9 +603,9 @@ export default function WidgetFocusTimer(props: WidgetFocusTimerProps): JSX.Elem
 										type="button"
 										onClick={handlePrimary}
 										class={cn(
-											'inline-flex items-center justify-center gap-1.5 rounded-[10px] font-semibold whitespace-nowrap shrink-0',
-											isHero() ? 'px-4 py-2 text-[12.5px] h-9 min-w-[108px]' : 'px-3.5 text-xs h-8 min-w-[92px]',
-											isHero() && !isRunning() ? 'btn-instrument' : 'btn-tint-solid',
+											'inline-flex items-center justify-center gap-1.5 rounded-full font-semibold whitespace-nowrap shrink-0 transition-transform active:scale-[0.97]',
+											isHero() ? 'px-5 py-2 text-[13px] h-10 min-w-[114px]' : 'px-4 text-xs h-9 min-w-[96px]',
+											'btn-tint-solid',
 											focusRing,
 										)}
 									>
@@ -621,8 +621,8 @@ export default function WidgetFocusTimer(props: WidgetFocusTimerProps): JSX.Elem
 										aria-label={inBreak() ? 'Reset break timer' : 'Reset focus timer'}
 										title="Reset current phase"
 										class={cn(
-											'grid place-items-center rounded-[10px] bg-[oklch(0.118_0_0)] border border-white/[0.08] hover:bg-white/[0.08] text-muted-foreground hover:text-foreground transition-colors shrink-0',
-											isHero() ? 'size-9' : 'size-8',
+											'grid place-items-center rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-muted-foreground hover:text-foreground transition-colors shrink-0',
+											isHero() ? 'size-10' : 'size-9',
 											focusRing,
 										)}
 									>
@@ -635,8 +635,8 @@ export default function WidgetFocusTimer(props: WidgetFocusTimerProps): JSX.Elem
 										aria-label={inBreak() ? 'Skip break and return to focus' : 'Skip to break'}
 										title={inBreak() ? 'Skip break' : 'Jump to break (no XP awarded)'}
 										class={cn(
-											'grid place-items-center rounded-[10px] bg-[oklch(0.118_0_0)] border border-white/[0.08] hover:bg-white/[0.08] text-muted-foreground hover:text-foreground transition-colors shrink-0',
-											isHero() ? 'size-9' : 'size-8',
+											'grid place-items-center rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-muted-foreground hover:text-foreground transition-colors shrink-0',
+											isHero() ? 'size-10' : 'size-9',
 											focusRing,
 										)}
 									>
@@ -667,8 +667,8 @@ export default function WidgetFocusTimer(props: WidgetFocusTimerProps): JSX.Elem
 														'rounded-[8px] text-[11.5px] font-medium tabular-nums transition-colors whitespace-nowrap shrink-0 disabled:opacity-40 disabled:cursor-not-allowed',
 														isHero() ? 'px-2.5 py-1' : 'px-2 py-0.5 text-[11px]',
 														active()
-															? 'bg-white/[0.12] text-foreground ring-1 ring-inset ring-white/[0.18]'
-															: 'bg-[oklch(0.118_0_0)] text-muted-foreground hover:text-foreground hover:bg-white/[0.08]',
+															? 'bg-white/[0.13] text-foreground'
+															: 'bg-white/[0.04] text-muted-foreground hover:text-foreground hover:bg-white/[0.08]',
 														focusRing,
 													)}
 												>
@@ -684,7 +684,7 @@ export default function WidgetFocusTimer(props: WidgetFocusTimerProps): JSX.Elem
 											aria-pressed="true"
 											title="Edit custom intervals"
 											class={cn(
-												'rounded-[8px] text-[11.5px] font-medium tabular-nums bg-white/[0.15] text-foreground ring-1 ring-white/22 hover:bg-white/[0.2] transition-colors whitespace-nowrap shrink-0',
+												'rounded-full text-[11.5px] font-medium tabular-nums bg-white/[0.15] text-foreground hover:bg-white/[0.2] transition-colors whitespace-nowrap shrink-0',
 												isHero() ? 'px-2.5 py-1' : 'px-2 py-0.5 text-[11px]',
 												focusRing,
 											)}
@@ -759,7 +759,7 @@ export default function WidgetFocusTimer(props: WidgetFocusTimerProps): JSX.Elem
 
 						{/* Hero footer hairline */}
 						<Show when={isHero()}>
-							<div class="flex items-center justify-between gap-2 border-t border-white/[0.08] pt-3 text-[12px] text-muted-foreground tabular-nums shrink-0 min-w-0">
+							<div class="flex items-center justify-between gap-2 pt-2 text-[12px] text-muted-foreground tabular-nums shrink-0 min-w-0">
 								<span class="truncate">
 									{inBreak()
 										? `Next: ${app.focusLenMin}m focus, step away and reset`
@@ -871,7 +871,7 @@ export default function WidgetFocusTimer(props: WidgetFocusTimerProps): JSX.Elem
 						</p>
 					</Show>
 
-					<div class="mt-auto flex items-center justify-between gap-2 border-t border-white/[0.08] pt-2.5 shrink-0">
+					<div class="mt-auto flex items-center justify-between gap-2 pt-2.5 shrink-0">
 						<button
 							type="button"
 							onClick={restoreDefaults}

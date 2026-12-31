@@ -466,7 +466,9 @@ export default function FocusStudioPage(props?: { embedded?: boolean; horizontal
         class={cn(
           props?.horizontal
             ? 'flex flex-nowrap items-stretch gap-5 h-full'
-            : 'mx-auto flex w-full max-w-5xl flex-col gap-4',
+            : props?.embedded
+              ? 'flex w-full flex-col gap-4'
+              : 'mx-auto flex w-full max-w-5xl flex-col gap-4',
           !props?.horizontal && (props?.embedded ? 'py-1' : 'py-5'),
         )}
       >

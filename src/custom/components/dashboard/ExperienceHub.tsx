@@ -161,6 +161,7 @@ export default function ExperienceHub(): JSX.Element {
             onClick={() => {
               playActionTick(app.soundEnabled)
               appStore.getState().setDashboardView('quest')
+              document.getElementById('main')?.scrollTo({ top: 0, behavior: 'smooth' })
             }}
             class="text-[12px] font-medium text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1 whitespace-nowrap"
           >

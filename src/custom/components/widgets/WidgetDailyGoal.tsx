@@ -107,7 +107,7 @@ export default function WidgetDailyGoal(): JSX.Element {
                                 </div>
                                 <div class="flex items-center gap-1.5">
                                         <button onClick={save} class="flex-1 rounded-[10px] btn-tint-solid py-1.5 text-[12px] font-medium">Save</button>
-                                        <button onClick={() => setEditing(false)} class="flex-1 rounded-[10px] bg-[oklch(0.118_0_0)] border border-white/[0.08] py-1.5 text-[12px] text-muted-foreground hover:text-foreground transition-colors">Cancel</button>
+                                        <button onClick={() => setEditing(false)} class="flex-1 rounded-[12px] bg-white/[0.05] hover:bg-white/[0.09] py-1.5 text-[12px] text-muted-foreground hover:text-foreground transition-colors">Cancel</button>
                                 </div>
                         </div>
                 </Show>

@@ -9,7 +9,7 @@ import { app } from '@/state/store.solid'
 import { appStore, type TabId } from '@/state/store'
 import { pathForTab } from '@/lib/routes'
 import { resolve } from '@/lib/navigation'
-import { Avatar, DeltaLogo, IconButton } from '@/components/ui'
+import { Avatar, IconButton } from '@/components/ui'
 import NotificationBell from './NotificationBell'
 import { openPalette } from '@/state/palette-state.solid'
 import { playActionTick } from '@/lib/sound'
@@ -28,7 +28,6 @@ import {
   Search,
   Target,
   Timer,
-  X,
 } from '@/components/icons'
 import type { LucideIconProps } from '@/components/icons'
 
@@ -79,8 +78,6 @@ export function DesktopSideRail(): JSX.Element {
     return () => window.removeEventListener('keydown', onKeydown)
   })
 
-
-
   const QUICK_ACTIONS: { label: string; subtitle: string; icon: IconComponent; run: () => void }[] = [
     {
       label: 'New study note',
@@ -122,11 +119,11 @@ export function DesktopSideRail(): JSX.Element {
   return (
     <aside
       aria-label="Primary workspace navigation"
-      class="hidden lg:flex flex-col items-center justify-between w-[68px] shrink-0 pt-1.5 pb-3 px-0 select-none relative z-40"
+      class="hidden lg:flex flex-col items-center justify-between w-[68px] shrink-0 pt-3 pb-3 px-0 select-none relative z-50"
     >
-      {/* Top Group: Quick Action + Stacked Nav Destinations */}
+      {/* Top Group: App Logo / Quick Actions + Stacked Nav Destinations */}
       <div class="flex flex-col items-center gap-2.5 w-full">
-        {/* Primary Quick-Create Trigger */}
+        {/* Merged App Star Logo & Quick Actions Trigger */}
         <div class="relative">
           <button
             type="button"
@@ -134,33 +131,41 @@ export function DesktopSideRail(): JSX.Element {
               playActionTick(app.soundEnabled)
               setQuickOpen(!quickOpen())
             }}
-            aria-label={quickOpen() ? 'Close quick create menu' : 'Quick create study action'}
+            aria-label={quickOpen() ? 'Close quick actions menu' : 'Project Delta quick actions'}
             aria-expanded={quickOpen() ? 'true' : 'false'}
             aria-haspopup="menu"
-            title="Quick create"
+            title="Quick actions"
             class={cn(
-              'grid place-items-center size-10 rounded-[14px] transition-all duration-150 active:scale-95',
+              'group grid place-items-center size-10 rounded-full transition-all duration-200 active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-white/40',
               quickOpen()
-                ? 'btn-tint-solid'
-                : 'cockpit-tile cockpit-tile-press text-foreground hover:bg-white/[0.08]',
+                ? 'bg-white/[0.14] text-white'
+                : 'text-foreground hover:bg-white/[0.08]',
             )}
           >
-            <Show when={quickOpen()} fallback={<Pencil class="size-[15px]" aria-hidden="true" />}>
-              <X class="size-[15px]" aria-hidden="true" />
-            </Show>
+            <svg
+              viewBox="0 0 28 28"
+              class={cn(
+                'size-[22px] transition-transform duration-300',
+                quickOpen() ? 'rotate-45 scale-105' : 'group-hover:rotate-45',
+              )}
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <path d="M14 1 C14.6 9.2, 18.8 13.4, 27 14 C18.8 14.6, 14.6 18.8, 14 27 C13.4 18.8, 9.2 14.6, 1 14 C9.2 13.4, 13.4 9.2, 14 1 Z" />
+            </svg>
           </button>
 
           <Show when={quickOpen()}>
             <button
               type="button"
               class="fixed inset-0 z-[70] cursor-default"
-              aria-label="Close quick create menu"
+              aria-label="Close quick actions menu"
               onClick={() => setQuickOpen(false)}
-            ></button>
+            />
             <div
               role="menu"
               aria-label="Quick study actions"
-              class="absolute left-[calc(100%+12px)] top-0 z-[75] w-64 glass-strong rounded-[14px] elev-3 p-1.5"
+              class="absolute left-[calc(100%+12px)] top-0 z-[75] w-64 rounded-[18px] bg-[oklch(0.145_0_0_/_0.96)] backdrop-blur-xl elev-3 p-2 shadow-[0_24px_60px_-12px_rgba(0,0,0,0.85)]"
             >
               <p class="px-2.5 pt-1.5 pb-1.5 kicker">
                 Quick Actions
@@ -191,7 +196,7 @@ export function DesktopSideRail(): JSX.Element {
           </Show>
         </div>
 
-        <span aria-hidden="true" class="w-6 h-px bg-white/[0.08] my-0.5"></span>
+        <span aria-hidden="true" class="w-5 h-px rounded-full bg-white/[0.06] my-0.5" />
 
         {/* Stacked Icon Navigation Items */}
         <nav aria-label="Primary" class="flex flex-col items-center gap-2 w-full bg-transparent! border-transparent!">
@@ -205,13 +210,14 @@ export function DesktopSideRail(): JSX.Element {
                   title={item.label}
                   aria-current={active() ? 'page' : undefined}
                   class={cn(
-                    'relative group grid place-items-center size-10 rounded-[14px] transition-all duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.92] outline-none focus-visible:ring-2 focus-visible:ring-white/40',
+                    'relative group grid place-items-center size-10 rounded-full transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.92] outline-none focus-visible:ring-2 focus-visible:ring-white/35',
                     active()
-                      ? 'bg-white/[0.11] ring-1 ring-inset ring-white/[0.16] text-[var(--tint-signal)] shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]'
-                      : 'text-muted-foreground hover:text-foreground hover:bg-white/[0.055]',
+                      ? 'bg-white/[0.12] text-[var(--tint-signal)] shadow-[0_6px_18px_-8px_rgba(0,0,0,0.6)]'
+                      : 'text-muted-foreground hover:text-foreground hover:bg-white/[0.06]',
                   )}
                   onClick={() => {
                     if (item.id === 'learning') clearLecture()
+                    if (item.id === 'home') appStore.getState().setDashboardView('quest')
                     if (!active()) playActionTick(app.soundEnabled)
                   }}
                 >
@@ -226,7 +232,7 @@ export function DesktopSideRail(): JSX.Element {
 
       {/* Bottom Utility Cluster */}
       <div class="flex flex-col items-center gap-2 w-full pt-2">
-        <span aria-hidden="true" class="w-6 h-px bg-white/[0.08] mb-0.5"></span>
+        <span aria-hidden="true" class="w-5 h-px rounded-full bg-white/[0.06] mb-0.5"></span>
 
         <NotificationBell placement="rail" />
 
@@ -236,13 +242,13 @@ export function DesktopSideRail(): JSX.Element {
           aria-current={onProfile() ? 'page' : undefined}
           title="Profile & Settings"
           class={cn(
-            'rounded-full transition-all duration-150 shrink-0 mt-1',
+            'rounded-full transition-all duration-150 shrink-0 mt-1 outline-none focus-visible:ring-2 focus-visible:ring-white/40',
             onProfile()
-              ? 'ring-2 ring-primary ring-offset-2 ring-offset-background'
-              : 'opacity-90 hover:opacity-100 hover:ring-1 hover:ring-white/25',
+              ? 'ring-1 ring-white/60 opacity-100'
+              : 'opacity-85 hover:opacity-100',
           )}
         >
-          <Avatar name={profileName()} size={32} />
+          <Avatar name={profileName()} size={30} />
         </a>
       </div>
     </aside>
@@ -260,14 +266,21 @@ export function MobileTopBar(): JSX.Element {
   })
 
   return (
-    <header class="lg:hidden shrink-0 h-[54px] px-3.5 bg-[oklch(0.105_0_0_/_0.82)] backdrop-blur-2xl flex items-center justify-between gap-2 border-b border-white/[0.05]">
+    <header class="lg:hidden shrink-0 h-[56px] px-4 bg-transparent flex items-center justify-between gap-2">
       <div class="flex items-center gap-1.5 min-w-0">
         <a
           href={resolve(pathForTab('home'))}
           aria-label="Project Delta — go to Quest Hub"
           class="grid place-items-center size-10 -ml-1.5 rounded-full shrink-0 transition-all hover:bg-white/[0.06] active:scale-92 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
         >
-          <DeltaLogo class="size-5.5" />
+          <svg
+            viewBox="0 0 28 28"
+            class="size-5 text-foreground"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path d="M14 1 C14.6 9.2, 18.8 13.4, 27 14 C18.8 14.6, 14.6 18.8, 14 27 C13.4 18.8, 9.2 14.6, 1 14 C9.2 13.4, 13.4 9.2, 14 1 Z" />
+          </svg>
         </a>
         <h1 class="font-heading text-[16px] font-bold tracking-[-0.02em] text-foreground truncate">
           {pageTitle()}
@@ -357,7 +370,7 @@ export function MobileBottomNav(): JSX.Element {
         <span
           aria-hidden="true"
           class={cn(
-            'pointer-events-none absolute top-1.5 bottom-1.5 left-0 rounded-full bg-white/[0.11] ring-1 ring-inset ring-white/[0.15] transition-[transform,width,opacity] duration-[280ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform',
+            'pointer-events-none absolute top-1.5 bottom-1.5 left-0 rounded-full bg-white/[0.11] transition-[transform,width,opacity] duration-[280ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform',
             pillRect() === null ? 'opacity-0' : 'opacity-100',
           )}
           style={{

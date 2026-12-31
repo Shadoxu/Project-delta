@@ -19,8 +19,8 @@ export default function GlassCard(props: GlassCardProps): JSX.Element {
 	return (
 		<div
 			class={cn(
-				props.focal ? 'glass-focal' : props.strong ? 'glass-strong elev-1' : 'glass elev-1',
-				'rounded-[14px]',
+				props.focal ? 'glass-focal' : props.strong ? 'glass-strong' : 'glass',
+				'rounded-[24px]',
 				props.class,
 			)}
 			{...rest}

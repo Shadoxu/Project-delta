@@ -201,7 +201,7 @@ export default function PlaygroundPage(): JSX.Element {
                                 {/* Sticky toolbar */}
                                 <div
                                         class={cn(
-                                                'sticky top-0 z-30 flex flex-wrap items-center gap-x-2.5 gap-y-2 px-4 sm:px-5 py-3 transition-colors duration-300',
+                                                'sticky top-0 lg:top-[64px] z-30 flex flex-wrap items-center gap-x-2.5 gap-y-2 px-4 sm:px-5 py-3 transition-colors duration-300',
                                                 pageScrolled.value
                                                         ? 'bg-background/80 backdrop-blur-xl border-b border-white/[0.08]'
                                                         : 'bg-transparent border-b border-white/[0.06]',

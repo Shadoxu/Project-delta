@@ -9,7 +9,6 @@ import { appStore } from '@/state/store'
 import {
   buildDailyQuests,
   buildExperienceLadder,
-  buildExperienceStreams,
   buildSkillTree,
   computePlayerLevel,
   pickRecommendedAction,
@@ -17,7 +16,6 @@ import {
 } from '@/domain/game-progression'
 import { ensureCatalog, selectCourse, selectLecture } from '@/services/learning/learning.service.solid'
 import WidgetFocusTimer from '@/components/widgets/WidgetFocusTimer'
-import { GlassCard } from '@/components/ui'
 import SkillTree from './SkillTree'
 import { playActionTick, playQuestClaimChime } from '@/lib/sound'
 import { mediaQuery } from '@/state/media.solid'
@@ -29,13 +27,10 @@ import {
   CheckCircle2,
   ChevronRight,
   ClipboardCheck,
-  Clock,
   Flame,
-  Sparkles,
   StickyNote,
   Target,
   Timer,
-  Trophy,
   Zap,
 } from '@/components/icons'
 
@@ -47,18 +42,16 @@ function todayDateKey(): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
-function formatTimeAgo(minutesAgo: number): string {
-  if (minutesAgo <= 0) return 'Just now'
-  if (minutesAgo < 60) return `${minutesAgo}m ago`
-  const h = Math.floor(minutesAgo / 60)
-  return `${h}h ago`
+function scrollToHomeSection(id: string): void {
+  const target = document.getElementById(id)
+  if (!target) return
+  target.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
 export default function QuestHub(): JSX.Element {
   const firstName = createMemo(() => app.profile.name.trim().split(/\s+/)[0] || '')
   const levelInfo = createMemo(() => computePlayerLevel(app.points, app.streak))
   const xpLadder = createMemo(() => buildExperienceLadder(app.points, 4))
-  const xpStreams = createMemo(() => buildExperienceStreams(levelInfo().streakMultiplier))
   const claimedToday = createMemo(() => app.claimedQuestsByDate[todayDateKey()] ?? [])
 
   const quests = createMemo(() =>
@@ -174,208 +167,210 @@ export default function QuestHub(): JSX.Element {
     { label: 'Practice Test', sub: 'Timed mock & analysis', icon: ClipboardCheck, action: () => app.setTab('tests') },
     { label: 'Syllabus Map', sub: 'Track chapter progress', icon: BookOpen, action: () => app.setTab('syllabus') },
     { label: 'Notes', sub: 'Flashcards & summaries', icon: StickyNote, action: () => app.setTab('notes') },
-    { label: 'Focus Studio', sub: 'Deep-work sprint timer', icon: Timer, action: () => app.setTab('focus') },
+    { label: 'Focus Studio', sub: 'Deep-work sprint timer', icon: Timer, action: () => scrollToHomeSection('home-focus') },
   ] as const
 
   return (
     <Show
       when={isMobile.current}
       fallback={
-    <div class="flex flex-col gap-6 lg:gap-7 pt-2 sm:pt-3 pb-8">
-      {/* 1. Compact Desktop Cockpit Greeting Row */}
-      <div class="flex items-center justify-between gap-4 px-0.5">
-        <div class="min-w-0">
-          <h2 class="font-heading text-[26px] xl:text-[30px] font-bold tracking-[-0.03em] leading-[1.08] text-foreground truncate">
-            {firstName() ? `Hey, ${firstName()}` : 'Your Cockpit'}
-          </h2>
-          <p class="text-[13px] text-muted-foreground mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 tabular-nums">
-            <Show when={app.profile.batch.trim()}>
-              <span class="text-foreground/85 font-medium">{app.profile.batch}</span>
-              <span aria-hidden="true" class="text-white/20">·</span>
-            </Show>
-            <span>{levelInfo().rankTitle}</span>
-            <span aria-hidden="true" class="text-white/20">·</span>
-            <span>Level {levelInfo().level}</span>
-            <span aria-hidden="true" class="text-white/20">·</span>
-            <span>{app.profile.examName || 'Set your exam or goal'}</span>
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => {
-            playActionTick(app.soundEnabled)
-            openCurriculumPicker()
+    <div class="flex flex-col gap-8 lg:gap-10 max-w-[1380px] w-full mx-auto pt-4 lg:pt-8 pb-10">
+      {/* 1. Open Editorial Hero Stage — floats directly on the unified celestial canvas */}
+      <section
+        data-home-section="overview"
+        class="scroll-mt-20 relative grid grid-cols-1 lg:grid-cols-12 items-center gap-8 lg:gap-6 min-h-[340px] lg:min-h-[380px] pt-2 pb-4"
+      >
+        {/* Hero-scoped decorative celestial accents (scroll away cleanly with the hero) */}
+        <div
+          aria-hidden="true"
+          class="hidden lg:block pointer-events-none absolute left-1 -top-3 size-[74px] rounded-full opacity-75"
+          style={{
+            background:
+              'radial-gradient(circle at 70% 34%, oklch(0.28 0 0 / 0.52) 0%, oklch(0.12 0 0 / 0.72) 48%, oklch(0.085 0 0 / 0.85) 100%)',
+            'box-shadow': 'inset -6px 4px 16px oklch(1 0 0 / 0.08)',
           }}
-          class="h-10 shrink-0 inline-flex items-center gap-1.5 rounded-full cockpit-tile cockpit-tile-press px-4 text-[13px] font-medium text-foreground/90 hover:text-foreground whitespace-nowrap"
+        />
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 28 28"
+          class="hidden xl:block pointer-events-none absolute left-1.5 top-[72%] size-4.5 text-white/34"
+          fill="currentColor"
         >
-          <span>Switch track</span>
-          <ChevronRight class="size-3.5 text-muted-foreground" aria-hidden="true" />
-        </button>
-      </div>
+          <path d="M14 1 C14.6 9.2, 18.8 13.4, 27 14 C18.8 14.6, 14.6 18.8, 14 27 C13.4 18.8, 9.2 14.6, 1 14 C9.2 13.4, 13.4 9.2, 14 1 Z" />
+        </svg>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 28 28"
+          class="hidden lg:block pointer-events-none absolute right-[2%] top-[6%] size-8 text-white/46"
+          fill="currentColor"
+        >
+          <path d="M14 1 C14.6 9.2, 18.8 13.4, 27 14 C18.8 14.6, 14.6 18.8, 14 27 C13.4 18.8, 9.2 14.6, 1 14 C9.2 13.4, 13.4 9.2, 14 1 Z" />
+        </svg>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 28 28"
+          class="hidden lg:block pointer-events-none absolute right-[26%] top-[14%] size-3.5 text-white/32"
+          fill="currentColor"
+        >
+          <path d="M14 1 C14.6 9.2, 18.8 13.4, 27 14 C18.8 14.6, 14.6 18.8, 14 27 C13.4 18.8, 9.2 14.6, 1 14 C9.2 13.4, 13.4 9.2, 14 1 Z" />
+        </svg>
+        {/* Subtle left vertical editorial anchor (mirrors poster margin rhythm) */}
+        <div
+          aria-hidden="true"
+          class="hidden xl:flex lg:col-span-1 flex-col gap-1.5 text-[10.5px] font-medium tracking-[0.22em] text-muted-foreground/55 select-none pl-1"
+        >
+          <span>LEARN</span>
+          <span>FOCUS</span>
+          <span>MASTER</span>
+        </div>
 
-      {/* 2. Primary 12-Col Hero Row: Up Next + Daily Focus Ring & Spotlight Exam Countdown */}
-      <section data-home-section="overview" class="scroll-mt-20 flex flex-col gap-4">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-          {/* Left 8 cols: Luminous Hero Instrument */}
-          <div class="lg:col-span-8 cockpit-hero rounded-[24px] p-6 lg:p-7 flex flex-col justify-between gap-6">
-            <div class="flex items-center justify-between gap-6">
-              <div class="min-w-0 flex-1 flex flex-col gap-2">
-                <p class="text-[12px] font-medium text-muted-foreground">Up next</p>
-                <h3 class="font-heading text-[clamp(24px,2.8vw,36px)] font-bold tracking-[-0.03em] leading-[1.08] text-foreground text-balance">
-                  {recommended().title}
-                </h3>
-                <p class="text-[14.5px] text-muted-foreground leading-[1.45] max-w-[56ch] mt-0.5">
-                  {recommended().subtitle}
-                  <Show when={resumeLecture()}>
-                    {(lec) => (
-                      <span class="text-muted-foreground/85 tabular-nums">
-                        {' '}· {lec().subjectName || 'Library'} · {Math.max(1, Math.round(lec().video.durationSec / 60))}m{lec().started ? ` · ${lec().pct}% watched` : ''}
-                      </span>
-                    )}
-                  </Show>
-                </p>
-              </div>
-
-              {/* Layered SVG Daily Focus Ring Instrument */}
-              <div
-                class="relative size-[112px] shrink-0 grid place-items-center"
-                role="img"
-                aria-label={`Daily goal ${dailyEnergyPct()} percent complete: ${app.hoursToday.toFixed(1)} of ${app.dailyGoalHours} hours`}
-              >
-                <svg viewBox="0 0 100 100" class="size-full -rotate-90" aria-hidden="true">
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="46"
-                    fill="none"
-                    stroke="rgba(255,255,255,0.12)"
-                    stroke-width="1.5"
-                    stroke-dasharray="1.5 6.5"
-                  />
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="38"
-                    fill="none"
-                    stroke="rgba(255,255,255,0.09)"
-                    stroke-width="6.5"
-                  />
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="38"
-                    fill="none"
-                    stroke="var(--tint-signal)"
-                    stroke-width="6.5"
-                    stroke-linecap="round"
-                    stroke-dasharray="238.76"
-                    stroke-dashoffset={String(238.76 * (1 - Math.min(100, Math.max(0, dailyEnergyPct())) / 100))}
-                    class="transition-[stroke-dashoffset] duration-700 ease-out"
-                  />
-                </svg>
-                <div class="absolute inset-0 flex flex-col items-center justify-center tabular-nums">
-                  <span class="font-heading text-[22px] font-bold leading-none text-foreground">
-                    {app.hoursToday.toFixed(1)}h
-                  </span>
-                  <span class="text-[11px] text-muted-foreground mt-1">
-                    of {app.dailyGoalHours}h goal
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div class="flex items-center gap-3 pt-1">
-              <button
-                type="button"
-                onClick={() => void launchRecommended()}
-                class="min-h-[46px] inline-flex items-center justify-center gap-2 rounded-full px-6 text-[14px] font-semibold btn-tint-solid whitespace-nowrap transition-transform active:scale-[0.97]"
-              >
-                <span>{recommended().ctaLabel}</span>
-                <ArrowRight class="size-4 shrink-0" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  playActionTick(app.soundEnabled)
-                  app.setTab('focus')
-                }}
-                aria-label="Open Focus Studio"
-                title="Open Focus Studio"
-                class="size-[46px] shrink-0 rounded-full bg-white/[0.08] border border-white/[0.12] grid place-items-center text-foreground transition-all active:scale-[0.94] hover:bg-white/[0.14]"
-              >
-                <Timer class="size-[18px]" aria-hidden="true" />
-              </button>
-              <span class="ml-auto text-[12.5px] text-muted-foreground tabular-nums hidden sm:inline">
-                {dailyEnergyPct()}% daily goal logged
-              </span>
-            </div>
+        {/* Focal Headline, Ruled Kicker & Sleek Pill CTA */}
+        <div class="lg:col-span-8 xl:col-span-7 flex flex-col items-start gap-5 min-w-0">
+          {/* Ruled eyebrow line */}
+          <div class="flex items-center gap-3.5 text-[12px] tracking-[0.14em] text-muted-foreground/90 font-medium max-w-full">
+            <span aria-hidden="true" class="hidden sm:block h-px w-8 bg-white/25 shrink-0" />
+            <span class="truncate">
+              {firstName() ? `Welcome back, ${firstName()}` : 'Welcome back'} · Lv {levelInfo().level} {levelInfo().rankTitle} · {app.profile.examName || 'Set your track'}
+            </span>
+            <span aria-hidden="true" class="hidden sm:block h-px w-8 bg-white/25 shrink-0" />
           </div>
 
-          {/* Right 4 cols: Spotlight Exam Countdown + 7-day cadence sparkline */}
-          <div class="lg:col-span-4 cockpit-spotlight rounded-[24px] p-6 flex flex-col justify-between gap-5">
-            <div class="flex items-start justify-between gap-2">
-              <div class="min-w-0">
-                <p class="text-[12px] font-medium text-muted-foreground truncate">
-                  {app.countdownLabel || app.profile.examName || 'Exam Day'}
-                </p>
-                <div class="flex items-baseline gap-2 mt-2 tabular-nums">
-                  <span class="font-heading text-[clamp(48px,4.5vw,66px)] font-bold tracking-[-0.045em] leading-[0.92] text-foreground">
-                    {daysToExam()}
-                  </span>
-                  <span class="text-[14px] text-muted-foreground font-medium">days left</span>
-                </div>
-                <p class="text-[12.5px] text-muted-foreground/85 tabular-nums mt-2">
-                  {app.customCountdownDate || 'No date set'}
-                </p>
-              </div>
-              <span class="size-10 rounded-[14px] bg-white/[0.06] ring-1 ring-inset ring-white/[0.09] grid place-items-center text-[var(--tint-signal)] shrink-0">
-                <Target class="size-[18px]" aria-hidden="true" />
-              </span>
-            </div>
+          <h2 class="font-heading text-[clamp(34px,4vw,54px)] font-extrabold tracking-[-0.032em] leading-[1.06] text-foreground text-balance max-w-[18ch]">
+            {recommended().title}
+          </h2>
 
-            <div class="flex flex-col gap-2.5 pt-3.5 border-t border-white/[0.08]">
-              <div class="flex items-center justify-between text-[12px]">
-                <span class="text-muted-foreground">Last 7 days</span>
-                <span class="text-foreground font-medium tabular-nums">{weekSpark().totalHours}h logged</span>
-              </div>
-              <div class="flex items-end gap-1.5 h-9" role="img" aria-label={`7-day study sparkline totaling ${weekSpark().totalHours} hours`}>
-                <For each={weekSpark().bars}>
-                  {(bar) => (
-                    <span
-                      title={`${bar.date}${bar.isToday ? ' (today)' : ''}: ${Math.round((bar.minutes / 60) * 10) / 10}h`}
-                      class={cn(
-                        'flex-1 rounded-full transition-opacity',
-                        bar.minutes === 0 && 'bg-white/[0.08]',
-                        !bar.isToday && bar.minutes > 0 && 'bg-white/[0.34] hover:bg-white/[0.55]',
-                      )}
-                      style={
-                        bar.isToday && bar.minutes > 0
-                          ? `height: ${bar.heightPct}%; background: var(--tint-signal)`
-                          : `height: ${Math.max(14, bar.heightPct)}%`
-                      }
-                    />
-                  )}
-                </For>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  playActionTick(app.soundEnabled)
-                  app.setTab('analytics')
-                }}
-                class="self-start inline-flex items-center gap-1 text-[12.5px] font-medium text-foreground/85 hover:text-foreground transition-colors mt-0.5"
-              >
-                <span>Open Analytics</span>
-                <ArrowRight class="size-3.5" aria-hidden="true" />
-              </button>
-            </div>
+          <p class="text-[15px] text-muted-foreground leading-[1.6] max-w-[54ch]">
+            {recommended().subtitle}
+            <Show when={resumeLecture()}>
+              {(lec) => (
+                <span class="text-foreground/75 tabular-nums">
+                  {' '}· {lec().subjectName || 'Library'} · {Math.max(1, Math.round(lec().video.durationSec / 60))}m{lec().started ? ` · ${lec().pct}% watched` : ''}
+                </span>
+              )}
+            </Show>
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3.5 pt-1">
+            <button
+              type="button"
+              onClick={() => void launchRecommended()}
+              class="min-h-[48px] inline-flex items-center justify-center gap-2.5 rounded-full px-7 text-[14px] font-semibold btn-tint-solid whitespace-nowrap transition-transform duration-150 active:scale-[0.97]"
+            >
+              <span>{recommended().ctaLabel}</span>
+              <ArrowRight class="size-4 shrink-0" aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                playActionTick(app.soundEnabled)
+                openCurriculumPicker()
+              }}
+              class="min-h-[48px] inline-flex items-center gap-1.5 px-4 text-[13.5px] font-medium text-muted-foreground hover:text-foreground transition-colors whitespace-nowrap"
+            >
+              <span>Switch track</span>
+              <ChevronRight class="size-3.5" aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                playActionTick(app.soundEnabled)
+                scrollToHomeSection('home-focus')
+              }}
+              aria-label="Open Focus Studio"
+              title="Open Focus Studio"
+              class="size-[44px] shrink-0 rounded-full bg-white/[0.06] hover:bg-white/[0.12] grid place-items-center text-foreground/90 transition-all active:scale-[0.94]"
+            >
+              <Timer class="size-[17px]" aria-hidden="true" />
+            </button>
           </div>
         </div>
 
-        {/* 3. Three-Column Instrument Deck */}
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+        {/* Right Sculptural Monochrome Eclipse Dial (daily progress + exam countdown) */}
+        <div class="lg:col-span-4 flex flex-col items-center lg:items-end justify-center gap-4">
+          <button
+            type="button"
+            onClick={() => {
+              playActionTick(app.soundEnabled)
+              scrollToHomeSection('home-analytics')
+            }}
+            aria-label={`${daysToExam()} days to ${app.countdownLabel || 'Exam Day'}. Daily goal ${dailyEnergyPct()} percent complete. Jump to Analytics.`}
+            class="group relative size-[244px] xl:size-[268px] rounded-full orbital-eclipse grid place-items-center transition-transform duration-300 hover:scale-[1.02] active:scale-[0.99] outline-none focus-visible:ring-2 focus-visible:ring-white/45"
+          >
+            {/* Outer delicate orbital progress arc */}
+            <svg viewBox="0 0 220 220" class="absolute inset-0 size-full -rotate-90" aria-hidden="true">
+              <circle
+                cx="110"
+                cy="110"
+                r="98"
+                fill="none"
+                stroke="rgba(255,255,255,0.08)"
+                stroke-width="2"
+              />
+              <circle
+                cx="110"
+                cy="110"
+                r="98"
+                fill="none"
+                stroke="var(--tint-signal)"
+                stroke-width="3"
+                stroke-linecap="round"
+                stroke-dasharray="615.75"
+                stroke-dashoffset={String(615.75 * (1 - Math.min(100, Math.max(2, dailyEnergyPct())) / 100))}
+                class="transition-[stroke-dashoffset] duration-700 ease-out"
+                opacity="0.9"
+              />
+            </svg>
+
+            <div class="relative z-10 flex flex-col items-center justify-center text-center px-6 tabular-nums">
+              <span class="text-[11px] font-medium tracking-[0.16em] text-muted-foreground/90 truncate max-w-[16ch]">
+                {app.countdownLabel || app.profile.examName || 'Exam Day'}
+              </span>
+              <span class="font-heading text-[64px] xl:text-[72px] font-extrabold tracking-[-0.04em] leading-[0.94] text-foreground mt-2">
+                {daysToExam()}
+              </span>
+              <span class="text-[12.5px] font-medium text-muted-foreground mt-1">
+                days to go
+              </span>
+              <span class="mt-4 text-[12px] text-foreground/80 font-medium inline-flex items-center gap-1.5">
+                <span>{app.hoursToday.toFixed(1)} / {app.dailyGoalHours}h today</span>
+                <ArrowRight class="size-3 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              </span>
+            </div>
+          </button>
+
+          {/* Whisper-quiet 7-day cadence caption beneath eclipse */}
+          <div class="flex items-center gap-3 w-[244px] xl:w-[268px] justify-between px-2 text-[11.5px] text-muted-foreground tabular-nums">
+            <span>Last 7 days</span>
+            <div class="flex items-end gap-1 h-4 flex-1 max-w-[90px]" role="img" aria-label={`7-day study sparkline totaling ${weekSpark().totalHours} hours`}>
+              <For each={weekSpark().bars}>
+                {(bar) => (
+                  <span
+                    class={cn(
+                      'flex-1 rounded-full',
+                      bar.minutes === 0 && 'bg-white/[0.1]',
+                      !bar.isToday && bar.minutes > 0 && 'bg-white/[0.45]',
+                    )}
+                    style={
+                      bar.isToday && bar.minutes > 0
+                        ? `height: ${bar.heightPct}%; background: var(--tint-signal)`
+                        : `height: ${Math.max(18, bar.heightPct)}%`
+                    }
+                  />
+                )}
+              </For>
+            </div>
+            <span class="text-foreground/85 font-medium">{weekSpark().totalHours}h</span>
+          </div>
+        </div>
+      </section>
+
+      {/* 2. Seamless Three-Column Instrument Row */}
+      <section aria-label="Study metrics and shortcuts" class="flex flex-col gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {/* Experience */}
-          <div class="cockpit-tile rounded-[22px] p-5 flex flex-col justify-between gap-3">
+          <div class="cockpit-tile rounded-[26px] p-5 lg:p-6 flex flex-col justify-between gap-3.5">
             <div class="flex items-center justify-between gap-2 text-[12.5px] text-muted-foreground">
               <span class="font-medium">Experience</span>
               <span class="inline-flex items-center gap-1.5 tabular-nums">
@@ -384,7 +379,7 @@ export default function QuestHub(): JSX.Element {
               </span>
             </div>
             <div class="flex items-baseline justify-between gap-2 tabular-nums">
-              <span class="font-heading text-[26px] font-bold tracking-[-0.025em] leading-none text-foreground">
+              <span class="font-heading text-[26px] font-semibold tracking-[-0.02em] leading-none text-foreground">
                 {levelInfo().totalXp.toLocaleString()}
                 <span class="text-[13px] font-medium text-muted-foreground ml-1">XP</span>
               </span>
@@ -393,7 +388,7 @@ export default function QuestHub(): JSX.Element {
               </span>
             </div>
             <div
-              class="h-1.5 w-full rounded-full bg-white/[0.09] overflow-hidden"
+              class="h-2 w-full rounded-full bg-white/[0.08] overflow-hidden"
               role="progressbar"
               aria-valuemin={0}
               aria-valuemax={100}
@@ -407,8 +402,8 @@ export default function QuestHub(): JSX.Element {
             </div>
           </div>
 
-          {/* Weekly Study Rhythm — tactile circular 7-day dots */}
-          <div class="cockpit-tile rounded-[22px] p-5 flex flex-col justify-between gap-3">
+          {/* Weekly Study Rhythm — plush circular 7-day dots */}
+          <div class="cockpit-tile rounded-[26px] p-5 lg:p-6 flex flex-col justify-between gap-3.5">
             <div class="flex items-center justify-between gap-2 text-[12.5px]">
               <span class="inline-flex items-center gap-1.5 font-medium text-foreground">
                 <Flame class="size-3.5 text-[var(--tint-signal)]" aria-hidden="true" />
@@ -431,18 +426,18 @@ export default function QuestHub(): JSX.Element {
                     >
                       <span
                         class={cn(
-                          'size-8 rounded-full grid place-items-center transition-all duration-200',
+                          'size-9 rounded-full grid place-items-center transition-all duration-200',
                           active()
-                            ? 'bg-[var(--tint-signal)]/16 ring-1 ring-[var(--tint-signal)]/65 text-[var(--tint-signal)]'
-                            : 'bg-white/[0.03] ring-1 ring-white/[0.09] text-muted-foreground/70 hover:bg-white/[0.07]',
-                          isToday && !active() && 'ring-white/45 text-foreground',
+                            ? 'bg-[var(--tint-signal)]/18 text-[var(--tint-signal)]'
+                            : 'bg-white/[0.045] text-muted-foreground/70 hover:bg-white/[0.085]',
+                          isToday && !active() && 'bg-white/[0.09] text-foreground',
                         )}
                       >
                         <Show
                           when={active()}
-                          fallback={<span class="size-1.5 rounded-full bg-current opacity-40" aria-hidden="true" />}
+                          fallback={<span class="size-1.5 rounded-full bg-current opacity-45" aria-hidden="true" />}
                         >
-                          <span class="size-2 rounded-full bg-[var(--tint-signal)]" aria-hidden="true" />
+                          <span class="size-2.5 rounded-full bg-[var(--tint-signal)]" aria-hidden="true" />
                         </Show>
                       </span>
                       <span
@@ -465,16 +460,16 @@ export default function QuestHub(): JSX.Element {
             type="button"
             onClick={() => {
               playActionTick(app.soundEnabled)
-              appStore.getState().setDashboardView('experience')
+              scrollToHomeSection('home-experience')
             }}
-            class="group cockpit-tile cockpit-tile-press rounded-[22px] p-5 flex flex-col justify-between gap-3 text-left"
+            class="group cockpit-tile cockpit-tile-press rounded-[26px] p-5 lg:p-6 flex flex-col justify-between gap-3.5 text-left hover:-translate-y-0.5"
           >
             <div class="flex items-center justify-between gap-2 text-[12.5px] text-muted-foreground w-full">
               <span class="font-medium">Next XP milestone</span>
               <ChevronRight class="size-4 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-foreground" aria-hidden="true" />
             </div>
             <div class="flex items-baseline justify-between gap-2 tabular-nums">
-              <span class="font-heading text-[26px] font-bold tracking-[-0.025em] leading-none text-foreground">
+              <span class="font-heading text-[26px] font-semibold tracking-[-0.02em] leading-none text-foreground">
                 {xpLadder().nextMilestone.toLocaleString()}
                 <span class="text-[13px] font-medium text-muted-foreground ml-1">XP</span>
               </span>
@@ -482,7 +477,7 @@ export default function QuestHub(): JSX.Element {
                 {xpLadder().xpToNext.toLocaleString()} left
               </span>
             </div>
-            <div class="h-1.5 w-full rounded-full bg-white/[0.09] overflow-hidden">
+            <div class="h-2 w-full rounded-full bg-white/[0.08] overflow-hidden">
               <div
                 class="h-full rounded-full transition-[width] duration-500"
                 style={`width: ${xpLadder().progressPct}%; background: var(--tint-signal)`}
@@ -491,8 +486,8 @@ export default function QuestHub(): JSX.Element {
           </button>
         </div>
 
-        {/* 4. Quick Launch Squircle Strip */}
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        {/* 4. Quick Launch Soft Squircle Strip */}
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
           <For each={mobileShortcuts}>
             {(sc) => {
               const Icon = sc.icon
@@ -503,13 +498,13 @@ export default function QuestHub(): JSX.Element {
                     playActionTick(app.soundEnabled)
                     sc.action()
                   }}
-                  class="group cockpit-tile cockpit-tile-press rounded-[20px] p-4 flex items-center gap-3.5 text-left"
+                  class="group cockpit-tile cockpit-tile-press rounded-[24px] p-4 flex items-center gap-3.5 text-left hover:-translate-y-0.5"
                 >
-                  <span class="size-11 rounded-[14px] bg-white/[0.06] ring-1 ring-inset ring-white/[0.1] grid place-items-center text-foreground/90 shrink-0 transition-colors group-hover:bg-white/[0.11] group-hover:text-foreground">
-                    <Icon class="size-[18px]" aria-hidden="true" />
+                  <span class="size-12 rounded-[18px] bg-white/[0.065] grid place-items-center text-foreground/90 shrink-0 transition-colors group-hover:bg-white/[0.11] group-hover:text-foreground">
+                    <Icon class="size-[19px]" aria-hidden="true" />
                   </span>
                   <div class="min-w-0 flex-1">
-                    <p class="font-heading text-[13.5px] font-semibold text-foreground truncate leading-tight">{sc.label}</p>
+                    <p class="font-heading text-[14px] font-semibold text-foreground truncate leading-tight">{sc.label}</p>
                     <p class="text-[12px] text-muted-foreground truncate mt-0.5">{sc.sub}</p>
                   </div>
                 </button>
@@ -519,19 +514,19 @@ export default function QuestHub(): JSX.Element {
         </div>
       </section>
 
-      {/* 5. Daily Quests & Focus Timer Instruments */}
+      {/* 5. Daily Quests & Focus Timer */}
       <section data-home-section="quests" class="scroll-mt-20 grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        <div class="lg:col-span-7 cockpit-tile rounded-[24px] p-6 flex flex-col">
-          <div class="flex items-baseline justify-between gap-3 pb-4 border-b border-white/[0.07]">
-            <h3 class="font-heading text-[21px] font-bold tracking-[-0.025em] text-foreground leading-tight">
+        <div class="lg:col-span-7 cockpit-tile rounded-[28px] p-6 lg:p-7 flex flex-col">
+          <div class="flex items-baseline justify-between gap-3 pb-3">
+            <h3 class="font-heading text-[21px] font-semibold tracking-[-0.02em] text-foreground leading-tight">
               Daily Quests
             </h3>
             <span class="text-[12.5px] text-muted-foreground tabular-nums whitespace-nowrap">
-              <span class="text-foreground font-semibold">{completedQuestCount()}</span> of {quests().length} completed
+              <span class="text-foreground font-semibold">{completedQuestCount()}</span> of {quests().length} done
             </span>
           </div>
 
-          <div class="divide-y divide-white/[0.07] flex-1">
+          <div class="flex flex-col gap-1 flex-1">
             <For each={quests()} keyed={(q) => q.id}>
               {(q) => (
                 <div class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-5">
@@ -539,15 +534,14 @@ export default function QuestHub(): JSX.Element {
                     <div class="flex flex-wrap items-baseline gap-x-2.5 text-[14.5px]">
                       <span class="font-heading font-semibold text-foreground">{q().title}</span>
                       <span
-                        class="text-[12px] font-semibold tabular-nums whitespace-nowrap"
-                        style="color: var(--tint-signal)"
+                        class="text-[12px] font-medium tabular-nums whitespace-nowrap text-muted-foreground"
                       >
                         +{q().rewardXp} XP
                       </span>
                     </div>
-                    <p class="text-[13px] text-muted-foreground leading-snug">{q().subtitle}</p>
+                    <p class="text-[13px] text-muted-foreground leading-relaxed">{q().subtitle}</p>
                     <div class="flex items-center gap-3 pt-1">
-                      <div class="flex-1 h-1.5 rounded-full bg-white/[0.09] overflow-hidden max-w-[280px]">
+                      <div class="flex-1 h-2 rounded-full bg-white/[0.08] overflow-hidden max-w-[280px]">
                         <div
                           class="h-full rounded-full transition-[width] duration-500"
                           style={`width: ${q().progressPct}%; background: var(--tint-signal)`}
@@ -570,7 +564,7 @@ export default function QuestHub(): JSX.Element {
                               type="button"
                               onClick={() => launchQuestRoute(q())}
                               aria-label={`${q().actionLabel} for ${q().title}`}
-                              class="w-full sm:w-auto sm:min-w-[128px] flex items-center justify-center gap-1.5 rounded-full btn-surface-cta px-4 py-2 min-h-[38px] text-[12.5px] font-medium whitespace-nowrap shrink-0 transition-transform active:scale-[0.97]"
+                              class="w-full sm:w-auto sm:min-w-[130px] flex items-center justify-center gap-1.5 rounded-full bg-white/[0.065] hover:bg-white/[0.12] text-foreground px-4 py-2 min-h-[40px] text-[12.5px] font-medium whitespace-nowrap shrink-0 transition-all active:scale-[0.97]"
                             >
                               <span>{q().actionLabel}</span>
                               <ArrowRight class="size-3.5 shrink-0" aria-hidden="true" />
@@ -580,7 +574,7 @@ export default function QuestHub(): JSX.Element {
                           <button
                             type="button"
                             onClick={() => claimQuest(q())}
-                            class="w-full sm:w-auto sm:min-w-[128px] flex items-center justify-center gap-1.5 rounded-full btn-tint-solid px-4 py-2 min-h-[38px] text-[12.5px] font-semibold whitespace-nowrap shrink-0 transition-transform active:scale-[0.97]"
+                            class="w-full sm:w-auto sm:min-w-[130px] flex items-center justify-center gap-1.5 rounded-full btn-tint-solid px-4 py-2 min-h-[40px] text-[12.5px] font-semibold whitespace-nowrap shrink-0 transition-transform active:scale-[0.97]"
                           >
                             <span>Claim +{q().rewardXp} XP</span>
                           </button>
@@ -599,13 +593,13 @@ export default function QuestHub(): JSX.Element {
           </div>
         </div>
 
-        {/* Right: Elevated Obsidian Pomodoro Instrument */}
-        <div class="lg:col-span-5 cockpit-tile rounded-[24px] p-6 flex flex-col justify-center">
+        {/* Right: Soft Focus Timer */}
+        <div class="lg:col-span-5 cockpit-tile rounded-[28px] p-6 lg:p-7 flex flex-col justify-center">
           <WidgetFocusTimer
             variant="hero"
             onOpenStudio={() => {
               playActionTick(app.soundEnabled)
-              app.setTab('focus')
+              scrollToHomeSection('home-focus')
             }}
           />
         </div>
@@ -615,125 +609,16 @@ export default function QuestHub(): JSX.Element {
       <section data-home-section="skill-tree" data-guide="skill-tree" class="scroll-mt-20">
         <SkillTree />
       </section>
-
-      {/* 7. Experience Horizon & Recent Activity */}
-      <section data-home-section="experience" class="scroll-mt-20 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <div class="lg:col-span-6 cockpit-spotlight rounded-[24px] p-6 flex flex-col gap-5">
-          <div class="flex items-baseline justify-between gap-2 pb-3 border-b border-white/[0.08]">
-            <h3 class="font-heading text-[20px] font-bold tracking-[-0.025em] text-foreground leading-tight">
-              Experience Horizon
-            </h3>
-            <button
-              type="button"
-              onClick={() => {
-                playActionTick(app.soundEnabled)
-                appStore.getState().setDashboardView('experience')
-              }}
-              class="text-[12.5px] font-medium text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1 whitespace-nowrap"
-            >
-              Open Experience <ChevronRight class="size-3.5" aria-hidden="true" />
-            </button>
-          </div>
-
-          <div class="flex flex-col gap-2">
-            <div class="flex items-baseline justify-between gap-2 tabular-nums">
-              <span class="text-[13.5px] font-medium text-foreground">
-                Next target: <span class="font-heading font-bold">{xpLadder().nextMilestone.toLocaleString()} XP</span>
-              </span>
-              <span class="text-[12.5px] text-muted-foreground">
-                {xpLadder().xpToNext.toLocaleString()} XP left
-              </span>
-            </div>
-            <div class="h-1.5 w-full rounded-full bg-white/[0.09] overflow-hidden">
-              <div
-                class="h-full rounded-full transition-[width] duration-500"
-                style={`width: ${xpLadder().progressPct}%; background: var(--tint-signal)`}
-              />
-            </div>
-            <div class="flex items-center justify-between gap-2 text-[12px] text-muted-foreground/85 tabular-nums">
-              <span>{xpLadder().prevMilestone.toLocaleString()} XP cleared</span>
-              <span>Next rank: {levelInfo().nextRankTitle} (Level {levelInfo().nextRankLevel})</span>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <For each={xpStreams()}>
-              {(stream) => (
-                <button
-                  type="button"
-                  onClick={() => {
-                    playActionTick(app.soundEnabled)
-                    if (stream.route !== 'home') {
-                      app.setTab(stream.route)
-                    } else {
-                      appStore.getState().setDashboardView('experience')
-                    }
-                  }}
-                  class="group bg-white/[0.04] hover:bg-white/[0.08] rounded-[14px] p-3.5 text-left transition-colors duration-150 flex items-center justify-between gap-2"
-                >
-                  <div class="min-w-0">
-                    <p class="text-[13px] font-semibold text-foreground truncate">{stream.title}</p>
-                    <p class="text-[12px] font-medium tabular-nums mt-0.5 text-muted-foreground">
-                      {stream.rateLabel}
-                    </p>
-                  </div>
-                  <ArrowRight class="size-3.5 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-foreground shrink-0" aria-hidden="true" />
-                </button>
-              )}
-            </For>
-          </div>
-        </div>
-
-        <div class="lg:col-span-6 cockpit-tile rounded-[24px] p-6 flex flex-col gap-3">
-          <div class="flex items-baseline justify-between gap-2 pb-3 border-b border-white/[0.08]">
-            <h3 class="font-heading text-[20px] font-bold tracking-[-0.025em] text-foreground leading-tight">
-              Recent Activity
-            </h3>
-            <button
-              type="button"
-              onClick={() => {
-                playActionTick(app.soundEnabled)
-                app.setTab('notes')
-              }}
-              class="text-[12.5px] font-medium text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1 whitespace-nowrap"
-            >
-              Open Notes <ChevronRight class="size-3.5" aria-hidden="true" />
-            </button>
-          </div>
-
-          <Show
-            when={app.activity.length > 0}
-            fallback={
-              <p class="text-[13.5px] text-muted-foreground py-4">
-                Complete a lesson, focus sprint, or test to record activity here.
-              </p>
-            }
-          >
-            <div class="divide-y divide-white/[0.07]">
-              <For each={app.activity.slice(0, 5)} keyed={(item) => item.id}>
-                {(item) => (
-                  <div class="py-3.5 flex items-baseline justify-between gap-3">
-                    <span class="min-w-0 text-[13.5px] text-foreground/92 truncate">{item().label}</span>
-                    <span class="text-[12px] text-muted-foreground tabular-nums whitespace-nowrap shrink-0">
-                      {formatTimeAgo(item().minutesAgo)}
-                    </span>
-                  </div>
-                )}
-              </For>
-            </div>
-          </Show>
-        </div>
-      </section>
     </div>
       }
     >
       {/* Mobile-only (< 1024px) Obsidian Cockpit — native tactile hierarchy, white accent, real Delta data */}
       <div class="flex flex-col gap-6 pt-1 pb-2">
-        {/* 1. Compact Native Greeting & Quick Triggers (no bulky web search slab) */}
+        {/* 1. Warm Native Greeting & Quick Triggers */}
         <div class="flex items-center justify-between gap-3 px-0.5">
           <div class="min-w-0">
-            <h2 class="font-heading text-[22px] font-bold tracking-[-0.03em] leading-[1.1] text-foreground truncate">
-              {firstName() ? `Hey, ${firstName()}` : 'Your Cockpit'}
+            <h2 class="font-heading text-[22px] font-semibold tracking-[-0.02em] leading-[1.15] text-foreground truncate">
+              {firstName() ? `Welcome back, ${firstName()}` : 'Welcome back'}
             </h2>
             <p class="text-[12.5px] text-muted-foreground mt-0.5 flex items-center gap-1.5 tabular-nums truncate">
               <span>{levelInfo().rankTitle}</span>
@@ -756,18 +641,18 @@ export default function QuestHub(): JSX.Element {
           </button>
         </div>
 
-        {/* 2. Signature Luminous Hero Instrument Card with Daily Energy Ring */}
+        {/* 2. Open Seamless Hero Stage with Friendly Daily Ring */}
         <section
           data-home-section="overview"
-          class="cockpit-hero rounded-[24px] p-5 flex flex-col gap-5"
+          class="px-1 pt-2 pb-1 flex flex-col gap-5"
         >
           <div class="flex items-center justify-between gap-4">
             <div class="min-w-0 flex-1 flex flex-col gap-1.5">
-              <p class="text-[12px] font-medium text-muted-foreground">Up next</p>
-              <h3 class="font-heading text-[19px] font-bold tracking-[-0.025em] leading-[1.2] text-foreground line-clamp-3">
+              <p class="text-[12px] font-medium text-muted-foreground">Up next for you</p>
+              <h3 class="font-heading text-[19px] font-semibold tracking-[-0.02em] leading-[1.24] text-foreground line-clamp-3">
                 {recommended().title}
               </h3>
-              <p class="text-[12.5px] text-muted-foreground leading-[1.4] line-clamp-2 mt-0.5">
+              <p class="text-[12.5px] text-muted-foreground leading-[1.45] line-clamp-2 mt-0.5">
                 {recommended().subtitle}
                 <Show when={resumeLecture()}>
                   {(lec) => (
@@ -779,48 +664,36 @@ export default function QuestHub(): JSX.Element {
               </p>
             </div>
 
-            {/* Layered SVG Daily Focus Ring Instrument */}
+            {/* Soft Daily Focus Ring */}
             <div
-              class="relative size-[92px] shrink-0 grid place-items-center"
+              class="relative size-[94px] shrink-0 grid place-items-center"
               role="img"
               aria-label={`Daily goal ${dailyEnergyPct()} percent complete: ${app.hoursToday.toFixed(1)} of ${app.dailyGoalHours} hours`}
             >
               <svg viewBox="0 0 100 100" class="size-full -rotate-90" aria-hidden="true">
-                {/* Outer calibration ticks */}
                 <circle
                   cx="50"
                   cy="50"
-                  r="46"
-                  fill="none"
-                  stroke="rgba(255,255,255,0.12)"
-                  stroke-width="1.5"
-                  stroke-dasharray="1.5 6.5"
+                  r="40"
+                  fill="rgba(255,255,255,0.03)"
+                  stroke="rgba(255,255,255,0.08)"
+                  stroke-width="8"
                 />
-                {/* Recessed track */}
                 <circle
                   cx="50"
                   cy="50"
-                  r="38"
-                  fill="none"
-                  stroke="rgba(255,255,255,0.09)"
-                  stroke-width="6.5"
-                />
-                {/* Active monochrome sweep arc */}
-                <circle
-                  cx="50"
-                  cy="50"
-                  r="38"
+                  r="40"
                   fill="none"
                   stroke="var(--tint-signal)"
-                  stroke-width="6.5"
+                  stroke-width="8"
                   stroke-linecap="round"
-                  stroke-dasharray="238.76"
-                  stroke-dashoffset={String(238.76 * (1 - Math.min(100, Math.max(0, dailyEnergyPct())) / 100))}
+                  stroke-dasharray="251.33"
+                  stroke-dashoffset={String(251.33 * (1 - Math.min(100, Math.max(0, dailyEnergyPct())) / 100))}
                   class="transition-[stroke-dashoffset] duration-700 ease-out"
                 />
               </svg>
               <div class="absolute inset-0 flex flex-col items-center justify-center tabular-nums">
-                <span class="font-heading text-[19px] font-bold leading-none text-foreground">
+                <span class="font-heading text-[18px] font-semibold leading-none text-foreground">
                   {app.hoursToday.toFixed(1)}h
                 </span>
                 <span class="text-[10px] text-muted-foreground mt-1">
@@ -843,10 +716,10 @@ export default function QuestHub(): JSX.Element {
               type="button"
               onClick={() => {
                 playActionTick(app.soundEnabled)
-                app.setTab('focus')
+                scrollToHomeSection('home-focus')
               }}
               aria-label="Open Focus Studio"
-              class="size-[46px] shrink-0 rounded-full bg-white/[0.08] border border-white/[0.12] grid place-items-center text-foreground transition-transform active:scale-[0.94] hover:bg-white/[0.14]"
+              class="size-[46px] shrink-0 rounded-full bg-white/[0.08] grid place-items-center text-foreground transition-transform active:scale-[0.94] hover:bg-white/[0.14]"
             >
               <Timer class="size-[18px]" aria-hidden="true" />
             </button>
@@ -917,7 +790,7 @@ export default function QuestHub(): JSX.Element {
               type="button"
               onClick={() => {
                 playActionTick(app.soundEnabled)
-                appStore.getState().setDashboardView('experience')
+                scrollToHomeSection('home-experience')
               }}
               class="flex-1 cockpit-tile cockpit-tile-press rounded-[20px] p-3.5 flex flex-col justify-between gap-1 text-left min-w-0"
             >
@@ -939,7 +812,7 @@ export default function QuestHub(): JSX.Element {
         </div>
 
         {/* 4. Tactile Circular 7-Day Rhythm Strip (open, zero box soup) */}
-        <section aria-label="Weekly study rhythm" class="flex flex-col gap-3 px-0.5 pt-1 border-t border-white/[0.07]">
+        <section aria-label="Weekly study rhythm" class="flex flex-col gap-3 px-0.5 pt-2">
           <div class="flex items-center justify-between gap-2 pt-3">
             <span class="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-foreground">
               <Flame class="size-4 text-[var(--tint-signal)]" aria-hidden="true" />
@@ -966,9 +839,9 @@ export default function QuestHub(): JSX.Element {
                       class={cn(
                         'size-9 rounded-full grid place-items-center transition-all duration-200',
                         active()
-                          ? 'bg-[var(--tint-signal)]/16 ring-1 ring-[var(--tint-signal)]/65 text-[var(--tint-signal)]'
-                          : 'bg-white/[0.03] ring-1 ring-white/[0.09] text-muted-foreground/70',
-                        isToday && !active() && 'ring-white/45 text-foreground',
+                          ? 'bg-[var(--tint-signal)]/16 text-[var(--tint-signal)]'
+                          : 'bg-white/[0.045] text-muted-foreground/70',
+                        isToday && !active() && 'bg-white/[0.1] text-foreground',
                       )}
                     >
                       <Show
@@ -1068,7 +941,7 @@ export default function QuestHub(): JSX.Element {
                               type="button"
                               onClick={() => launchQuestRoute(q())}
                               aria-label={`${q().actionLabel} for ${q().title}`}
-                              class="w-full min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-full bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.1] px-4 text-[12.5px] font-semibold text-foreground active:scale-[0.97] transition-all"
+                              class="w-full min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-full bg-white/[0.08] hover:bg-white/[0.14] px-4 text-[12.5px] font-semibold text-foreground active:scale-[0.97] transition-all"
                             >
                               <span>{q().actionLabel}</span>
                               <ArrowRight class="size-3.5 shrink-0" aria-hidden="true" />
@@ -1103,7 +976,7 @@ export default function QuestHub(): JSX.Element {
             variant="hero"
             onOpenStudio={() => {
               playActionTick(app.soundEnabled)
-              app.setTab('focus')
+              scrollToHomeSection('home-focus')
             }}
           />
         </div>
@@ -1111,109 +984,6 @@ export default function QuestHub(): JSX.Element {
         {/* 8. Interactive Skill Mastery Tree */}
         <section data-home-section="skill-tree" data-guide="skill-tree" class="scroll-mt-20">
           <SkillTree />
-        </section>
-
-        {/* 9. Experience Horizon — Open Typographic + Hairline Rows */}
-        <section data-home-section="experience" class="scroll-mt-20 flex flex-col gap-3 pt-2 border-t border-white/[0.07]">
-          <div class="flex items-center justify-between gap-2 px-0.5 pt-2">
-            <h3 class="font-heading text-[16px] font-semibold tracking-tight text-foreground">
-              Experience Horizon
-            </h3>
-            <button
-              type="button"
-              onClick={() => {
-                playActionTick(app.soundEnabled)
-                appStore.getState().setDashboardView('experience')
-              }}
-              class="text-[12.5px] font-medium text-muted-foreground hover:text-foreground inline-flex items-center gap-0.5"
-            >
-              All <ChevronRight class="size-3.5" aria-hidden="true" />
-            </button>
-          </div>
-
-          <div class="px-0.5 flex flex-col gap-2">
-            <div class="flex items-baseline justify-between gap-2 tabular-nums">
-              <span class="font-heading text-[20px] font-bold tracking-[-0.02em] text-foreground">
-                {xpLadder().nextMilestone.toLocaleString()} XP
-              </span>
-              <span class="text-[12px] text-muted-foreground">{xpLadder().xpToNext.toLocaleString()} left</span>
-            </div>
-            <div class="h-1.5 w-full rounded-full bg-white/[0.09] overflow-hidden">
-              <div
-                class="h-full rounded-full transition-[width] duration-500"
-                style={`width: ${xpLadder().progressPct}%; background: var(--tint-signal)`}
-              />
-            </div>
-            <div class="flex items-center justify-between gap-2 text-[11.5px] text-muted-foreground tabular-nums">
-              <span>{xpLadder().prevMilestone.toLocaleString()} cleared</span>
-              <span>{levelInfo().nextRankTitle} · Lv {levelInfo().nextRankLevel}</span>
-            </div>
-          </div>
-
-          <div class="divide-y divide-white/[0.07] border-t border-white/[0.07]">
-            <For each={xpStreams()}>
-              {(stream) => (
-                <button
-                  type="button"
-                  onClick={() => {
-                    playActionTick(app.soundEnabled)
-                    if (stream.route !== 'home') {
-                      app.setTab(stream.route)
-                    } else {
-                      appStore.getState().setDashboardView('experience')
-                    }
-                  }}
-                  class="w-full min-h-[52px] px-0.5 py-2.5 flex items-center justify-between gap-3 text-left transition-colors active:bg-white/[0.04]"
-                >
-                  <div class="min-w-0">
-                    <p class="text-[14px] font-semibold text-foreground truncate">{stream.title}</p>
-                    <p class="text-[12px] text-muted-foreground tabular-nums">{stream.rateLabel}</p>
-                  </div>
-                  <ChevronRight class="size-4 text-muted-foreground/70 shrink-0" aria-hidden="true" />
-                </button>
-              )}
-            </For>
-          </div>
-        </section>
-
-        {/* 10. Recent Activity — Clean Hairline Feed */}
-        <section class="flex flex-col gap-2 pt-2 border-t border-white/[0.07]">
-          <div class="flex items-center justify-between gap-2 px-0.5 pt-2">
-            <h3 class="font-heading text-[16px] font-semibold tracking-tight text-foreground">
-              Recent Activity
-            </h3>
-            <button
-              type="button"
-              onClick={() => {
-                playActionTick(app.soundEnabled)
-                app.setTab('notes')
-              }}
-              class="text-[12.5px] font-medium text-muted-foreground hover:text-foreground inline-flex items-center gap-0.5"
-            >
-              Notes <ChevronRight class="size-3.5" aria-hidden="true" />
-            </button>
-          </div>
-          <Show
-            when={app.activity.length > 0}
-            fallback={
-              <p class="text-[13px] text-muted-foreground px-0.5 py-2">
-                Complete a lesson, focus sprint, or test to record activity here.
-              </p>
-            }
-          >
-            <div class="divide-y divide-white/[0.07]">
-              <For each={app.activity.slice(0, 5)} keyed={(item) => item.id}>
-                {(item) => (
-                  <div class="px-0.5 py-3 flex items-center justify-between gap-3">
-                    <span class="min-w-0 text-[13.5px] text-foreground/92 truncate">{item().label}</span>
-                    <span class="text-[11.5px] text-muted-foreground tabular-nums whitespace-nowrap shrink-0">
-                      {formatTimeAgo(item().minutesAgo)}
-                    </span>
-                  </div>
-                )}
-              </For>
-            </div>
-          </Show>
         </section>
       </div>
     </Show>

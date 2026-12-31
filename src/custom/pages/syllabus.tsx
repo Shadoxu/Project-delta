@@ -283,7 +283,7 @@ export default function SyllabusPage(): JSX.Element {
                                         </button>
                                 </div>
                                 <Show when={open()}>
-                                        <div class="border-t border-white/[0.08] bg-white/[0.015] divide-y divide-white/[0.07]">
+                                        <div class="bg-white/[0.015] flex flex-col gap-0.5">
                                                 <For each={vids()}>
                                                         {(v) => {
                                                                 const p = () => app.videoProgress[v.id]
@@ -297,8 +297,8 @@ export default function SyllabusPage(): JSX.Element {
                                                                                         class={cn(
                                                                                                 'grid place-items-center size-5 max-lg:size-6 rounded-[7px] shrink-0 transition-transform active:scale-90',
                                                                                                 p()?.completed
-                                                                                                        ? 'bg-[var(--tint-signal)] text-[var(--tint-signal-foreground)] ring-1 ring-inset ring-[var(--tint-signal)]'
-                                                                                                        : 'bg-white/[0.04] ring-1 ring-inset ring-white/[0.16] text-muted-foreground hover:bg-white/[0.12] hover:text-foreground',
+                                                                                                        ? 'bg-[var(--tint-signal)] text-[var(--tint-signal-foreground)]'
+                                                                                                        : 'bg-white/[0.06] text-muted-foreground hover:bg-white/[0.12] hover:text-foreground',
                                                                                         )}
                                                                                 >
                                                                                         <Check class="size-3 max-lg:size-3.5" aria-hidden="true" />
@@ -377,7 +377,7 @@ export default function SyllabusPage(): JSX.Element {
                                                         onClick={() => setEditorOpen(!editorOpen())}
                                                         class={cn(
                                                                 'flex-1 min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-full px-4 text-[12.5px] font-semibold transition-all active:scale-[0.97]',
-                                                                showEditor() ? 'btn-tint-solid' : 'bg-white/[0.08] border border-white/[0.11] text-foreground',
+                                                                showEditor() ? 'btn-tint-solid' : 'bg-white/[0.08] text-foreground',
                                                         )}
                                                 >
                                                         <Plus class="size-3.5" aria-hidden="true" />
@@ -386,7 +386,7 @@ export default function SyllabusPage(): JSX.Element {
                                                 <button
                                                         type="button"
                                                         onClick={exportCsv}
-                                                        class="min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-full bg-white/[0.06] border border-white/[0.09] px-4 text-[12.5px] font-medium text-foreground/90 active:scale-[0.97]"
+                                                        class="min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.1] px-4 text-[12.5px] font-medium text-foreground/90 active:scale-[0.97]"
                                                         aria-label={`Export ${subject()} progress as CSV`}
                                                 >
                                                         <Download class="size-3.5" /> CSV
@@ -394,15 +394,15 @@ export default function SyllabusPage(): JSX.Element {
                                         </div>
                                 </div>
 
-                                {/* Desktop Obsidian Cockpit header */}
-                                <div class="hidden lg:flex items-center justify-between flex-wrap gap-4 cockpit-hero rounded-[24px] p-5">
+                                {/* Desktop Soft Obsidian Header */}
+                                <div class="hidden lg:flex items-center justify-between flex-wrap gap-4 cockpit-hero rounded-[28px] p-6">
                                         <div class="flex items-center gap-4 min-w-0">
-                                                <ProgressRing value={overall().pct} size={58} stroke={4.5} strokeColor={overall().pct === 1 ? 'var(--tint-signal)' : activeColor()}>
+                                                <ProgressRing value={overall().pct} size={60} stroke={6} strokeColor={overall().pct === 1 ? 'var(--tint-signal)' : activeColor()}>
                                                         <span class="text-[13px] font-semibold tabular-nums">{Math.round(overall().pct * 100)}%</span>
                                                 </ProgressRing>
                                                 <div class="min-w-0">
                                                         <p class="kicker">Curriculum</p>
-                                                        <h2 class="font-heading text-[22px] font-bold tracking-[-0.025em] leading-tight truncate">
+                                                        <h2 class="font-heading text-[22px] font-semibold tracking-[-0.02em] leading-tight truncate">
                                                                 {activeSubject()?.name ?? 'Syllabus'}
                                                         </h2>
                                                         <p class="text-[12.5px] text-muted-foreground tabular-nums mt-0.5">
@@ -416,10 +416,10 @@ export default function SyllabusPage(): JSX.Element {
                                                         type="button"
                                                         onClick={() => setEditorOpen(!editorOpen())}
                                                         class={cn(
-                                                                'min-h-[40px] flex items-center gap-1.5 rounded-full px-4 text-[12.5px] font-medium transition-all active:scale-[0.97]',
+                                                                'min-h-[42px] flex items-center gap-1.5 rounded-full px-4 text-[12.5px] font-medium transition-all active:scale-[0.97]',
                                                                 showEditor()
                                                                         ? 'btn-tint-solid'
-                                                                        : 'bg-white/[0.08] border border-white/[0.11] text-foreground hover:bg-white/[0.13]',
+                                                                        : 'bg-white/[0.075] text-foreground hover:bg-white/[0.13]',
                                                         )}
                                                 >
                                                         <Plus class="size-3.5" aria-hidden="true" />
@@ -427,7 +427,7 @@ export default function SyllabusPage(): JSX.Element {
                                                 </button>
                                                 <button
                                                         onClick={exportCsv}
-                                                        class="min-h-[40px] flex items-center gap-1.5 rounded-full bg-white/[0.06] border border-white/[0.09] hover:bg-white/[0.12] text-foreground/90 px-4 text-[12.5px] font-medium transition-all active:scale-[0.97]"
+                                                        class="min-h-[42px] flex items-center gap-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-foreground/90 px-4 text-[12.5px] font-medium transition-all active:scale-[0.97]"
                                                         aria-label={`Export ${subject()} progress as CSV`}
                                                 >
                                                         <Download class="size-3.5" /> Export CSV
@@ -514,7 +514,7 @@ export default function SyllabusPage(): JSX.Element {
                                         </GlassCard>
                                 </Show>
 
-                                <div class="flex items-end gap-3 flex-wrap justify-between border-b border-white/[0.08]">
+                                <div class="flex items-end gap-3 flex-wrap justify-between">
                                         <div class="flex items-center gap-1 overflow-x-auto scroll-none -mb-px max-w-full">
                                                 <For each={app.subjects}>
                                                         {(s) => {
@@ -571,7 +571,7 @@ export default function SyllabusPage(): JSX.Element {
                                 </div>
 
                                 <GlassCard class="flex-1 min-h-0 flex flex-col overflow-hidden max-lg:rounded-[16px]">
-                                        <div class="flex items-center justify-between gap-2 px-4 py-2.5 border-b border-white/[0.08] bg-white/[0.014] shrink-0">
+                                        <div class="flex items-center justify-between gap-2 px-4 py-2.5 shrink-0">
                                                 <p class="kicker tabular-nums">
                                                         {activeSubject()?.name ?? 'Subject'} · {searching() ? `${visibleChapters().length} of ${subjectChapters().length}` : subjectChapters().length} {subjectChapters().length === 1 ? 'chapter' : 'chapters'}
                                                 </p>
@@ -592,7 +592,7 @@ export default function SyllabusPage(): JSX.Element {
                                         </div>
 
                                         <Show when={inlineChapterOpen()}>
-                                                <div class="flex flex-wrap items-center gap-2 border-b border-white/[0.08] bg-white/[0.025] px-4 py-3 shrink-0">
+                                                <div class="flex flex-wrap items-center gap-2 bg-white/[0.025] px-4 py-3 shrink-0">
                                                         <input
                                                                 ref={(el) => { inlineChapterInputRef = el }}
                                                                 value={newChapterTitle()}

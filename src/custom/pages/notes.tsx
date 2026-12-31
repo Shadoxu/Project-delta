@@ -321,7 +321,7 @@ export default function Notes(props?: { embedded?: boolean }): JSX.Element {
                                 <Show when={notesViewMode() === 'ledger'}>
                                 <div class="flex flex-col h-full min-h-0 w-full">
                                         {/* Full-width toolbar matching Table / Board / Graph so all 5 view tabs fit cleanly */}
-                                        <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-white/[0.08] bg-black/50 shrink-0">
+                                        <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-transparent shrink-0">
                                                 <div class="flex items-center gap-2.5 flex-wrap min-w-0">
                                                         {sharedViewBar()}
                                                         <span class="font-mono text-[10.5px] tabular text-white/45">
@@ -336,9 +336,9 @@ export default function Notes(props?: { embedded?: boolean }): JSX.Element {
                                         {/* List pane (full width below lg; left column on desktop) */}
                                         <div class={cn(
                                                 'w-full lg:w-[308px] shrink-0 flex flex-col overflow-hidden',
-                                                props?.embedded ? 'bg-white/[0.012]' : 'glass rounded-[14px] max-lg:rounded-[22px] elev-1 max-lg:cockpit-tile',
+                                                props?.embedded ? 'bg-white/[0.012]' : 'glass rounded-[24px] max-lg:rounded-[22px] max-lg:cockpit-tile',
                                         )}>
-                                                <div class="p-3.5 border-b border-white/[0.08] space-y-2.5">
+                                                <div class="p-3.5 space-y-2.5">
                                                         <SearchInput value={query()} onInput={setQuery} placeholder="Search notes, tags…" />
                                                         <div class="flex items-center gap-1.5 flex-wrap max-lg:flex-nowrap max-lg:overflow-x-auto max-lg:scroll-none max-lg:pb-0.5">
                                                                 <For each={subjectFilters()}>
@@ -454,7 +454,7 @@ export default function Notes(props?: { embedded?: boolean }): JSX.Element {
                                         {/* Editor pane (desktop) */}
                                         <div class={cn(
                                                 'hidden lg:flex flex-1 min-w-0 flex-col overflow-hidden',
-                                                !props?.embedded && 'glass rounded-[14px] elev-1',
+                                                !props?.embedded && 'glass rounded-[24px]',
                                         )}>
                                                 <Show
                                                         when={active()}
@@ -477,7 +477,7 @@ export default function Notes(props?: { embedded?: boolean }): JSX.Element {
                                                 >
                                                         {(note) => (
                                                                 <>
-                                                                        <div class="flex items-center justify-between gap-2.5 px-6 py-4 border-b border-white/[0.08]">
+                                                                        <div class="flex items-center justify-between gap-2.5 px-6 py-4">
                                                                                 <input
                                                                                         ref={(el) => (titleRef = el)}
                                                                                         value={draft().title}
@@ -540,7 +540,7 @@ export default function Notes(props?: { embedded?: boolean }): JSX.Element {
                                                                                 </button>
                                                                         </div>
 
-                                                                        <div class="flex items-center gap-4 px-6 py-2.5 border-b border-white/[0.08] bg-white/[0.01] flex-wrap">
+                                                                        <div class="flex items-center gap-4 px-6 py-2.5 flex-wrap">
                                                                                 <div class="flex items-center gap-2">
                                                                                         <span class="kicker">Subject</span>
                                                                                         <select
@@ -579,7 +579,7 @@ export default function Notes(props?: { embedded?: boolean }): JSX.Element {
                                                                         </div>
                                                                         {/* Obsidian Backlinks & Unlinked Mentions panel */}
                                                                         <Show when={backlinksOpen() && (backlinkInfo().backlinks.length > 0 || backlinkInfo().unlinkedMentions.length > 0)}>
-                                                                                <div class="px-6 py-3 border-t border-white/[0.075] bg-white/[0.015] space-y-2.5 max-h-[168px] overflow-y-auto scroll-thin shrink-0">
+                                                                                <div class="px-6 py-3 bg-white/[0.015] space-y-2.5 max-h-[168px] overflow-y-auto scroll-thin shrink-0">
                                                                                         <Show when={backlinkInfo().backlinks.length > 0}>
                                                                                                 <div>
                                                                                                         <p class="text-[11px] font-medium text-muted-foreground mb-1.5">
@@ -631,7 +631,7 @@ export default function Notes(props?: { embedded?: boolean }): JSX.Element {
                                                                                         </Show>
                                                                                 </div>
                                                                         </Show>
-                                                                        <div class="px-6 py-2.5 border-t border-white/[0.075] bg-white/[0.01] text-[11.5px] tabular-nums text-muted-foreground flex items-center gap-4 shrink-0">
+                                                                        <div class="px-6 py-2.5 text-[11.5px] tabular-nums text-muted-foreground flex items-center gap-4 shrink-0">
                                                                                 <span>{draft().content.length} chars</span>
                                                                                 <span aria-hidden="true" class="text-white/20">·</span>
                                                                                 <span>{draft().content.trim() ? draft().content.trim().split(/\s+/).length : 0} words</span>

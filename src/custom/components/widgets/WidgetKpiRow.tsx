@@ -34,7 +34,7 @@ export default function WidgetKpiRow(): JSX.Element {
                 //                                      old viewport-based `lg:flex-nowrap` forced all four onto one row inside
                 //                                      narrow grid cards and painted the last cells over the neighbour widget.
                 <div class="@container flex h-full min-h-0 items-center gap-3">
-                        <div class="flex-1 flex flex-wrap @min-[540px]:flex-nowrap items-center @min-[540px]:divide-x @min-[540px]:divide-white/[0.06] gap-y-3 min-w-0">
+                        <div class="flex-1 flex flex-wrap @min-[540px]:flex-nowrap items-center gap-y-3 gap-x-2 min-w-0">
                                 <For each={cells()}>
                                         {(c) => (
                                                 <div class="flex-1 basis-[42%] @min-[540px]:basis-auto min-w-[100px] @min-[540px]:px-4 @min-[760px]:px-6 @min-[540px]:first:pl-0 @min-[540px]:last:pr-0">
@@ -58,7 +58,7 @@ export default function WidgetKpiRow(): JSX.Element {
                                 </For>
                         </div>
                         {/* period re-base — the reference's "Last 30 days" control, miniaturized */}
-                        <div class="hidden @min-[540px]:flex shrink-0 items-center gap-0.5 rounded-[10px] bg-[oklch(0.118_0_0)] border border-white/[0.08] p-0.5">
+                        <div class="hidden @min-[540px]:flex shrink-0 items-center gap-0.5 rounded-full bg-white/[0.04] p-0.5">
                                 <For each={PERIODS}>
                                         {(p) => (
                                                 <button
@@ -67,7 +67,7 @@ export default function WidgetKpiRow(): JSX.Element {
                                                         class={cn(
                                                                 'rounded-[8px] px-2.5 py-1 text-[11.5px] font-medium transition-colors whitespace-nowrap',
                                                                 period() === p
-                                                                        ? 'bg-white/[0.12] text-foreground ring-1 ring-inset ring-white/[0.14]'
+                                                                        ? 'bg-white/[0.13] text-foreground'
                                                                         : 'text-muted-foreground hover:text-foreground'
                                                         )}
                                                 >

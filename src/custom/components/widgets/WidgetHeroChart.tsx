@@ -91,7 +91,7 @@ export default function WidgetHeroChart(): JSX.Element {
                                                 </div>
                                                 <div class="flex items-center gap-2">
                                                         <DeltaChip pct={pctDelta(total(), prevTotal())} pill tail={`over last ${days()} days`} />
-                                                        <div class="flex items-center gap-0.5 rounded-[10px] bg-[oklch(0.118_0_0)] border border-white/[0.08] p-0.5">
+                                                        <div class="flex items-center gap-0.5 rounded-full bg-white/[0.04] p-0.5">
                                                                 <For each={DAY_OPTIONS}>
                                                                         {(p) => (
                                                                                 <button
@@ -103,7 +103,7 @@ export default function WidgetHeroChart(): JSX.Element {
                                                                                         class={cn(
                                                                                                 'rounded-[8px] px-2 py-0.5 text-[11.5px] font-medium transition-colors',
                                                                                                 days() === p
-                                                                                                        ? 'bg-white/[0.12] text-foreground ring-1 ring-inset ring-white/[0.14]'
+                                                                                                        ? 'bg-white/[0.13] text-foreground'
                                                                                                         : 'text-muted-foreground hover:text-foreground'
                                                                                         )}
                                                                                 >

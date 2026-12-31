@@ -48,48 +48,48 @@
 
 :root {
   color-scheme: dark;
-  --radius: 0.875rem;
+  --radius: 1.125rem;
 
-  /* Pure monochrome black ground (#0a0a0a) */
-  --background: oklch(0.105 0 0);
-  --foreground: oklch(0.985 0 0);
+  /* Soft matte charcoal ground — calmer and friendlier than pitch black */
+  --background: oklch(0.132 0 0);
+  --foreground: oklch(0.945 0 0);
 
-  /* Layered neutral surfaces — clear tonal separation without hue */
-  --card: oklch(0.168 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.19 0 0);
-  --popover-foreground: oklch(0.985 0 0);
+  /* Plush layered neutral surfaces — gentle tonal depth without harsh edges */
+  --card: oklch(0.188 0 0);
+  --card-foreground: oklch(0.945 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.945 0 0);
 
-  /* Pure white signal accent */
-  --primary: oklch(1 0 0);
-  --primary-foreground: oklch(0.1 0 0);
+  /* Soft off-white signal accent */
+  --primary: oklch(0.96 0 0);
+  --primary-foreground: oklch(0.14 0 0);
 
-  --secondary: oklch(0.22 0 0);
-  --secondary-foreground: oklch(0.96 0 0);
-  --muted: oklch(0.205 0 0);
-  --muted-foreground: oklch(0.72 0 0);
-  --accent: oklch(0.245 0 0);
-  --accent-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.235 0 0);
+  --secondary-foreground: oklch(0.935 0 0);
+  --muted: oklch(0.215 0 0);
+  --muted-foreground: oklch(0.735 0 0);
+  --accent: oklch(0.255 0 0);
+  --accent-foreground: oklch(0.95 0 0);
 
   /* Monochrome semantic tones — differentiated by lightness and glyph, never hue */
-  --destructive: oklch(0.94 0 0);
-  --destructive-foreground: oklch(0.1 0 0);
-  --success: oklch(0.96 0 0);
-  --warning: oklch(0.76 0 0);
+  --destructive: oklch(0.93 0 0);
+  --destructive-foreground: oklch(0.14 0 0);
+  --success: oklch(0.95 0 0);
+  --warning: oklch(0.78 0 0);
 
   /* Highlight surface (active / featured) */
-  --cream: oklch(1 0 0);
-  --cream-foreground: oklch(0.1 0 0);
+  --cream: oklch(0.96 0 0);
+  --cream-foreground: oklch(0.14 0 0);
 
-  /* Accent tint layer (Settings → Appearance). Core default is pure mono. */
-  --tint-signal: oklch(1 0 0);
-  --tint-signal-foreground: oklch(0.1 0 0);
-  --tint-wash: oklch(1 0 0 / 6.5%);
-  --tint-ring: oklch(1 0 0 / 78%);
+  /* Accent tint layer (Settings → Appearance). Core default is soft mono. */
+  --tint-signal: oklch(0.96 0 0);
+  --tint-signal-foreground: oklch(0.14 0 0);
+  --tint-wash: oklch(1 0 0 / 7%);
+  --tint-ring: oklch(1 0 0 / 55%);
 
-  --border: oklch(1 0 0 / 0.08);
-  --input: oklch(1 0 0 / 0.11);
-  --ring: oklch(1 0 0);
+  --border: oklch(1 0 0 / 0.055);
+  --input: oklch(1 0 0 / 0.085);
+  --ring: oklch(0.95 0 0);
 
   /* Chart palette — strict monochrome ladder */
   --chart-1: oklch(0.96 0 0);
@@ -192,29 +192,29 @@ html[data-tint='violet'] {
 }
 
 @layer utilities {
-  /* Flat matte dark surface — crisp hairline contours, no muddy haze */
+  /* Seamless blended matte dark surface — zero borders or outline rings */
   .glass {
-    background: oklch(0.145 0 0);
+    background: oklch(1 0 0 / 0.025);
   }
   .glass-strong {
-    background: color-mix(in oklab, oklch(0.155 0 0) 97%, transparent);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+    background: color-mix(in oklab, oklch(0.165 0 0) 94%, transparent);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
   }
 
-  /* Elevated instrument / focal panel — flat step with soft contour */
+  /* Soft focal tonal lift — no boundary line */
   .glass-focal {
-    background: oklch(0.162 0 0);
-    box-shadow: 0 0 0 1px oklch(1 0 0 / 0.11);
+    background: oklch(1 0 0 / 0.04);
+    box-shadow: none;
   }
 
-  /* Tier 1 — Quiet recessed surface for subtle inset inputs & tracks */
+  /* Tier 1 — Seamless recessed well for inputs & tracks */
   .surface-well {
-    background: oklch(0.118 0 0);
-    box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.07);
+    background: oklch(1 0 0 / 0.03);
+    box-shadow: none;
   }
 
-  /* Quiet section label in the body typeface (no uppercase mono shouting) */
+  /* Quiet section label in the body typeface */
   .kicker {
     font-family: var(--font-sans, 'Red Hat Text', system-ui, sans-serif);
     font-size: 12.5px;
@@ -225,26 +225,20 @@ html[data-tint='violet'] {
     color: color-mix(in oklab, var(--muted-foreground) 94%, transparent);
   }
 
-  /* Pure flat dark matte workspace ground */
+  /* Soft matte charcoal workspace ground */
   .canvas-surface {
-    background: oklch(0.105 0 0);
+    background: oklch(0.132 0 0);
   }
 
-  /* Single-elevation contour system — soft 1px contours */
+  /* Borderless elevation system — cards blend seamlessly; overlays keep soft shadow */
   .elev-1 {
-    box-shadow: 0 0 0 1px oklch(1 0 0 / 0.08);
+    box-shadow: none;
   }
   .elev-2 {
-    box-shadow:
-      inset 0 1px 0 oklch(1 0 0 / 0.06),
-      0 0 0 1px oklch(1 0 0 / 0.09),
-      0 12px 32px -14px oklch(0 0 0 / 0.58);
+    box-shadow: 0 14px 36px -18px oklch(0 0 0 / 0.5);
   }
   .elev-3 {
-    box-shadow:
-      inset 0 1px 0 oklch(1 0 0 / 0.08),
-      0 0 0 1px oklch(1 0 0 / 0.11),
-      0 24px 64px -18px oklch(0 0 0 / 0.74);
+    box-shadow: 0 26px 64px -22px oklch(0 0 0 / 0.6);
   }
 
   /* Shared tint-reactive button & filter primitives */
@@ -294,14 +288,14 @@ html[data-tint='violet'] {
     transform: scale(0.97);
   }
   .btn-surface-cta {
-    background: transparent;
+    background: oklch(1 0 0 / 0.055);
     color: var(--foreground);
-    box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.13);
+    box-shadow: none;
     transition: background-color 0.16s cubic-bezier(0.23, 1, 0.32, 1), color 0.16s cubic-bezier(0.23, 1, 0.32, 1), transform 0.14s cubic-bezier(0.23, 1, 0.32, 1);
   }
   .group:hover .btn-surface-cta {
-    background: oklch(1 0 0 / 0.08);
-    box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.19);
+    background: oklch(1 0 0 / 0.1);
+    box-shadow: none;
   }
   .btn-surface-cta:hover:not(:disabled),
   .btn-surface-cta:focus-visible {
@@ -356,26 +350,22 @@ html[data-tint='violet'] {
     z-index: 1;
   }
 
-  /* Crisp lift for clickable cards only — compositor-friendly fast easing */
+  /* Gentle borderless hover wash for clickable cards */
   .card-hover {
-    transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease;
   }
   .card-hover:hover {
     transform: translateY(-1.5px);
-    box-shadow:
-      inset 0 1px 0 oklch(1 0 0 / 0.1),
-      0 0 0 1px oklch(1 0 0 / 0.13),
-      0 10px 24px -14px oklch(0 0 0 / 0.56);
+    background-color: oklch(1 0 0 / 0.045);
+    box-shadow: none;
   }
-  /* Quiet contour highlight for non-navigating static tiles */
+  /* Quiet tonal blend on static widget hover — no outline rings */
   .card-edge-hover {
-    transition: box-shadow 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: background-color 0.2s ease;
   }
   .card-edge-hover:hover {
-    box-shadow:
-      inset 0 1px 0 oklch(1 0 0 / 0.08),
-      0 0 0 1px oklch(1 0 0 / 0.105),
-      0 1px 2px oklch(0 0 0 / 0.2);
+    background-color: oklch(1 0 0 / 0.038);
+    box-shadow: none;
   }
 
   /* Scrollbars are permanently hidden across all components, pages, and widgets
@@ -483,11 +473,9 @@ html[data-tint='violet'] {
    mobile/tablet keeps the edge-to-edge dark shell. */
 @media (min-width: 1024px) {
   .desktop-frame {
-    background: oklch(0.132 0 0);
-    border: 1px solid oklch(1 0 0 / 0.08);
-    box-shadow:
-      inset 0 1px 0 oklch(1 0 0 / 0.05),
-      0 24px 64px -24px oklch(0 0 0 / 0.66);
+    background: transparent;
+    border: none;
+    box-shadow: none;
   }
 }
 
@@ -3352,51 +3340,42 @@ pre {
     position: relative;
     overflow: hidden;
     background:
-      radial-gradient(110% 95% at 88% 8%, oklch(1 0 0 / 0.11) 0%, oklch(1 0 0 / 0.03) 42%, transparent 72%),
-      linear-gradient(180deg, oklch(0.162 0 0) 0%, oklch(0.125 0 0) 100%);
-    box-shadow:
-      inset 0 1px 0 oklch(1 0 0 / 0.16),
-      inset 0 -1px 0 oklch(1 0 0 / 0.03),
-      0 0 0 1px oklch(1 0 0 / 0.09),
-      0 20px 44px -22px oklch(0 0 0 / 0.85);
+      radial-gradient(115% 100% at 88% 12%, oklch(1 0 0 / 0.065) 0%, oklch(1 0 0 / 0.02) 48%, transparent 78%),
+      oklch(1 0 0 / 0.032);
+    box-shadow: none;
   }
 
   .cockpit-tile {
     position: relative;
-    background: linear-gradient(180deg, oklch(0.152 0 0) 0%, oklch(0.128 0 0) 100%);
-    box-shadow:
-      inset 0 1px 0 oklch(1 0 0 / 0.09),
-      0 0 0 1px oklch(1 0 0 / 0.075);
+    background: oklch(1 0 0 / 0.026);
+    box-shadow: none;
   }
 
   .cockpit-tile-press {
-    transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.16s ease;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
+  }
+  .cockpit-tile-press:hover {
+    background: oklch(1 0 0 / 0.052);
+    box-shadow: none;
   }
   .cockpit-tile-press:active {
-    transform: scale(0.97);
+    transform: scale(0.975);
   }
 
   .cockpit-spotlight {
     position: relative;
     overflow: hidden;
     background:
-      radial-gradient(120% 100% at 95% 0%, oklch(1 0 0 / 0.12) 0%, oklch(1 0 0 / 0.025) 48%, transparent 75%),
-      linear-gradient(180deg, oklch(0.168 0 0) 0%, oklch(0.13 0 0) 100%);
-    box-shadow:
-      inset 0 1px 0 oklch(1 0 0 / 0.18),
-      0 0 0 1px oklch(1 0 0 / 0.1),
-      0 18px 40px -20px oklch(0 0 0 / 0.82);
+      radial-gradient(125% 105% at 90% 8%, oklch(1 0 0 / 0.055) 0%, oklch(1 0 0 / 0.015) 50%, transparent 78%),
+      oklch(1 0 0 / 0.028);
+    box-shadow: none;
   }
 
   .cockpit-dock {
-    background: linear-gradient(180deg, oklch(0.155 0 0 / 0.94) 0%, oklch(0.118 0 0 / 0.96) 100%);
-    backdrop-filter: blur(26px) saturate(140%);
-    -webkit-backdrop-filter: blur(26px) saturate(140%);
-    box-shadow:
-      inset 0 1px 0 oklch(1 0 0 / 0.16),
-      inset 0 -1px 0 oklch(1 0 0 / 0.04),
-      0 0 0 1px oklch(1 0 0 / 0.09),
-      0 18px 42px -12px oklch(0 0 0 / 0.9);
+    background: oklch(0.165 0 0 / 0.88);
+    backdrop-filter: blur(28px) saturate(130%);
+    -webkit-backdrop-filter: blur(28px) saturate(130%);
+    box-shadow: 0 18px 42px -18px oklch(0 0 0 / 0.65);
   }
 
   .cockpit-snap {
@@ -3408,6 +3387,185 @@ pre {
   }
 
   .cockpit-ambient-top {
-    background: radial-gradient(85% 60% at 50% 0%, oklch(1 0 0 / 0.055) 0%, transparent 72%);
+    background: transparent;
+  }
+
+  /* Seamless editorial hero eclipse ring (no rectangular border) */
+  .orbital-eclipse {
+    background:
+      radial-gradient(circle at 38% 36%, oklch(0.19 0 0 / 0.45) 0%, oklch(0.11 0 0 / 0.72) 62%, oklch(0.085 0 0 / 0.5) 100%);
+    box-shadow:
+      inset 0 1px 0 oklch(1 0 0 / 0.14),
+      0 24px 64px -24px oklch(0 0 0 / 0.75),
+      0 0 56px -18px oklch(1 0 0 / 0.1);
   }
 }
+
+/* ==========================================================================
+   Apple Edge Light animation style — curved rim sweep, traveling light
+   crests, and soft breathing inner illumination in pearl-monochrome / tint
+   ========================================================================== */
+@keyframes appleEdgeBeamFlow {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes appleEdgeBeamCounter {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes appleEdgeHaloBreath {
+  0%, 100% {
+    opacity: 0.48;
+    transform: translate3d(-6%, 0, 0) scaleY(0.92);
+  }
+  50% {
+    opacity: 0.92;
+    transform: translate3d(6%, 0, 0) scaleY(1.1);
+  }
+}
+
+@keyframes appleEdgeIgniteSweep {
+  0% {
+    opacity: 0;
+    clip-path: inset(0 49% 0 49%);
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    clip-path: inset(0 0% 0 0%);
+  }
+}
+
+@keyframes appleEdgeOriginFlare {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) scaleX(0.25) scaleY(0.5);
+  }
+  32% {
+    opacity: 0.95;
+    transform: translateX(-50%) scaleX(1) scaleY(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-50%) scaleX(2.4) scaleY(0.75);
+  }
+}
+
+/* Fades the top curved border smoothly down the left & right corners */
+.apple-edge-vertical-fade {
+  mask-image: linear-gradient(
+    180deg,
+    black 0%,
+    black 22%,
+    rgba(0, 0, 0, 0.52) 56%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    black 0%,
+    black 22%,
+    rgba(0, 0, 0, 0.52) 56%,
+    transparent 100%
+  );
+}
+
+/* Cuts out the interior so only the crisp rounded top/corner rim remains */
+.apple-edge-rim-cutout {
+  padding: 1.5px;
+  padding-bottom: 0;
+  border-radius: 22px 22px 0 0;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+.apple-edge-halo-cutout {
+  padding: 3px;
+  padding-bottom: 0;
+  border-radius: 22px 22px 0 0;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+.apple-edge-ignite {
+  animation: appleEdgeIgniteSweep 0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.apple-edge-flare {
+  animation: appleEdgeOriginFlare 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Seamless 200%-width traveling light crests in crisp pearl-white + tint */
+.apple-edge-beam-primary {
+  width: 200%;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.1) 0%,
+    rgba(255, 255, 255, 0.24) 10%,
+    rgba(255, 255, 255, 0.96) 20%,
+    color-mix(in oklab, var(--tint-signal) 82%, white) 25%,
+    rgba(255, 255, 255, 0.26) 34%,
+    rgba(255, 255, 255, 0.08) 44%,
+    rgba(255, 255, 255, 0.1) 50%,
+    rgba(255, 255, 255, 0.24) 60%,
+    rgba(255, 255, 255, 0.96) 70%,
+    color-mix(in oklab, var(--tint-signal) 82%, white) 75%,
+    rgba(255, 255, 255, 0.26) 84%,
+    rgba(255, 255, 255, 0.08) 94%,
+    rgba(255, 255, 255, 0.1) 100%
+  );
+  animation: appleEdgeBeamFlow 3.8s linear infinite;
+  will-change: transform;
+}
+
+.apple-edge-beam-secondary {
+  width: 200%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(220, 236, 255, 0.18) 12%,
+    rgba(255, 255, 255, 0.78) 22%,
+    rgba(220, 236, 255, 0.18) 32%,
+    transparent 44%,
+    transparent 50%,
+    rgba(220, 236, 255, 0.18) 62%,
+    rgba(255, 255, 255, 0.78) 72%,
+    rgba(220, 236, 255, 0.18) 82%,
+    transparent 94%
+  );
+  animation: appleEdgeBeamCounter 6.2s linear infinite;
+  will-change: transform;
+}
+
+.apple-edge-atmosphere {
+  transform-origin: top center;
+  animation: appleEdgeHaloBreath 4.2s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.motion-reduced .apple-edge-beam-primary,
+.motion-reduced .apple-edge-beam-secondary,
+.motion-reduced .apple-edge-atmosphere,
+.motion-reduced .apple-edge-ignite,
+.motion-reduced .apple-edge-flare {
+  animation: none !important;
+  clip-path: none !important;
+}
+
+
+

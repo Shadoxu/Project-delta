@@ -448,7 +448,7 @@ export default function TestsPage(): JSX.Element {
                                                                 </button>
                                                         </div>
 
-                                                        <div class="flex items-end gap-3 flex-wrap justify-between border-b border-white/[0.08]">
+                                                        <div class="flex items-end gap-3 flex-wrap justify-between">
                                                                 <div class="flex items-center gap-1 overflow-x-auto scroll-none -mb-px max-w-full">
                                                                         <For each={types()}>
                                                                                 {(t) => (
@@ -478,7 +478,7 @@ export default function TestsPage(): JSX.Element {
                                                                                         value={sort()}
                                                                                         onChange={(e) => setSort(e.currentTarget.value as SortKey)}
                                                                                         aria-label="Sort tests"
-                                                                                        class="h-8 max-lg:h-9 rounded-[10px] max-lg:rounded-[12px] bg-white/[0.03] max-lg:bg-[oklch(0.142_0_0)] border border-white/[0.08] px-2.5 text-[12px] text-foreground outline-none transition-colors focus:border-white/30 cursor-pointer [&>option]:bg-neutral-900"
+                                                                                        class="h-8 max-lg:h-9 rounded-[12px] bg-white/[0.04] px-2.5 text-[12px] text-foreground outline-none transition-colors focus:bg-white/[0.07] cursor-pointer [&>option]:bg-neutral-900"
                                                                                 >
                                                                                         <For each={SORTS}>
                                                                                                 {([v, l]) => <option value={v}>{l}</option>}
@@ -493,7 +493,7 @@ export default function TestsPage(): JSX.Element {
                                                                 <SearchInput value={query()} onInput={setQuery} placeholder="Search tests or subjects…" class="w-full sm:w-64" />
                                                                 <div class="flex items-center gap-2 max-lg:w-full">
                                                                         <span class="kicker max-lg:hidden">Difficulty</span>
-                                                                        <div class="inline-flex items-center rounded-[10px] max-lg:rounded-full max-lg:w-full max-lg:overflow-x-auto max-lg:scroll-none border border-white/[0.08] bg-white/[0.025] p-0.5">
+                                                                        <div class="inline-flex items-center rounded-full max-lg:w-full max-lg:overflow-x-auto max-lg:scroll-none bg-white/[0.035] p-0.5">
                                                                                 <For each={DIFFS}>
                                                                                         {(d) => (
                                                                                                 <button
@@ -587,7 +587,7 @@ export default function TestsPage(): JSX.Element {
                                                                                         <Show when={testList().length > 1}>
                                                                                                 <div class="flex flex-col gap-1">
                                                                                                         <p class="px-0.5 text-[12px] font-medium text-muted-foreground">More papers</p>
-                                                                                                        <div class="divide-y divide-white/[0.07] border-t border-white/[0.07]">
+                                                                                                        <div class="flex flex-col gap-1">
                                                                                                                 <For each={testList().slice(1)}>
                                                                                                                         {(t) => {
                                                                                                                                 const due = untrack(() => t.deadlineHours)
@@ -655,8 +655,8 @@ export default function TestsPage(): JSX.Element {
                                                                                                         return (
                                                                                                                 <div
                                                                                                                         class={cn(
-                                                                                                                                'group rounded-[22px] p-5 flex flex-col gap-3.5 transition-all duration-150',
-                                                                                                                                featured() ? 'cockpit-hero' : 'cockpit-tile hover:bg-white/[0.045]',
+                                                                                                                                'group rounded-[26px] p-5 lg:p-6 flex flex-col gap-3.5 transition-all duration-200 hover:-translate-y-0.5',
+                                                                                                                                featured() ? 'cockpit-hero' : 'cockpit-tile cockpit-tile-press hover:bg-white/[0.04]',
                                                                                                                                 !app.reduceMotion && 'animate-[fadeUp_0.22s_cubic-bezier(0.16,1,0.3,1)_both]'
                                                                                                                         )}
                                                                                                                         style={app.reduceMotion ? undefined : `animation-delay: ${Math.min(i(), 10) * 22}ms`}
@@ -677,7 +677,7 @@ export default function TestsPage(): JSX.Element {
                                                                                                                         <h3 class="font-heading text-[16px] font-semibold tracking-tight leading-snug line-clamp-2 text-foreground min-h-[2.6em]">
                                                                                                                                 {t.name}
                                                                                                                         </h3>
-                                                                                                                        <div class="mt-auto pt-3 border-t border-white/[0.07] flex items-center gap-2 text-[11.5px] text-muted-foreground tabular flex-wrap">
+                                                                                                                        <div class="mt-auto pt-2 flex items-center gap-2 text-[11.5px] text-muted-foreground tabular flex-wrap">
                                                                                                                                 <span>{t.questionCount} Q</span>
                                                                                                                                 <span aria-hidden="true" class="text-white/20">·</span>
                                                                                                                                 <span>{t.durationMin}m</span>
@@ -702,10 +702,10 @@ export default function TestsPage(): JSX.Element {
                                                                                                                         <button
                                                                                                                                 onClick={() => startAttempt(t)}
                                                                                                                                 class={cn(
-                                                                                                                                        'flex items-center justify-center gap-1.5 rounded-full min-h-[40px] py-2 text-[12.5px] whitespace-nowrap transition-all active:scale-[0.97]',
+                                                                                                                                        'flex items-center justify-center gap-1.5 rounded-full min-h-[42px] py-2 text-[13px] whitespace-nowrap transition-all active:scale-[0.97]',
                                                                                                                                         featured()
                                                                                                                                                 ? 'btn-tint-solid font-semibold'
-                                                                                                                                                : 'bg-white/[0.07] hover:bg-white/[0.13] border border-white/[0.1] text-foreground font-medium',
+                                                                                                                                                : 'bg-white/[0.065] hover:bg-white/[0.12] text-foreground font-medium',
                                                                                                                                 )}
                                                                                                                         >
                                                                                                                                 Start Test <ChevronRight class="size-3.5" />
@@ -722,7 +722,7 @@ export default function TestsPage(): JSX.Element {
                                                                                 <span class="sr-only">Loading the test catalog…</span>
                                                                                 <For each={[0, 1, 2, 3, 4, 5]}>
                                                                                         {() => (
-                                                                                                <div class="rounded-[14px] border border-white/[0.08] bg-white/[0.025] p-5 animate-pulse" aria-hidden="true">
+                                                                                                <div class="rounded-[24px] bg-white/[0.028] p-5 animate-pulse" aria-hidden="true">
                                                                                                         <div class="flex items-center justify-between">
                                                                                                                 <div class="h-3 w-24 rounded-full bg-white/10"></div>
                                                                                                                 <div class="h-3 w-12 rounded-full bg-white/5"></div>

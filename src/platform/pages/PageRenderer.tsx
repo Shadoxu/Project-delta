@@ -114,7 +114,7 @@ export function PageRenderer(props: PageRendererProps): JSX.Element {
                                         const manifest = createMemo(() => manifestFor(placement().type))
                                         return (
                                                 <div
-                                                        class={cn('group relative min-w-0 min-h-0 overflow-hidden rounded-[14px] bg-transparent border border-white/[0.08] p-5 card-edge-hover', spanClassFor(placement()))}
+                                                        class={cn('group relative min-w-0 min-h-0 overflow-hidden rounded-[24px] bg-white/[0.024] hover:bg-white/[0.04] p-5 transition-colors duration-200', spanClassFor(placement()))}
                                                         style={tileStyle(placement(), i())}
                                                 >
                                                         {/* overflow-hidden mirrors the glass-card contract: a widget that

@@ -22,7 +22,7 @@ export default function DeltaChip(props: DeltaChipProps): JSX.Element {
 				<span
 					class={cn(
 						'inline-flex items-center gap-1 text-[11px] font-medium whitespace-nowrap tabular',
-						props.pill && 'rounded-[8px] px-1.5 py-0.5 ring-1 ring-inset ring-white/[0.08]'
+						props.pill && 'rounded-full px-2 py-0.5 bg-white/[0.05]'
 					)}
 					style={`color: ${color()};${props.pill ? ' background: oklch(1 0 0 / 0.035);' : ''}`}
 				>
