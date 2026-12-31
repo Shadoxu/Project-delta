@@ -7,7 +7,7 @@ import { appStore } from '@/state/store'
 import type { NoteItem } from '@/data/content/content-types'
 import { goto, resolve } from '@/lib/navigation'
 import { toast } from '@/lib/toast'
-import { extractWikiLinks } from '@/components/notes/notion-blocks'
+import { extractWikiLinks } from '@/widgets/notes/notion-blocks'
 
 export type NotesViewMode = 'book' | 'ledger' | 'table' | 'board' | 'graph'
 

@@ -345,19 +345,19 @@ export function buildDailyQuests(input: QuestInput): DailyQuest[] {
   const raw: Omit<DailyQuest, 'progressPct' | 'claimed'>[] = [
     {
       id: 'quest-focus',
-      title: 'Deep Focus Sprint',
-      subtitle: 'Complete a timed focus session without distractions',
+      title: 'Focus session',
+      subtitle: 'Complete one timed focus session without distractions',
       current: Math.min(1, input.focusSessionsToday),
       target: 1,
       unit: 'session',
       rewardXp: 60,
       completed: input.focusSessionsToday >= 1,
       route: 'focus',
-      actionLabel: 'Start Focus',
+      actionLabel: 'Start focus',
     },
     {
       id: 'quest-goal',
-      title: 'Daily Energy Target',
+      title: 'Daily study goal',
       subtitle: `Log ${goalTarget}h of focused study across lessons or practice`,
       current: Math.min(goalTarget, hoursRounded),
       target: goalTarget,
@@ -365,23 +365,23 @@ export function buildDailyQuests(input: QuestInput): DailyQuest[] {
       rewardXp: 100,
       completed: input.hoursToday >= goalTarget,
       route: 'learning',
-      actionLabel: 'Study Lessons',
+      actionLabel: 'Study lessons',
     },
     {
       id: 'quest-arena',
-      title: 'Arena Trial',
-      subtitle: 'Complete a timed practice test to sharpen accuracy',
+      title: 'Practice test',
+      subtitle: 'Complete one timed practice test to check accuracy',
       current: Math.min(1, testsToday),
       target: 1,
       unit: 'test',
       rewardXp: 120,
       completed: testsToday >= 1,
       route: 'tests',
-      actionLabel: 'Enter Tests',
+      actionLabel: 'Take test',
     },
     {
       id: 'quest-notes',
-      title: 'Knowledge Archive',
+      title: 'Revision notes',
       subtitle: 'Keep at least 3 active revision notes in your notebook',
       current: Math.min(3, notesCount),
       target: 3,
@@ -389,7 +389,7 @@ export function buildDailyQuests(input: QuestInput): DailyQuest[] {
       rewardXp: 45,
       completed: notesCount >= 3,
       route: 'notes',
-      actionLabel: 'Open Notes',
+      actionLabel: 'Open notes',
     },
   ]
 
@@ -480,10 +480,13 @@ export function pickRecommendedAction(
     .sort((a, b) => b.completionPct - a.completionPct)[0]
 
   if (topSkill && topSkill.nextVideoTitle) {
+    const started = topSkill.completionPct > 0 || topSkill.completedVideos > 0
     return {
-      title: `Continue ${topSkill.name}: ${topSkill.nextVideoTitle}`,
-      subtitle: `${topSkill.nextChapterTitle}, ${topSkill.completionPct}% skill mastery`,
-      ctaLabel: 'Resume Skill Node',
+      title: `${started ? 'Continue' : 'Start'} ${topSkill.name}: ${topSkill.nextVideoTitle}`,
+      subtitle: started
+        ? `${topSkill.nextChapterTitle} · ${topSkill.completionPct}% complete`
+        : `${topSkill.nextChapterTitle} · First lesson`,
+      ctaLabel: started ? 'Resume lesson' : 'Start lesson',
       route: 'learning',
       videoId: topSkill.nextVideoId,
       subjectId: topSkill.subjectId,
@@ -501,9 +504,9 @@ export function pickRecommendedAction(
   }
 
   return {
-    title: 'All daily quests cleared',
-    subtitle: 'Jump into Analytics or take a timed mock test to push your personal best.',
-    ctaLabel: 'Enter Tests',
+    title: 'Today’s goals complete',
+    subtitle: 'Take a timed practice test or review notes to lock in what you learned.',
+    ctaLabel: 'Take test',
     route: 'tests',
   }
 }

@@ -29,11 +29,14 @@ export default function SyllabusPage(): JSX.Element {
         const [openChapter, setOpenChapter] = createSignal<string | null>(null)
 
         createEffect(
-                () => app.subjects,
-                (list) => {
+                () => {
+                        const ids = app.subjects.map((s) => s.id)
+                        return { ids, firstId: ids[0] ?? null }
+                },
+                ({ ids, firstId }) => {
                         const current = untrack(() => subject())
-                        if (list.length > 0 && !list.some((s) => s.id === current)) {
-                                setSubject(list[0]!.id)
+                        if (firstId && !ids.includes(current)) {
+                                setSubject(firstId)
                                 setOpenChapter(null)
                         }
                 },
@@ -234,8 +237,8 @@ export default function SyllabusPage(): JSX.Element {
                                                 <span class="w-6 shrink-0 text-[12px] font-medium tabular-nums text-muted-foreground/70">
                                                         {props.c.number}.
                                                 </span>
-                                                <ProgressRing value={st().pct} size={34} stroke={3} strokeColor={st().pct === 1 ? 'var(--tint-signal)' : activeColor()}>
-                                                        <Show when={st().pct === 1} fallback={<span class="text-[10px] font-medium tabular-nums text-muted-foreground">{Math.round(st().pct * 100)}</span>}>
+                                                <ProgressRing value={st().pct} size={36} stroke={3} strokeColor={st().pct === 1 ? 'var(--tint-signal)' : activeColor()}>
+                                                        <Show when={st().pct === 1} fallback={<span class="text-[11px] font-medium tabular-nums text-muted-foreground">{Math.round(st().pct * 100)}%</span>}>
                                                                 <Check class="size-3.5 text-foreground" />
                                                         </Show>
                                                 </ProgressRing>
@@ -255,6 +258,9 @@ export default function SyllabusPage(): JSX.Element {
                                                                 </p>
                                                         </div>
                                                 </div>
+                                                <span class="grid place-items-center size-7 rounded-[8px] text-muted-foreground/75 shrink-0" aria-hidden="true">
+                                                        <ChevronDown class={cn('size-4 transition-transform duration-150', open() && 'rotate-180')} />
+                                                </span>
                                         </button>
 
                                         <Show when={st().total > 0 && st().done < st().total}>
@@ -268,19 +274,6 @@ export default function SyllabusPage(): JSX.Element {
                                                         <span>Check chapter</span>
                                                 </button>
                                         </Show>
-
-                                        <button
-                                                type="button"
-                                                tabindex={-1}
-                                                aria-hidden="true"
-                                                onClick={() => {
-                                                        playActionTick(app.soundEnabled)
-                                                        setOpenChapter((oc) => (oc === props.c.id ? null : props.c.id))
-                                                }}
-                                                class="grid place-items-center size-7 rounded-[8px] text-muted-foreground/75 hover:text-foreground transition-colors shrink-0"
-                                        >
-                                                <ChevronDown class={cn('size-4 transition-transform duration-150', open() && 'rotate-180')} />
-                                        </button>
                                 </div>
                                 <Show when={open()}>
                                         <div class="bg-white/[0.015] flex flex-col gap-0.5">
@@ -621,7 +614,7 @@ export default function SyllabusPage(): JSX.Element {
                                                 </div>
                                         </Show>
 
-                                        <div class="flex-1 min-h-0 overflow-y-auto scroll-area">
+                                        <div class="flex-1 min-h-0 overflow-y-auto scroll-area pb-4">
                                                 <Show
                                                         when={searching() && visibleChapters().length === 0}
                                                         fallback={

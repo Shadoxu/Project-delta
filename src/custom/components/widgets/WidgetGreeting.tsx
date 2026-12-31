@@ -11,14 +11,14 @@ function greeting() {
 }
 
 export default function WidgetGreeting(): JSX.Element {
-        const firstName = createMemo(() => app.profile.name.trim().split(/\s+/)[0] || 'there')
+        const firstName = createMemo(() => app.profile.name.trim().split(/\s+/)[0] || '')
         const dateLine = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })
 
         return (
                 <div class="flex items-center justify-between h-full px-1">
                         <div class="min-w-0">
                                 <p class="font-heading text-2xl font-semibold tracking-tight text-balance truncate">
-                                        {greeting()}, {firstName()}
+                                        {firstName() ? `${greeting()}, ${firstName()}` : greeting()}
                                 </p>
                                 <p class="text-sm text-muted-foreground mt-1">
                                         {dateLine} · <span class="text-foreground/70">Let's make today count.</span>

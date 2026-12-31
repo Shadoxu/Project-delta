@@ -60,8 +60,8 @@ import { GlassCard } from '@/components/ui'
 import { app, useSubjectProgress, useTotalHours } from '@/state/store.solid'
 import { StudyHeatmap } from '@/components/widgets'
 import StudyScopeHint, { type StudyScopeId } from '@/components/widgets/StudyScopeHint'
-import ExperienceSection from '@/components/experience-section'
-import { AreaChart, LineChart, BarChart, RadialBarChart } from '@/components/charts'
+import ExperienceSection from '@/widgets/hubs/experience-section'
+import { AreaChart, LineChart, BarChart, RadialBarChart } from '@/widgets/charts'
 import {
         periodDelta, weeklyTotals, testComparisons, subjectMomentum, personalBests, dayLabel,
         type Period, type HistorySlice,

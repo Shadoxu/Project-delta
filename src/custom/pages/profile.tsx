@@ -37,8 +37,8 @@ import { GlassCard, Avatar, ProgressRing } from '@/components/ui'
 import { app, useSubjectProgress, useTotalHours } from '@/state/store.solid'
 import { appStore, type UserProfile } from '@/state/store'
 import { buildExperienceLadder, computePlayerLevel } from '@/domain/game-progression'
-import SettingsPanel from '@/features/profile/SettingsPanel'
-import { openCurriculumPicker } from '@/features/curriculum/curriculum-modal.solid'
+import SettingsPanel from '@/widgets/workspace/SettingsPanel'
+import { openCurriculumPicker } from '@/widgets/workspace/curriculum-modal.solid'
 import { cn } from '@/lib/utils'
 import type { IconComponent } from '@/lib/icon-type'
 
@@ -198,7 +198,7 @@ export default function ProfilePage(): JSX.Element {
                         <div class="h-full overflow-y-auto scroll-area lg:overflow-hidden">
                                 <div class="flex flex-col lg:flex-row gap-6 lg:gap-5 lg:h-full pb-2">
                                         {/* LEFT — user profile */}
-                                        <aside class="w-full lg:w-[400px] xl:w-[430px] shrink-0 lg:h-full lg:overflow-y-auto scroll-area flex flex-col gap-4 lg:pr-1.5">
+                                        <aside class="w-full lg:w-[400px] xl:w-[430px] shrink-0 lg:h-full lg:overflow-y-auto scroll-area flex flex-col gap-4 lg:pr-1.5 lg:pb-8">
                                                 {/* Identity + inline editable profile details */}
                                                 <GlassCard data-guide="profile-details" strong class={cn('relative p-5 max-lg:rounded-[24px] max-lg:cockpit-hero shrink-0', ANIM)}>
                                                         {/* Desktop top-right actions (unchanged) */}
@@ -468,14 +468,14 @@ export default function ProfilePage(): JSX.Element {
                                                                         <span
                                                                                 class="rounded-[8px] text-[11px] font-medium px-2 py-0.5 tabular-nums whitespace-nowrap border border-white/[0.09] bg-white/[0.04] text-foreground/90"
                                                                         >
-                                                                                {Math.round(journeyProgress() * 100)}% to {(nextRung() / 1000).toFixed(nextRung() % 1000 ? 1 : 0)}k
+                                                                                {Math.round(journeyProgress() * 100)}% to {nextRung().toLocaleString()} XP
                                                                         </span>
                                                                 </div>
 
                                                                 <div class="flex-1 min-w-[200px]">
                                                                         <div class="flex items-center gap-2 min-w-0">
                                                                                 <Milestone class="size-4 text-primary shrink-0" />
-                                                                                <p class="font-heading text-[14px] font-semibold tracking-tight whitespace-nowrap truncate">Infinite XP Ladder</p>
+                                                                                <p class="font-heading text-[14px] font-semibold tracking-tight whitespace-nowrap truncate">XP milestones</p>
                                                                                 <button onClick={() => { appStore.getState().setDashboardView('experience'); appStore.getState().setTab('home') }} class="ml-auto text-[11.5px] font-medium text-primary hover:underline shrink-0">Hub →</button>
                                                                         </div>
                                                                         <p class="text-[12.5px] text-muted-foreground mt-1.5 leading-relaxed tabular-nums">
@@ -658,7 +658,7 @@ export default function ProfilePage(): JSX.Element {
                                                 ref={(e) => (settingsRef = e)}
                                                 aria-label="Settings"
                                                 class={cn(
-                                                        'flex-1 min-w-0 lg:h-full lg:overflow-y-auto scroll-area flex flex-col gap-4 lg:pl-1.5 rounded-[14px] transition-all duration-300',
+                                                        'flex-1 min-w-0 lg:h-full lg:overflow-y-auto scroll-area flex flex-col gap-4 lg:pl-1.5 lg:pb-8 rounded-[14px] transition-all duration-300',
                                                         ANIM,
                                                         settingsFlash() && 'ring-1 ring-inset ring-white/30 bg-white/[0.03]'
                                                 )}

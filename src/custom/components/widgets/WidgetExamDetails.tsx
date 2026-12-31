@@ -15,7 +15,7 @@ export default function WidgetExamDetails(): JSX.Element {
 		const ts = new Date(countdownDate()).getTime()
 		return Number.isFinite(ts) ? Math.max(0, Math.ceil((ts - Date.now()) / 86_400_000)) : 0
 	})
-	const status = createMemo(() => (ledger().pct >= 0.75 ? 'On track' : ledger().pct >= 0.4 ? 'Building up' : 'Push harder'))
+	const status = createMemo(() => (ledger().hours <= 0 ? 'Not started' : ledger().pct >= 0.75 ? 'On track' : ledger().pct >= 0.4 ? 'Building up' : 'Behind pace'))
 	const rows = createMemo(() => {
 		const d = new Date(countdownDate())
 		const dateText = Number.isFinite(d.getTime())

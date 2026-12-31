@@ -149,10 +149,34 @@ html[data-tint='violet'] {
   html {
     @apply font-sans;
     background-color: var(--background);
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    overscroll-behavior: none;
   }
   body {
     @apply bg-background text-foreground antialiased;
     overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior: none;
+  }
+  button,
+  a,
+  [role='button'],
+  [role='tab'],
+  input,
+  select,
+  textarea,
+  summary {
+    touch-action: manipulation;
+  }
+  button,
+  a,
+  [role='button'],
+  [role='tab'],
+  summary {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
   }
   /* Monochrome selection — inverted, like the accent system */
   ::selection {
@@ -293,11 +317,17 @@ html[data-tint='violet'] {
     box-shadow: none;
     transition: background-color 0.16s cubic-bezier(0.23, 1, 0.32, 1), color 0.16s cubic-bezier(0.23, 1, 0.32, 1), transform 0.14s cubic-bezier(0.23, 1, 0.32, 1);
   }
-  .group:hover .btn-surface-cta {
-    background: oklch(1 0 0 / 0.1);
-    box-shadow: none;
+  @media (hover: hover) and (pointer: fine) {
+    .group:hover .btn-surface-cta {
+      background: oklch(1 0 0 / 0.1);
+      box-shadow: none;
+    }
+    .btn-surface-cta:hover:not(:disabled) {
+      background: var(--tint-signal) !important;
+      color: var(--tint-signal-foreground) !important;
+      box-shadow: none !important;
+    }
   }
-  .btn-surface-cta:hover:not(:disabled),
   .btn-surface-cta:focus-visible {
     background: var(--tint-signal) !important;
     color: var(--tint-signal-foreground) !important;
@@ -354,18 +384,22 @@ html[data-tint='violet'] {
   .card-hover {
     transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease;
   }
-  .card-hover:hover {
-    transform: translateY(-1.5px);
-    background-color: oklch(1 0 0 / 0.045);
-    box-shadow: none;
+  @media (hover: hover) and (pointer: fine) {
+    .card-hover:hover {
+      transform: translateY(-1.5px);
+      background-color: oklch(1 0 0 / 0.045);
+      box-shadow: none;
+    }
   }
   /* Quiet tonal blend on static widget hover — no outline rings */
   .card-edge-hover {
     transition: background-color 0.2s ease;
   }
-  .card-edge-hover:hover {
-    background-color: oklch(1 0 0 / 0.038);
-    box-shadow: none;
+  @media (hover: hover) and (pointer: fine) {
+    .card-edge-hover:hover {
+      background-color: oklch(1 0 0 / 0.038);
+      box-shadow: none;
+    }
   }
 
   /* Scrollbars are permanently hidden across all components, pages, and widgets
@@ -611,14 +645,14 @@ html[data-numeric='sans'] .tabular-nums {
 }
 @media (max-width: 1023px) {
   .delta-toaster[data-position='bottom-right'] {
-    left: 12px;
-    right: 12px;
+    left: max(12px, env(safe-area-inset-left));
+    right: max(12px, env(safe-area-inset-right));
     bottom: calc(5.25rem + env(safe-area-inset-bottom));
     align-items: center;
   }
 }
 .delta-toaster[data-position='top-center'] {
-  top: 16px;
+  top: max(16px, env(safe-area-inset-top));
   left: 50%;
   transform: translateX(-50%);
   align-items: center;
@@ -1176,11 +1210,13 @@ body:has([data-blackhole-flash="true"].onb-bh-flash-fade) .desktop-frame {
     transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.onb-begin-btn:hover:not(:disabled) {
-  background: var(--tint-signal);
-  color: var(--tint-signal-foreground);
-  border-color: var(--tint-signal);
-  box-shadow: 0 0 34px -8px color-mix(in oklab, var(--tint-signal) 52%, transparent);
+@media (hover: hover) and (pointer: fine) {
+  .onb-begin-btn:hover:not(:disabled) {
+    background: var(--tint-signal);
+    color: var(--tint-signal-foreground);
+    border-color: var(--tint-signal);
+    box-shadow: 0 0 34px -8px color-mix(in oklab, var(--tint-signal) 52%, transparent);
+  }
 }
 
 .onb-begin-btn:active:not(:disabled) {
@@ -1740,9 +1776,11 @@ pre {
     scale 260ms var(--ease-out-quart);
 }
 
-[data-media-01-open]:hover {
-  background: rgba(255, 255, 255, 0.14);
-  border-color: rgba(255, 255, 255, 0.24);
+@media (hover: hover) and (pointer: fine) {
+  [data-media-01-open]:hover {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(255, 255, 255, 0.24);
+  }
 }
 
 [data-media-01-open]:active {
@@ -1823,7 +1861,13 @@ pre {
   transform: scale(1.015);
 }
 
-.media-01:not(.is-scrubbing) .timeline:hover .scrubber,
+@media (hover: hover) and (pointer: fine) {
+  .media-01:not(.is-scrubbing) .timeline:hover .scrubber {
+    width: 14px;
+    height: 14px;
+  }
+}
+
 .media-01:not(.is-scrubbing) .timeline:focus-visible .scrubber {
   width: 14px;
   height: 14px;
@@ -1966,7 +2010,7 @@ pre {
 
 .media-01 .shell:fullscreen {
   width: 100vw;
-  height: 100vh;
+  height: 100dvh;
   max-width: none;
   border-radius: 0;
   border: 0;
@@ -1975,7 +2019,7 @@ pre {
 }
 
 .media-01 .shell:fullscreen .stage {
-  height: 100vh;
+  height: 100dvh;
 }
 
 .media-01 .shell:fullscreen .video {
@@ -2121,9 +2165,11 @@ pre {
     border-color 160ms ease;
 }
 
-.media-01 .chapters-btn:hover {
-  background: rgba(34, 34, 38, 0.8);
-  border-color: rgba(255, 255, 255, 0.28);
+@media (hover: hover) and (pointer: fine) {
+  .media-01 .chapters-btn:hover {
+    background: rgba(34, 34, 38, 0.8);
+    border-color: rgba(255, 255, 255, 0.28);
+  }
 }
 
 .media-01 .chapters-btn svg {
@@ -2193,9 +2239,11 @@ pre {
   transition: background 140ms ease, color 140ms ease;
 }
 
-.media-01 .chapter-row:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: #fff;
+@media (hover: hover) and (pointer: fine) {
+  .media-01 .chapter-row:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+  }
 }
 
 .media-01 .chapter-row.is-active {
@@ -2388,8 +2436,10 @@ pre {
   transition: background 180ms ease;
 }
 
-.media-01 .center-toggle:hover::before {
-  background: rgba(54, 54, 54, 0.68);
+@media (hover: hover) and (pointer: fine) {
+  .media-01 .center-toggle:hover::before {
+    background: rgba(54, 54, 54, 0.68);
+  }
 }
 
 .media-01 .center-toggle:active {
@@ -2505,9 +2555,11 @@ pre {
     scale 180ms ease;
 }
 
-.media-01 .close:hover {
-  background: rgba(48, 48, 48, 0.86);
-  border-color: rgba(255, 255, 255, 0.24);
+@media (hover: hover) and (pointer: fine) {
+  .media-01 .close:hover {
+    background: rgba(48, 48, 48, 0.86);
+    border-color: rgba(255, 255, 255, 0.24);
+  }
 }
 
 .media-01 .close:active {
@@ -2619,14 +2671,22 @@ pre {
   background: rgba(255, 255, 255, 0.94);
 }
 
-.media-01 .seek .timeline:hover .track,
+@media (hover: hover) and (pointer: fine) {
+  .media-01 .seek .timeline:hover .track {
+    transform: scaleY(1.5);
+  }
+
+  .media-01 .seek .timeline:hover .chapter:hover,
+  .media-01 .seek .timeline:hover .chapter.is-hovered,
+  .media-01 .seek .timeline:focus-visible .chapter:hover {
+    transform: scaleY(1.34);
+  }
+}
+
 .media-01 .seek .timeline:focus-visible .track {
   transform: scaleY(1.5);
 }
 
-.media-01 .seek .timeline:hover .chapter:hover,
-.media-01 .seek .timeline:hover .chapter.is-hovered,
-.media-01 .seek .timeline:focus-visible .chapter:hover,
 .media-01 .seek .timeline:focus-visible .chapter.is-hovered {
   transform: scaleY(1.34);
 }
@@ -2771,8 +2831,10 @@ pre {
   fill: currentColor;
 }
 
-.media-01 .controls .control:hover {
-  opacity: 1;
+@media (hover: hover) and (pointer: fine) {
+  .media-01 .controls .control:hover {
+    opacity: 1;
+  }
 }
 
 .media-01 .controls .control:active {
@@ -2825,7 +2887,12 @@ pre {
   transition: width 260ms var(--ease-out-quart);
 }
 
-.media-01 .controls .volume:hover,
+@media (hover: hover) and (pointer: fine) {
+  .media-01 .controls .volume:hover {
+    width: var(--volume-open);
+  }
+}
+
 .media-01 .controls .volume:focus-within {
   width: var(--volume-open);
 }
@@ -2891,7 +2958,12 @@ pre {
   background: var(--white);
 }
 
-.media-01 .controls .volume:hover .range,
+@media (hover: hover) and (pointer: fine) {
+  .media-01 .controls .volume:hover .range {
+    opacity: 1;
+  }
+}
+
 .media-01 .controls .volume:focus-within .range {
   opacity: 1;
 }
@@ -2994,7 +3066,13 @@ pre {
   background: rgba(255, 255, 255, 0.14);
 }
 
-.media-01 .controls .speed-menu button:hover,
+@media (hover: hover) and (pointer: fine) {
+  .media-01 .controls .speed-menu button:hover {
+    background: rgba(255, 255, 255, 0.18);
+    color: var(--white);
+  }
+}
+
 .media-01 .controls .speed-menu button.is-active {
   background: rgba(255, 255, 255, 0.18);
   color: var(--white);
@@ -3220,7 +3298,7 @@ pre {
 
   .media-01 .seek .preview {
     left: 50% !important;
-    bottom: clamp(74px, 18vh, 132px);
+    bottom: clamp(74px, 18dvh, 132px);
     width: max-content;
     max-width: min(560px, calc(100vw - 48px));
   }
@@ -3297,7 +3375,7 @@ pre {
 
 .media-01.media-01--inline .shell:fullscreen {
   width: 100vw;
-  height: 100vh;
+  height: 100dvh;
   border-radius: 0;
   border: 0;
 }
@@ -3354,9 +3432,11 @@ pre {
   .cockpit-tile-press {
     transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
   }
-  .cockpit-tile-press:hover {
-    background: oklch(1 0 0 / 0.052);
-    box-shadow: none;
+  @media (hover: hover) and (pointer: fine) {
+    .cockpit-tile-press:hover {
+      background: oklch(1 0 0 / 0.052);
+      box-shadow: none;
+    }
   }
   .cockpit-tile-press:active {
     transform: scale(0.975);
@@ -3567,5 +3647,13 @@ pre {
   clip-path: none !important;
 }
 
-
-
+/* Prevent iOS Safari auto-zoom on focused form controls (< 16px) using
+   capability detection only (no viewport-width guessing). Unlayered so it
+   overrides Tailwind utilities. */
+@media (pointer: coarse) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='hidden']):not([type='color']),
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}

@@ -6,19 +6,6 @@ import { createJSONStorage, persist, type StateStorage } from 'zustand/middlewar
 
 const SPLASH_SEEN_KEY = 'pd:splash-seen'
 
-function shouldPlayBootSplash(): boolean {
-  if (typeof window === 'undefined') return false
-  const params = new URLSearchParams(window.location.search)
-  if (params.has('onboarding')) return true
-  const path = window.location.pathname.replace(/\/+$/, '') || '/'
-  if (path !== '/' && path !== '/home') return false
-  try {
-    return window.sessionStorage.getItem(SPLASH_SEEN_KEY) !== '1'
-  } catch {
-    return true
-  }
-}
-
 function markBootSplashSeen(): void {
   if (typeof window === 'undefined') return
   try {
@@ -556,16 +543,16 @@ export const appStore = createStore<DeltaState>()(
       settingsNonce: 0,
       jumpToSettings: () => set((s) => ({ settingsNonce: s.settingsNonce + 1 })),
 
-      onboardingDone: false,
-      // Runtime-only (not persisted): plays once per session on / or /home,
-      // and never blocks direct loads/refreshes to other routes (use ?onboarding or Replay to trigger again).
-      onboardingActive: shouldPlayBootSplash(),
+      onboardingDone: true,
+      // Runtime-only (not persisted): only opens on explicit ?onboarding query or Replay in Settings.
+      onboardingActive:
+        typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('onboarding'),
       onboardingStep: 0,
       onboardingPersona: 'exam',
       onboardingPace: 'guided',
       onboardingDismissedHints: [],
       onboardingCompletedHints: [],
-      onboardingHintsMuted: false,
+      onboardingHintsMuted: true,
       onboardingXpAwarded: false,
       onboardingBonusAwarded: false,
       guideMapOpen: false,

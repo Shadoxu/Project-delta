@@ -74,8 +74,8 @@
     {
       "type": "aiInsight",
       "package": "delta.widgets.insight",
-      "name": "AI Insights",
-      "description": "Scannable generated insights with trend indicators.",
+      "name": "Study Insights",
+      "description": "Scannable rule-based study tips with trend indicators.",
       "version": "1.0.2",
       "span": "half-2r",
       "mobileMinH": 200,
@@ -250,6 +250,296 @@
       "span": "third-2r",
       "mobileMinH": 150,
       "category": "insight"
+    },
+    {
+      "type": "questHub",
+      "package": "delta.widgets.hubs",
+      "name": "Home Hub",
+      "description": "Hero study stage, today’s plan, quick actions, and live progress widgets.",
+      "version": "1.0.0",
+      "span": "full",
+      "mobileMinH": 360,
+      "category": "hubs"
+    },
+    {
+      "type": "skillTree",
+      "package": "delta.widgets.hubs",
+      "name": "Interactive Skill Tree",
+      "description": "Chapter mastery graph across subjects with prerequisite states.",
+      "version": "1.0.0",
+      "span": "full",
+      "mobileMinH": 320,
+      "category": "hubs"
+    },
+    {
+      "type": "experienceHub",
+      "package": "delta.widgets.hubs",
+      "name": "Experience Hub",
+      "description": "Rank horizon, XP progress ring, endless XP ladder, and XP sources.",
+      "version": "1.0.0",
+      "span": "full",
+      "mobileMinH": 320,
+      "category": "hubs"
+    },
+    {
+      "type": "trophyRoom",
+      "package": "delta.widgets.hubs",
+      "name": "Trophy Room",
+      "description": "Milestone badges and unlocked study achievement showcase.",
+      "version": "1.0.0",
+      "span": "half-2r",
+      "mobileMinH": 240,
+      "category": "hubs"
+    },
+    {
+      "type": "achievementsSection",
+      "package": "delta.widgets.hubs",
+      "name": "Achievements",
+      "description": "Unlocked badges and progress tracker across learning milestones.",
+      "version": "1.0.0",
+      "span": "full",
+      "mobileMinH": 260,
+      "category": "hubs"
+    },
+    {
+      "type": "experienceSection",
+      "package": "delta.widgets.hubs",
+      "name": "Experience Ledger",
+      "description": "XP milestones and recent XP activity log.",
+      "version": "1.0.0",
+      "span": "full",
+      "mobileMinH": 260,
+      "category": "hubs"
+    },
+    {
+      "type": "bentoGrid",
+      "package": "delta.widgets.hubs",
+      "name": "Bento Grid",
+      "description": "Responsive 4-column mosaic container for arranged widget tiles.",
+      "version": "1.0.0",
+      "span": "full",
+      "mobileMinH": 240,
+      "category": "hubs"
+    },
+    {
+      "type": "notesBook",
+      "package": "delta.widgets.notes",
+      "name": "Subject Notebooks (3D Books)",
+      "description": "Interactive cloth-hardcover subject books with ruled pages and block editor.",
+      "version": "1.0.0",
+      "span": "full",
+      "mobileMinH": 360,
+      "category": "notes"
+    },
+    {
+      "type": "notionEditor",
+      "package": "delta.widgets.notes",
+      "name": "Block Editor",
+      "description": "Rich markdown block editor with slash commands, toggles, and wiki-links.",
+      "version": "1.0.0",
+      "span": "half-3r",
+      "mobileMinH": 280,
+      "category": "notes"
+    },
+    {
+      "type": "databaseViews",
+      "package": "delta.widgets.notes",
+      "name": "Notes Database Views",
+      "description": "Sortable table and drag-and-drop kanban board for study notes.",
+      "version": "1.0.0",
+      "span": "full",
+      "mobileMinH": 300,
+      "category": "notes"
+    },
+    {
+      "type": "knowledgeGraph",
+      "package": "delta.widgets.notes",
+      "name": "Knowledge Graph",
+      "description": "Interactive force-directed graph connecting notes, subjects, and tags.",
+      "version": "1.0.0",
+      "span": "half-3r",
+      "mobileMinH": 300,
+      "category": "notes"
+    },
+    {
+      "type": "notesViewBar",
+      "package": "delta.widgets.notes",
+      "name": "Notes View Bar",
+      "description": "Mode switcher across Books, Ledger, Table, Board, and Graph views.",
+      "version": "1.0.0",
+      "span": "half",
+      "mobileMinH": 96,
+      "category": "notes"
+    },
+    {
+      "type": "areaChart",
+      "package": "delta.widgets.charts",
+      "name": "Area Chart",
+      "description": "Monochrome SVG area chart displaying recent study cadence.",
+      "version": "1.0.0",
+      "span": "half-2r",
+      "mobileMinH": 200,
+      "category": "charts"
+    },
+    {
+      "type": "barChart",
+      "package": "delta.widgets.charts",
+      "name": "Bar Chart",
+      "description": "Monochrome SVG bar chart with target reference line and tooltips.",
+      "version": "1.0.0",
+      "span": "half-2r",
+      "mobileMinH": 200,
+      "category": "charts"
+    },
+    {
+      "type": "lineChart",
+      "package": "delta.widgets.charts",
+      "name": "Line Chart",
+      "description": "Smooth monochrome SVG line chart for score and trend series.",
+      "version": "1.0.0",
+      "span": "half-2r",
+      "mobileMinH": 200,
+      "category": "charts"
+    },
+    {
+      "type": "radialBarChart",
+      "package": "delta.widgets.charts",
+      "name": "Radial Bar Chart",
+      "description": "Concentric radial ring chart showing per-subject progress.",
+      "version": "1.0.0",
+      "span": "half-2r",
+      "mobileMinH": 220,
+      "category": "charts"
+    },
+    {
+      "type": "media01Player",
+      "package": "delta.learning",
+      "name": "Video Player",
+      "description": "Chaptered inline video player with frame scrubbing, speed presets, and hotkeys.",
+      "version": "1.1.0",
+      "span": "half-3r",
+      "mobileMinH": 260,
+      "category": "learning"
+    },
+    {
+      "type": "playerStage",
+      "package": "delta.learning",
+      "name": "Player Stage",
+      "description": "Embedded lecture playback stage supporting native video and YouTube embeds.",
+      "version": "1.1.0",
+      "span": "half-3r",
+      "mobileMinH": 260,
+      "category": "learning"
+    },
+    {
+      "type": "lectureDetail",
+      "package": "delta.learning",
+      "name": "Lecture Detail",
+      "description": "Active lecture session with player stage, bookmarks, and quick lecture notes.",
+      "version": "1.1.0",
+      "span": "full",
+      "mobileMinH": 340,
+      "category": "learning"
+    },
+    {
+      "type": "libraryPage",
+      "package": "delta.learning",
+      "name": "Lecture Library",
+      "description": "Course, chapter, and live classroom browser for video lectures.",
+      "version": "1.1.0",
+      "span": "full",
+      "mobileMinH": 320,
+      "category": "learning"
+    },
+    {
+      "type": "focusStudio",
+      "package": "delta.focus",
+      "name": "Focus Studio",
+      "description": "Full deep-work sprint timer, Zen Mode, weekly cadence, and intention checklist.",
+      "version": "1.0.0",
+      "span": "full",
+      "mobileMinH": 360,
+      "category": "focus"
+    },
+    {
+      "type": "sessionHistory",
+      "package": "delta.focus",
+      "name": "Session History",
+      "description": "Chronological log of completed focus sprints and break blocks.",
+      "version": "1.0.0",
+      "span": "half-2r",
+      "mobileMinH": 220,
+      "category": "focus"
+    },
+    {
+      "type": "attemptView",
+      "package": "delta.widgets.tests",
+      "name": "Test Attempt Engine",
+      "description": "Timed question viewer with answer palette, marking, and autosave.",
+      "version": "1.0.0",
+      "span": "full",
+      "mobileMinH": 320,
+      "category": "tests"
+    },
+    {
+      "type": "resultsView",
+      "package": "delta.widgets.tests",
+      "name": "Test Results",
+      "description": "Score ring, accuracy metrics, and personal-baseline comparison.",
+      "version": "1.0.0",
+      "span": "full",
+      "mobileMinH": 280,
+      "category": "tests"
+    },
+    {
+      "type": "analysisView",
+      "package": "delta.widgets.tests",
+      "name": "Test Analysis Review",
+      "description": "Subject breakdown and per-question review with explanations.",
+      "version": "1.0.0",
+      "span": "full",
+      "mobileMinH": 300,
+      "category": "tests"
+    },
+    {
+      "type": "curriculumPicker",
+      "package": "delta.widgets.workspace",
+      "name": "Curriculum Picker",
+      "description": "Exam track and subject selector widget for personalizing the workspace.",
+      "version": "1.0.0",
+      "span": "half",
+      "mobileMinH": 120,
+      "category": "workspace"
+    },
+    {
+      "type": "packagesPanel",
+      "package": "delta.widgets.workspace",
+      "name": "Package Studio Panel",
+      "description": "Widget package manager with enable/disable toggles, updates, and previews.",
+      "version": "1.0.0",
+      "span": "full",
+      "mobileMinH": 320,
+      "category": "workspace"
+    },
+    {
+      "type": "settingsPanel",
+      "package": "delta.widgets.workspace",
+      "name": "Settings Panel",
+      "description": "Workspace preferences, theme controls, backups, and layout editor.",
+      "version": "1.0.0",
+      "span": "full",
+      "mobileMinH": 320,
+      "category": "workspace"
+    },
+    {
+      "type": "settingsRow",
+      "package": "delta.widgets.workspace",
+      "name": "Settings Row",
+      "description": "Standard label, hint, and trailing control row for configuration panels.",
+      "version": "1.0.0",
+      "span": "half",
+      "mobileMinH": 96,
+      "category": "workspace"
     }
   ]
 }

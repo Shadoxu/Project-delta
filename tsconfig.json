@@ -22,8 +22,8 @@
     "paths": {
       "@/lib/*": ["./src/lib/*"],
       "@/components/*": ["./src/custom/components/*"],
+      "@/widgets/*": ["./src/custom/components/widgets/*"],
       "@/pages/*": ["./src/custom/pages/*"],
-      "@/features/*": ["./src/custom/features/*"],
       "@/app/*": ["./src/custom/app/*"],
       "@/*": ["./src/*"]
     },

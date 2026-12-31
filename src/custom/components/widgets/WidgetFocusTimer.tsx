@@ -647,7 +647,7 @@ export default function WidgetFocusTimer(props: WidgetFocusTimerProps): JSX.Elem
 								{/* Quick Pomodoro rhythm presets */}
 								<div
 									class={cn(
-										'flex items-center gap-1.5 flex-wrap',
+										'flex items-center gap-2 flex-wrap',
 										!isHero() && 'hidden @min-[320px]:flex',
 									)}
 									role="group"
@@ -664,8 +664,8 @@ export default function WidgetFocusTimer(props: WidgetFocusTimerProps): JSX.Elem
 													title={preset.name}
 													onClick={() => handlePreset(preset.id)}
 													class={cn(
-														'rounded-[8px] text-[11.5px] font-medium tabular-nums transition-colors whitespace-nowrap shrink-0 disabled:opacity-40 disabled:cursor-not-allowed',
-														isHero() ? 'px-2.5 py-1' : 'px-2 py-0.5 text-[11px]',
+														'rounded-[10px] text-[12px] font-medium tabular-nums transition-colors whitespace-nowrap shrink-0 disabled:opacity-40 disabled:cursor-not-allowed',
+														isHero() ? 'px-3 py-1.5' : 'px-2.5 py-1 text-[11px]',
 														active()
 															? 'bg-white/[0.13] text-foreground'
 															: 'bg-white/[0.04] text-muted-foreground hover:text-foreground hover:bg-white/[0.08]',

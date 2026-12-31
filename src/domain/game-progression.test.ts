@@ -131,7 +131,7 @@ test('buildSkillTree picks next uncompleted video and mastery tier', () => {
     [
       {
         id: 'quest-arena',
-        title: 'Arena Trial',
+        title: 'Practice test',
         subtitle: 'Complete a timed practice test',
         current: 1,
         target: 1,
@@ -141,7 +141,7 @@ test('buildSkillTree picks next uncompleted video and mastery tier', () => {
         completed: true,
         claimed: false,
         route: 'tests',
-        actionLabel: 'Enter Tests',
+        actionLabel: 'Take test',
       },
     ],
     tree,

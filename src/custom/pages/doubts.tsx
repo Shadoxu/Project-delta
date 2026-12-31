@@ -317,8 +317,15 @@ export default function DoubtsPage(props?: { embedded?: boolean }): JSX.Element 
 
                                 {/* Compose modal */}
                                 <Show when={composing()}>
-                                        <div class="fixed inset-0 z-[80] grid place-items-center bg-black/60 backdrop-blur-sm p-4" onClick={() => setComposing(false)} role="presentation">
-                                                <GlassCard strong class="w-full max-w-lg p-5" onClick={(e) => e.stopPropagation()}>
+                                        <div
+                                                class="fixed inset-0 z-[80] grid place-items-center bg-black/60 backdrop-blur-sm p-4"
+                                                onClick={() => setComposing(false)}
+                                                onKeyDown={(e) => {
+                                                        if (e.key === 'Escape') setComposing(false)
+                                                }}
+                                                role="presentation"
+                                        >
+                                                <GlassCard strong role="dialog" aria-modal="true" aria-label="Ask a Doubt" class="w-full max-w-lg p-5" onClick={(e) => e.stopPropagation()}>
                                                         <div class="flex items-center justify-between mb-4">
                                                                 <p class="font-heading text-lg font-semibold tracking-tight">Ask a Doubt</p>
                                                                 <button onClick={() => setComposing(false)} class="grid place-items-center size-8 rounded-[10px] bg-white/[0.06] hover:bg-white/[0.12] transition-colors" aria-label="Close">

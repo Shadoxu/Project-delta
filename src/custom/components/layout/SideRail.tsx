@@ -16,6 +16,7 @@ import { playActionTick } from '@/lib/sound'
 import { clearLecture } from '@/services/learning'
 import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
+import { pageScrollProgress } from '@/state/page-scrolled.solid'
 import {
   BookOpen,
   ClipboardList,
@@ -42,9 +43,9 @@ export const RAIL_ITEMS: { id: TabId; label: string; icon: IconComponent }[] = [
 ]
 
 export const TAB_LABELS: Partial<Record<TabId, string>> = {
-  home: 'Quest Hub',
+  home: 'Home',
   learning: 'Learning',
-  tests: 'Test Arena',
+  tests: 'Practice Tests',
   notes: 'Notes',
   focus: 'Focus Studio',
   analytics: 'Analytics',
@@ -98,7 +99,7 @@ export function DesktopSideRail(): JSX.Element {
     },
     {
       label: 'Take practice test',
-      subtitle: 'Open the timed Test Arena',
+      subtitle: 'Open timed practice tests',
       icon: Target,
       run: () => app.setTab('tests'),
     },
@@ -265,12 +266,22 @@ export function MobileTopBar(): JSX.Element {
     return TAB_LABELS[app.activeTab] ?? 'Project Delta'
   })
 
+  const scrollAlpha = createMemo(() => Math.min(1, Math.max(0, pageScrollProgress.value)))
+
   return (
-    <header class="lg:hidden shrink-0 h-[56px] px-4 bg-transparent flex items-center justify-between gap-2">
+    <header
+      class="lg:hidden relative z-40 shrink-0 min-h-[56px] pt-[env(safe-area-inset-top)] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] flex items-center justify-between gap-2 transition-[border-color] duration-150 border-b"
+      style={{
+        background: `oklch(0.118 0 0 / ${(scrollAlpha() * 0.88).toFixed(3)})`,
+        'backdrop-filter': scrollAlpha() > 0.02 ? `blur(${Math.round(scrollAlpha() * 14)}px)` : 'none',
+        '-webkit-backdrop-filter': scrollAlpha() > 0.02 ? `blur(${Math.round(scrollAlpha() * 14)}px)` : 'none',
+        'border-bottom-color': `oklch(1 0 0 / ${(scrollAlpha() * 0.08).toFixed(3)})`,
+      }}
+    >
       <div class="flex items-center gap-1.5 min-w-0">
         <a
           href={resolve(pathForTab('home'))}
-          aria-label="Project Delta — go to Quest Hub"
+          aria-label="Project Delta — go to Home"
           class="grid place-items-center size-10 -ml-1.5 rounded-full shrink-0 transition-all hover:bg-white/[0.06] active:scale-92 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
         >
           <svg
@@ -359,8 +370,15 @@ export function MobileBottomNav(): JSX.Element {
     return () => ro.disconnect()
   })
 
+  const dockScrim = createMemo(() => Math.min(1, 0.72 + Math.max(0, pageScrollProgress.value) * 0.28))
+
   return (
-    <div class="lg:hidden fixed inset-x-0 bottom-0 z-[70] pointer-events-none px-4 pt-5 pb-[max(0.8rem,env(safe-area-inset-bottom))] bg-gradient-to-t from-[oklch(0.105_0_0_/_0.96)] via-[oklch(0.105_0_0_/_0.52)] to-transparent flex justify-center">
+    <div
+      class="lg:hidden fixed inset-x-0 bottom-0 z-[70] pointer-events-none pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-5 pb-[max(0.8rem,env(safe-area-inset-bottom))] flex justify-center transition-[background] duration-150"
+      style={{
+        background: `linear-gradient(to top, oklch(0.105 0 0 / ${(dockScrim() * 0.96).toFixed(3)}) 0%, oklch(0.105 0 0 / ${(dockScrim() * 0.56).toFixed(3)}) 55%, transparent 100%)`,
+      }}
+    >
       <nav
         ref={(el) => (navRef = el)}
         aria-label="Mobile navigation"

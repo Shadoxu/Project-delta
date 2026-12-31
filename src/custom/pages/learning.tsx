@@ -9,7 +9,7 @@
 // ============================================================================
 import { Show } from 'solid-js'
 import type { JSX } from '@solidjs/web'
-import LibraryView from '@/features/library'
+import LibraryView from '@/widgets/learning/LibraryPage'
 import { GlassCard } from '@/components/ui'
 import { Puzzle } from '@/components/icons'
 import { isEnabled } from '@/services/packages.service.solid'
@@ -29,7 +29,7 @@ export default function LearningPage(): JSX.Element {
                         when={isEnabled('delta.learning')}
                         fallback={
                                 /* Package gate (Settings → Packages) — quiet, labeled, one click away. */
-                                <div class="grid min-h-[60vh] place-items-center p-4 sm:p-5">
+                                <div class="grid min-h-[60dvh] place-items-center p-4 sm:p-5">
                                         <GlassCard class="flex w-full max-w-md flex-col items-center gap-3 p-8 text-center">
                                                 <span class="grid size-12 place-items-center rounded-2xl bg-white/[0.05] text-muted-foreground ring-1 ring-white/[0.07]">
                                                         <Puzzle class="size-6" aria-hidden="true" />

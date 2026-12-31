@@ -26,6 +26,37 @@ import WidgetActiveDays from './WidgetActiveDays'
 import WidgetExamDetails from './WidgetExamDetails'
 import WidgetAccuracyTrend from './WidgetAccuracyTrend'
 import WidgetHtml from './WidgetHtml'
+import QuestHub from '@/widgets/hubs/QuestHub'
+import SkillTree from '@/widgets/hubs/SkillTree'
+import ExperienceHub from '@/widgets/hubs/ExperienceHub'
+import TrophyRoom from '@/widgets/hubs/TrophyRoom'
+import AchievementsSection from '@/widgets/hubs/achievements-section'
+import ExperienceSection from '@/widgets/hubs/experience-section'
+import FocusStudioPage from '@/widgets/focus/FocusPage'
+import LibraryPage from '@/widgets/learning/LibraryPage'
+import PackagesPanel from '@/widgets/workspace/PackagesPanel'
+import SettingsPanel from '@/widgets/workspace/SettingsPanel'
+import {
+        BentoGridWidget,
+        NotesBookWidget,
+        NotionEditorWidget,
+        DatabaseViewsWidget,
+        KnowledgeGraphWidget,
+        NotesViewBarWidget,
+        AreaChartWidget,
+        BarChartWidget,
+        LineChartWidget,
+        RadialBarChartWidget,
+        Media01PlayerWidget,
+        PlayerStageWidget,
+        LectureDetailWidget,
+        SessionHistoryWidget,
+        AttemptViewWidget,
+        ResultsViewWidget,
+        AnalysisViewWidget,
+        CurriculumPickerWidget,
+        SettingsRowWidget,
+} from './component-adapters'
 
 export interface WidgetDef {
         title: string
@@ -54,7 +85,7 @@ export const WIDGET_REGISTRY: Record<string, WidgetDef> = {
         kpiRow: { title: 'KPI Band — period deltas', component: WidgetKpiRow },
         heroChart: { title: 'Hero Chart — study time', component: WidgetHeroChart },
         radialGauge: { title: 'Monthly Goal Gauge', component: WidgetRadialGauge },
-        aiInsight: { title: 'AI Insights', component: WidgetAiInsight },
+        aiInsight: { title: 'Study Insights', component: WidgetAiInsight },
         usageBars: { title: 'Goal Usage — 30 days', component: WidgetUsageBars },
         activeDays: { title: 'Active Days Waveform', component: WidgetActiveDays },
         examDetails: { title: 'Exam Day Details', component: WidgetExamDetails },
@@ -67,4 +98,34 @@ export const WIDGET_REGISTRY: Record<string, WidgetDef> = {
         quoteCard: { title: 'Quote Card — template', component: WidgetHtml },
         examCountdown: { title: 'Exam Countdown — template', component: WidgetHtml },
         studyTip: { title: 'Study Tip — template', component: WidgetHtml },
+        // Unified app widget components (every component outside shell & pages)
+        questHub: { title: 'Quest Hub', component: QuestHub },
+        skillTree: { title: 'Interactive Skill Tree', component: SkillTree },
+        experienceHub: { title: 'Experience Hub', component: ExperienceHub },
+        trophyRoom: { title: 'Trophy Room', component: TrophyRoom },
+        achievementsSection: { title: 'Achievements', component: AchievementsSection },
+        experienceSection: { title: 'Experience Ledger', component: ExperienceSection },
+        bentoGrid: { title: 'Bento Grid', component: BentoGridWidget },
+        notesBook: { title: 'Subject Notebooks (3D Books)', component: NotesBookWidget },
+        notionEditor: { title: 'Block Editor', component: NotionEditorWidget },
+        databaseViews: { title: 'Notes Database Views', component: DatabaseViewsWidget },
+        knowledgeGraph: { title: 'Knowledge Graph', component: KnowledgeGraphWidget },
+        notesViewBar: { title: 'Notes View Bar', component: NotesViewBarWidget },
+        areaChart: { title: 'Area Chart', component: AreaChartWidget },
+        barChart: { title: 'Bar Chart', component: BarChartWidget },
+        lineChart: { title: 'Line Chart', component: LineChartWidget },
+        radialBarChart: { title: 'Radial Bar Chart', component: RadialBarChartWidget },
+        media01Player: { title: 'Video Player', component: Media01PlayerWidget },
+        playerStage: { title: 'Player Stage', component: PlayerStageWidget },
+        lectureDetail: { title: 'Lecture Detail', component: LectureDetailWidget },
+        libraryPage: { title: 'Lecture Library', component: LibraryPage },
+        focusStudio: { title: 'Focus Studio', component: FocusStudioPage },
+        sessionHistory: { title: 'Session History', component: SessionHistoryWidget },
+        attemptView: { title: 'Test Attempt Engine', component: AttemptViewWidget },
+        resultsView: { title: 'Test Results', component: ResultsViewWidget },
+        analysisView: { title: 'Test Analysis Review', component: AnalysisViewWidget },
+        curriculumPicker: { title: 'Curriculum Picker', component: CurriculumPickerWidget },
+        packagesPanel: { title: 'Package Studio Panel', component: PackagesPanel },
+        settingsPanel: { title: 'Settings Panel', component: SettingsPanel },
+        settingsRow: { title: 'Settings Row', component: SettingsRowWidget },
 }

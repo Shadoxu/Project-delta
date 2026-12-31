@@ -1,5 +1,5 @@
 import { render } from "@solidjs/web";
-import { Errored, createSignal, createMemo } from "solid-js";
+import { Errored, createSignal, createMemo, untrack } from "solid-js";
 import { createRouter, defineRoutes } from "@solidjs/router";
 
 // 1. Reactive Registries
@@ -36,7 +36,7 @@ const DynamicPage = (props: { componentName: string }): any => {
 const Shell = () => {
   // Build route definitions from the manifest routes signal
   const routeDefs = defineRoutes(
-    routes().map((r: any) => ({
+    untrack(() => routes()).map((r: any) => ({
       path: r.path,
       component: () => <DynamicPage componentName={r.component} />,
     }))
@@ -45,7 +45,7 @@ const Shell = () => {
   return (
     <Errored
       fallback={(error, reset) => (
-        <div class="min-h-screen grid place-items-center p-6 bg-background text-foreground">
+        <div class="min-h-dvh grid place-items-center p-6 bg-background text-foreground">
           <div class="max-w-lg w-full rounded-[14px] border border-white/[0.08] bg-white/[0.04] p-6">
             <p class="text-sm font-semibold mb-2">Something went wrong loading this view</p>
             <p class="text-xs text-muted-foreground mb-4 break-words">{String(error())}</p>
@@ -71,7 +71,7 @@ const Shell = () => {
     >
       <Router>
         {(rp: any) => {
-          const Layout = registry()["Layout"];
+          const Layout = untrack(() => registry()["Layout"]);
           return Layout ? Layout({ children: rp.children }) : rp.children;
         }}
       </Router>

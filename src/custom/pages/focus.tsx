@@ -4,7 +4,7 @@
 // lean — same shell pattern as the other rebuilt routes.
 // ============================================================================
 import type { JSX } from '@solidjs/web'
-import FocusStudio from '@/features/focus'
+import FocusStudio from '@/widgets/focus'
 
 export default function FocusPage(): JSX.Element {
 	return (

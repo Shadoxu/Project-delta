@@ -106,7 +106,7 @@ export default function StudyHeatmap(props: StudyHeatmapProps): JSX.Element {
                                                 </Show>
                                                 <For each={SUN_ROW_LABELS}>
                                                         {(lbl) => (
-                                                                <span class="h-[16px] sm:h-[19px] xl:h-[22px] flex items-center text-[10px] text-muted-foreground/65 leading-none">
+                                                                <span class="h-[16px] sm:h-[19px] xl:h-[22px] flex items-center text-[11px] text-muted-foreground/75 leading-none">
                                                                         {lbl}
                                                                 </span>
                                                         )}
@@ -120,7 +120,7 @@ export default function StudyHeatmap(props: StudyHeatmapProps): JSX.Element {
                                                         {(w, wi) => (
                                                                 <div class={cn('flex flex-col', gapCls())}>
                                                                         <Show when={showMonths()}>
-                                                                                <span class="h-[14px] text-[10px] text-muted-foreground/70 leading-none whitespace-nowrap overflow-visible select-none">
+                                                                                <span class="h-[14px] text-[11px] text-muted-foreground/75 leading-none whitespace-nowrap overflow-visible select-none">
                                                                                         {monthLabels()[wi()] ?? ''}
                                                                                 </span>
                                                                         </Show>

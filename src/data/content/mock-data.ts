@@ -128,13 +128,11 @@ SUBJECTS.forEach((subject) => {
 const TEST_TYPES: TestItem['type'][] = [
   'Full Mock', 'Advanced Mock', 'Chapter Test', 'Full Syllabus', 'Previous Year',
 ]
-const SUBJECT_NAMES = ['Physics', 'Chemistry', 'Maths', 'Biology', 'Computer Science', 'Full Syllabus']
+const SUBJECT_NAMES = ['Physics', 'Chemistry', 'Maths', 'Biology', 'Full Syllabus']
 export const tests: TestItem[] = Array.from({ length: 54 }, (_, i) => {
   const type = TEST_TYPES[i % TEST_TYPES.length]!
   const subject = type === 'Full Syllabus' ? 'Full Syllabus' : pick(SUBJECT_NAMES)
-  const deadlineRoll = rand()
-  const deadlineHours =
-    deadlineRoll < 0.18 ? between(2, 23) : deadlineRoll < 0.4 ? between(24, 70) : null
+  const deadlineHours = null
   return {
     id: `test-${i + 1}`,
     name:

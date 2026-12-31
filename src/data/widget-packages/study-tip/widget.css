@@ -32,8 +32,10 @@
 	transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.st-root:hover .st__glyph {
-	transform: rotate(90deg);
+@media (hover: hover) and (pointer: fine) {
+	.st-root:hover .st__glyph {
+		transform: rotate(90deg);
+	}
 }
 
 .st__counter {

@@ -8,8 +8,8 @@ import {defineConfig, minify} from 'vite';
 export const ALIASES = {
   '@/lib': fileURLToPath(new URL('./src/lib', import.meta.url)),
   '@/components': fileURLToPath(new URL('./src/custom/components', import.meta.url)),
+  '@/widgets': fileURLToPath(new URL('./src/custom/components/widgets', import.meta.url)),
   '@/pages': fileURLToPath(new URL('./src/custom/pages', import.meta.url)),
-  '@/features': fileURLToPath(new URL('./src/custom/features', import.meta.url)),
   '@/app': fileURLToPath(new URL('./src/custom/app', import.meta.url)),
   '@': fileURLToPath(new URL('./src', import.meta.url)),
 } as const;

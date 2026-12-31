@@ -36,6 +36,9 @@ export default function SearchInput(props: SearchInputProps): JSX.Element {
 				onInput={(e) => props.onInput?.(e.currentTarget.value)}
 				placeholder={props.placeholder ?? 'Search…'}
 				aria-label={props.placeholder ?? 'Search…'}
+				enterkeyhint="search"
+				autocapitalize="none"
+				autocorrect="off"
 				onKeyDown={onKeydown}
 				class="w-full h-9 max-lg:h-11 rounded-full bg-white/[0.04] pl-9 max-lg:pl-10 pr-8 max-lg:pr-10 text-[13px] max-lg:text-[14px] text-foreground placeholder:text-muted-foreground/60 outline-none transition-colors duration-150 focus:bg-white/[0.075]"
 			/>

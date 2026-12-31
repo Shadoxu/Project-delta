@@ -38,7 +38,7 @@ export default function App(): JSX.Element {
   return (
     <Errored
       fallback={(error, reset): JSX.Element => (
-        <div class="min-h-screen grid place-items-center p-8 bg-background text-foreground">
+        <div class="min-h-dvh grid place-items-center p-8 bg-background text-foreground">
           <div class="max-w-xl glass rounded-2xl elev-2 p-6">
             <p class="text-sm font-semibold mb-2">A render error was isolated</p>
             <pre class="text-xs whitespace-pre-wrap text-muted-foreground">{String(error())}</pre>

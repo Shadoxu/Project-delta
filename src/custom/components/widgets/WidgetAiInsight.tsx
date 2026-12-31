@@ -6,7 +6,7 @@ import type { HistorySlice } from '@/domain/self-stats'
 import { periodDelta, subjectMomentum, personalBests } from '@/domain/self-stats'
 import { cn } from '@/lib/utils'
 import { pctDelta, dayShort, GOOD, BAD } from './shared'
-import { Sparkles } from '@/components/icons'
+import { TrendingUp } from '@/components/icons'
 
 export default function WidgetAiInsight(): JSX.Element {
         // AI INSIGHTS — heuristic, honest insights composed from the same stats the
@@ -42,18 +42,19 @@ export default function WidgetAiInsight(): JSX.Element {
                         <div class="flex items-center justify-between pb-2.5">
                                 <span class="flex items-center gap-2 text-[12.5px] font-medium text-muted-foreground">
                                         <span class="grid size-6 place-items-center rounded-[8px] btn-tint-soft">
-                                                <Sparkles class="size-3" aria-hidden="true" />
+                                                <TrendingUp class="size-3" aria-hidden="true" />
                                         </span>
-                                        AI Insights
+                                        Study Insights
                                 </span>
-                                <button
-                                        onClick={() => setI(i() + 1)}
-                                        disabled={insightIds().length === 0}
-                                        title={insightIds().length === 0 ? 'No data yet' : 'Next insight'}
-                                        class="flex items-center gap-1.5 rounded-[10px] btn-surface-cta px-2.5 py-1 text-[12px] font-medium disabled:opacity-40"
-                                >
-                                        <Sparkles class="size-3" aria-hidden="true" /> Ask AI
-                                </button>
+                                <Show when={insightIds().length > 1}>
+                                        <button
+                                                onClick={() => setI(i() + 1)}
+                                                title="Next insight"
+                                                class="flex items-center gap-1.5 rounded-[10px] btn-surface-cta px-2.5 py-1 text-[12px] font-medium"
+                                        >
+                                                Next insight
+                                        </button>
+                                </Show>
                         </div>
                         <div class="flex-1 min-h-0 flex flex-col justify-center gap-3.5 py-2">
                                 <Show

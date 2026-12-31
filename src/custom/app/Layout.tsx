@@ -22,7 +22,7 @@
 //     pageScrolled (>48px — sticky chrome subscribes) and drives ScrollToTop
 //     (>420px). One listener, one truth, every header bends together.
 // ============================================================================
-import { Errored, Show, createEffect, createMemo, createSignal, onSettled } from 'solid-js'
+import { Errored, Show, createEffect, createMemo, createSignal, onSettled, untrack } from 'solid-js'
 import { useLocation, useNavigate } from '@solidjs/router'
 import type { JSX } from '@solidjs/web'
 import { Toaster, toast } from '@/lib/toast'
@@ -57,7 +57,7 @@ import ShortcutsOverlay from '@/components/layout/ShortcutsOverlay'
 import VideoLayer from '@/components/layout/VideoLayer'
 import ScrollToTop from '@/components/layout/ScrollToTop'
 import CommandPalette from '@/components/layout/CommandPalette'
-import CurriculumPickerModal from '@/features/curriculum/CurriculumPickerModal'
+import CurriculumPickerModal from '@/widgets/workspace/CurriculumPickerModal'
 import { palette, closePalette, togglePalette } from '@/state/palette-state.solid'
 import { bootRuntime } from '@/platform/runtime'
 import { Key } from '@/lib/solid/key'
@@ -346,16 +346,38 @@ export default function Layout(props: { children?: JSX.Element }): JSX.Element {
     () => ({ route: location.pathname, el: mainRef() }),
     ({ el }) => {
       scrollTarget = null
+      const activePanes = new Set<HTMLElement>()
       setShowTop(false)
       setPageScrolled(false)
       setPageScrollProgress(0)
       if (!el) return
+
+      const isMajorPane = (node: HTMLElement): boolean => {
+        if (node === el) return true
+        if (node.closest('[role="dialog"], [role="menu"], [role="listbox"], [data-scroll-isolated]')) return false
+        const minH = Math.min(240, el.clientHeight * 0.35)
+        return node.clientHeight >= minH && node.scrollHeight > node.clientHeight + 24
+      }
+
+      const publishScroll = () => {
+        let maxTop = el.scrollTop
+        for (const pane of activePanes) {
+          if (!pane.isConnected) {
+            activePanes.delete(pane)
+            continue
+          }
+          if (pane.scrollTop > maxTop) maxTop = pane.scrollTop
+        }
+        setPageScrolled(maxTop > 12)
+        setPageScrollProgress((maxTop - 8) / 140)
+      }
+
       const onScroll = (e: Event) => {
         const t = e.target
         if (!(t instanceof HTMLElement)) return
-        if (t === el) {
-          setPageScrolled(t.scrollTop > 12)
-          setPageScrollProgress((t.scrollTop - 8) / 140)
+        if (isMajorPane(t)) {
+          if (t !== el) activePanes.add(t)
+          publishScroll()
         }
         if (t.scrollTop > 420) {
           scrollTarget = t
@@ -570,27 +592,27 @@ export default function Layout(props: { children?: JSX.Element }): JSX.Element {
               <DesktopSideRail />
               <div
                 ref={(el) => (swipeContainerRef = el)}
-                class="flex-1 min-w-0 min-h-0 flex flex-col"
+                class="flex-1 min-w-0 min-h-0 flex flex-col touch-pan-y lg:touch-auto"
               >
                 {/* Keyed by pathname: each navigation remounts the page fresh
                     (scroll resets, enter animation replays). */}
                 <Key value={location.pathname}>
                   {() => {
-                    const activeTab = tabFromPath(location.pathname) ?? 'home'
+                    const activeTab = tabFromPath(untrack(() => location.pathname)) ?? 'home'
                     const mainPadClass =
                       activeTab === 'home'
                         ? ''
                         : FULL_BLEED.includes(activeTab)
                           ? 'lg:pt-[64px]'
-                          : 'px-4 sm:px-8 lg:pl-6 lg:pr-12 pt-4 lg:pt-[76px] pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-12'
+                          : 'pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:pl-[max(2rem,env(safe-area-inset-left))] sm:pr-[max(2rem,env(safe-area-inset-right))] lg:pl-6 lg:pr-12 pt-4 lg:pt-[76px] pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-12'
                     return (
                     <main
                       ref={(el) => setMainRef(el)}
                       id="main"
                       tabindex="-1"
                       class={
-                        'flex-1 min-h-0 overflow-y-auto overflow-x-hidden scroll-thin scroll-smooth outline-none ' +
-                        mainAnimClass() +
+                        'flex-1 min-h-0 overflow-y-auto overflow-x-hidden scroll-thin overscroll-contain scroll-smooth outline-none ' +
+                        untrack(() => mainAnimClass()) +
                         ' ' +
                         mainPadClass
                       }

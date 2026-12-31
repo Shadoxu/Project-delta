@@ -10,7 +10,7 @@ import { mediaQuery } from '@/state/media.solid'
 import { cn } from '@/lib/utils'
 import {
         Bell, BellOff, Award, Target, ClipboardCheck, Timer, Play, Radio,
-        MessagesSquare, Sun, Sparkles, CheckCheck, Trash2, X, ChevronDown, SlidersHorizontal,
+        MessagesSquare, Sun, CircleAlert, CheckCheck, Trash2, X, ChevronDown, SlidersHorizontal,
 } from '@/components/icons'
 import type { LucideIconProps } from '@/components/icons'
 import type { Component } from 'solid-js'
@@ -33,7 +33,7 @@ const KIND_META: Record<NotificationKind, { icon: IconComponent; label: string }
         live: { icon: Radio, label: 'Live' },
         doubt: { icon: MessagesSquare, label: 'Doubt' },
         day: { icon: Sun, label: 'New day' },
-        system: { icon: Sparkles, label: 'System' },
+        system: { icon: CircleAlert, label: 'System' },
 }
 
 function timeAgo(at: number): string {
@@ -335,7 +335,7 @@ export default function NotificationBell(props: { placement?: 'top' | 'rail'; co
                                                         </div>
                                                 }
                                         >
-                                                <div class="max-h-[min(420px,50vh)] overflow-y-auto scroll-thin overscroll-contain">
+                                                <div class="max-h-[min(420px,50dvh)] overflow-y-auto scroll-thin overscroll-contain">
                                                         <For each={groups()}>
                                                                 {(g) => (
                                                                         <div>

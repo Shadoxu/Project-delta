@@ -20,7 +20,7 @@ import { app } from '@/state/store.solid'
 import { WIDGET_REGISTRY } from '@/components/widgets/registry'
 import WidgetContent from '@/components/widgets/WidgetContent'
 import LayoutPresetStrip from '@/components/widgets/LayoutPresetStrip'
-import BentoGrid, { BENTO_SPANS } from '@/components/bento'
+import BentoGrid, { BENTO_SPANS } from '@/widgets/hubs/bento'
 import { GlassCard, EmptyState, Segmented, Toggle } from '@/components/ui'
 import { pageScrolled } from '@/state/page-scrolled.solid'
 import { cn } from '@/lib/utils'
@@ -327,7 +327,7 @@ export default function PlaygroundPage(): JSX.Element {
                                                                                 {widgetPackages().filter((p) => p.enabled).length}/{widgetPackages().length} on
                                                                         </span>
                                                                 </div>
-                                                                <div class="flex flex-col gap-2 max-h-[62vh] overflow-y-auto scroll-thin pr-0.5">
+                                                                <div class="flex flex-col gap-2 max-h-[62dvh] overflow-y-auto scroll-thin overscroll-contain pr-0.5">
                                                                         <For each={widgetPackages()}>
                                                                                 {(pkg) => {
                                                                                         const list = () => widgetsIn()[pkg.manifest.id] ?? []
@@ -486,7 +486,7 @@ export default function PlaygroundPage(): JSX.Element {
                                                         <p class="text-sm font-medium">Add a widget</p>
                                                         <button onClick={closePicker} class="text-muted-foreground hover:text-foreground" aria-label="Close"><X class="size-4" aria-hidden="true" /></button>
                                                 </div>
-                                                <div class="grid grid-cols-1 min-[380px]:grid-cols-2 gap-2 max-h-[50vh] overflow-y-auto scroll-thin">
+                                                <div class="grid grid-cols-1 min-[380px]:grid-cols-2 gap-2 max-h-[50dvh] overflow-y-auto scroll-thin overscroll-contain">
                                                         <For each={Object.entries(WIDGET_REGISTRY)}>
                                                                 {([type, def]) => (
                                                                         <button

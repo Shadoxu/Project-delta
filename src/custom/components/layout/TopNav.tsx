@@ -51,9 +51,9 @@ const MORE_ITEMS: { id: TabId; label: string; subtitle: string; shortcut?: strin
 ]
 
 const TAB_META: Partial<Record<TabId, { label: string; icon: IconComponent }>> = {
-  home: { label: 'Quest Hub', icon: House },
+  home: { label: 'Home', icon: House },
   learning: { label: 'Learning', icon: GraduationCap },
-  tests: { label: 'Test Arena', icon: ClipboardList },
+  tests: { label: 'Practice Tests', icon: ClipboardList },
   notes: { label: 'Notes', icon: NotebookPen },
   focus: { label: 'Focus Studio', icon: Timer },
   analytics: { label: 'Analytics', icon: ChartLine },

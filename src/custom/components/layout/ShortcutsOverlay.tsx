@@ -64,7 +64,7 @@ export default function ShortcutsOverlay(): JSX.Element {
                                                 </button>
                                         </div>
 
-                                        <div class="p-5 space-y-5 max-h-[60vh] overflow-y-auto scroll-thin">
+                                        <div class="p-5 space-y-5 max-h-[60dvh] overflow-y-auto scroll-thin overscroll-contain">
                                                 <For each={GROUPS}>
                                                         {(g) => (
                                                                 <div>

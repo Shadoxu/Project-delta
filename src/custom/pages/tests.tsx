@@ -45,10 +45,10 @@ import { queryQuestionsFromDb } from '@/db/sqlite'
 import type { HistoryRow } from '@/state/store'
 import { cn } from '@/lib/utils'
 import { getMarkingSchemeForExam } from '@/data/content/curriculum'
-import type { ResultData, View } from '@/features/tests/types'
-import AttemptView from '@/features/tests/AttemptView'
-import ResultsView from '@/features/tests/ResultsView'
-import AnalysisView from '@/features/tests/AnalysisView'
+import type { ResultData, View } from '@/widgets/tests/types'
+import AttemptView from '@/widgets/tests/AttemptView'
+import ResultsView from '@/widgets/tests/ResultsView'
+import AnalysisView from '@/widgets/tests/AnalysisView'
 
 export default function TestsPage(): JSX.Element {
         const [view, setView] = createSignal<View>('available')
@@ -103,11 +103,11 @@ export default function TestsPage(): JSX.Element {
         const [query, setQuery] = createSignal('')
         const [diff, setDiff] = createSignal<string>('All')
         const DIFFS = ['All', 'Easy', 'Moderate', 'Hard']
-        const [sort, setSort] = createSignal<SortKey>('deadline')
+        const [sort, setSort] = createSignal<SortKey>('name')
         const SORTS: Array<[SortKey, string]> = [
-                ['deadline', 'Deadline first'],
                 ['name', 'Name A–Z'],
                 ['questions', 'Most questions'],
+                ['deadline', 'Due soon'],
         ]
 
         // Restore saved filters (guarded — corrupt/absent values fall back to defaults)
@@ -799,7 +799,7 @@ export default function TestsPage(): JSX.Element {
                                                                                                 <span class="col-span-2">Trend</span>
                                                                                                 <span class="col-span-1"></span>
                                                                                         </div>
-                                                                                        <div class="flex-1 overflow-y-auto scroll-area">
+                                                                                        <div class="flex-1 overflow-y-auto scroll-area pb-4">
                                                                                                 <For each={app.history}>
                                                                                                         {(h) => {
                                                                                                                 const hpct = () => (h.total > 0 ? (h.score / h.total) * 100 : 0)

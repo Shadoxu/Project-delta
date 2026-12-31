@@ -19,11 +19,11 @@ import {
   PackagePlus,
 } from '@/components/icons'
 import { GlassCard } from '@/components/ui'
-import QuestHub from '@/components/dashboard/QuestHub'
-import ExperienceHub from '@/components/dashboard/ExperienceHub'
+import QuestHub from '@/widgets/hubs/QuestHub'
+import ExperienceHub from '@/widgets/hubs/ExperienceHub'
 import LayoutPresetStrip from '@/components/widgets/LayoutPresetStrip'
 import AnalyticsPage from '@/pages/analytics'
-import FocusStudio from '@/features/focus'
+import FocusStudio from '@/widgets/focus'
 import { PageRenderer } from '@/platform/pages/PageRenderer'
 import { dashboardPage, effectiveBoard } from '@/platform/pages/page-engine'
 import {
@@ -222,7 +222,7 @@ export default function Home(): JSX.Element {
         <Show
           when={cold()}
           fallback={
-            <div class="min-w-0 px-4 sm:px-8 lg:pl-6 lg:pr-12 pt-px pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:pb-12 flex flex-col gap-4">
+            <div class="min-w-0 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:pl-[max(2rem,env(safe-area-inset-left))] sm:pr-[max(2rem,env(safe-area-inset-right))] lg:pl-6 lg:pr-12 pt-px pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:pb-12 flex flex-col gap-4">
               {/* Unified Merged Home Flow: Quest Hub · Focus Studio · Analytics · Telemetry · Experience */}
               <div class="flex flex-col gap-10 lg:gap-14 max-w-[1380px] mx-auto w-full">
                 {/* 1. Quest Hub */}
@@ -460,7 +460,7 @@ export default function Home(): JSX.Element {
             </div>
           }
         >
-          <div class="px-4 sm:px-6 pt-5 pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-6">
+          <div class="pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:pl-[max(1.5rem,env(safe-area-inset-left))] sm:pr-[max(1.5rem,env(safe-area-inset-right))] pt-5 pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-6">
             <div
               class="grid w-full min-w-0 grid-flow-row-dense grid-cols-1 gap-4 sm:auto-rows-[120px] sm:grid-cols-2 lg:grid-cols-4"
               role="status"

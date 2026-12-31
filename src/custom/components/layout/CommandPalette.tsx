@@ -288,7 +288,7 @@ export default function CommandPalette(): JSX.Element {
                                 tabindex="-1"
                         >
                                 <div
-                                        class="absolute left-1/2 top-[4vh] sm:top-[9vh] -translate-x-1/2 w-[min(660px,93vw)] glass-strong rounded-[14px] elev-3 overflow-hidden animate-[fadeUp_0.18s_ease]"
+                                        class="absolute left-1/2 top-[max(4dvh,env(safe-area-inset-top))] sm:top-[9dvh] -translate-x-1/2 w-[min(660px,93vw)] glass-strong rounded-[14px] elev-3 overflow-hidden animate-[fadeUp_0.18s_ease]"
                                         onClick={(e) => e.stopPropagation()}
                                         onKeyDown={onKeydown}
                                 >
@@ -307,6 +307,9 @@ export default function CommandPalette(): JSX.Element {
                                                         aria-controls="palette-results"
                                                         aria-activedescendant={items()[activeIdx()] ? `palette-opt-${items()[activeIdx()]!.id}` : undefined}
                                                         autocomplete="off"
+                                                        autocapitalize="none"
+                                                        autocorrect="off"
+                                                        enterkeyhint="search"
                                                         spellcheck="false"
                                                 />
                                                 <kbd class="hidden sm:block rounded-[7px] bg-white/[0.08] border border-white/[0.1] px-1.5 py-0.5 text-[12px] font-medium text-muted-foreground">
@@ -315,7 +318,7 @@ export default function CommandPalette(): JSX.Element {
                                         </div>
 
                                         {/* Results */}
-                                        <div id="palette-results" class="max-h-[54vh] overflow-y-auto scroll-thin p-2" role="listbox" aria-label="Results">
+                                        <div id="palette-results" class="max-h-[54dvh] overflow-y-auto scroll-thin overscroll-contain p-2" role="listbox" aria-label="Results">
                                                 {items().length === 0 ? (
                                                         <div class="px-4 py-10 text-center">
                                                                 <p class="text-sm text-muted-foreground">No matches for “{query().trim()}”</p>

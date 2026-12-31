@@ -187,8 +187,7 @@ export function createHlsProvider(options = {}) {
  */
 export const registerHlsProvider = () => {
   // This module auto-registers itself via the export in player.js
-  // but we also expose it here for explicit use.
-  console.log('[HLS Provider] registerHlsProvider called — provider logic ready')
+  // and exposes this no-op hook for explicit callers.
 }
 
 // Export the factory so it can be passed to registerProvider

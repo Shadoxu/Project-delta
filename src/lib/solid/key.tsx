@@ -1,4 +1,4 @@
-import { Show, createSignal, createEffect } from 'solid-js'
+import { Show, createSignal, createEffect, untrack } from 'solid-js'
 import type { JSX } from '@solidjs/web'
 
 /**
@@ -30,7 +30,7 @@ export function Key<T>(props: { value: T; children: () => JSX.Element }): JSX.El
   )
   return (
     <Show when={version()} keyed>
-      {(_v: number) => props.children()}
+      {(_v: number) => untrack(() => props.children())}
     </Show>
   )
 }

@@ -20,11 +20,11 @@ import {
         Plus, Tag, Trash2, Save, StickyNote, Check, FileText, Copy, Download, Pin, PinOff, ChevronLeft,
 } from '@/components/icons'
 import { GlassCard, Pill, EmptyState, SearchInput, IconButton } from '@/components/ui'
-import NotesBook from '@/components/notes/NotesBook'
-import NotionEditor from '@/components/notes/NotionEditor'
-import KnowledgeGraph from '@/components/notes/KnowledgeGraph'
-import DatabaseViews from '@/components/notes/DatabaseViews'
-import NotesViewBar from '@/components/notes/NotesViewBar'
+import NotesBook from '@/widgets/notes/NotesBook'
+import NotionEditor from '@/widgets/notes/NotionEditor'
+import KnowledgeGraph from '@/widgets/notes/KnowledgeGraph'
+import DatabaseViews from '@/widgets/notes/DatabaseViews'
+import NotesViewBar from '@/widgets/notes/NotesViewBar'
 import {
         notesViewMode,
         setNotesViewMode,
