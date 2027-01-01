@@ -63,7 +63,7 @@ export default function WidgetAiInsight(): JSX.Element {
                                                 <>
                                                         <Key value={primary()}>
                                                                 {() => (
-                                                                        <p class="text-[16.5px] font-normal leading-relaxed text-foreground/90 text-balance" style="animation: fadeUp 0.3s ease">
+                                                                        <p class="text-[16.5px] font-normal leading-relaxed text-foreground/90 text-balance" style="animation: fadeUp 0.16s ease">
                                                                                 <Show
                                                                                         when={primary() === 'time'}
                                                                                         fallback={
@@ -120,7 +120,7 @@ export default function WidgetAiInsight(): JSX.Element {
                                                                 sentence floating in dead space; cycles opposite the primary */}
                                                         <Show when={insightIds().length > 1 && secondary()} keyed>
                                                                 {(s) => (
-                                                                        <p class="text-[13px] leading-relaxed text-muted-foreground text-balance" style="animation: fadeUp 0.35s ease">
+                                                                        <p class="text-[13px] leading-relaxed text-muted-foreground text-balance" style="animation: fadeUp 0.18s ease">
                                                                                 <Show
                                                                                         when={s === 'time'}
                                                                                         fallback={
@@ -176,7 +176,7 @@ export default function WidgetAiInsight(): JSX.Element {
                                                 </>
                                         }
                                 >
-                                        <p class="text-[17px] font-light leading-relaxed text-foreground/90 text-balance" style="animation: fadeUp 0.3s ease">
+                                        <p class="text-[17px] font-light leading-relaxed text-foreground/90 text-balance" style="animation: fadeUp 0.16s ease">
                                                 Log a focus session or take a test — personal insights appear as your own data builds.
                                         </p>
                                 </Show>
@@ -186,7 +186,7 @@ export default function WidgetAiInsight(): JSX.Element {
                                         <For each={insightIds()}>
                                                 {(_, di) => (
                                                         <span
-                                                                class={cn('h-1 rounded-full transition-all duration-300', di() === i() % insightIds().length ? 'w-5' : 'w-1.5 bg-white/20')}
+                                                                class={cn('h-1 rounded-full transition-all duration-150', di() === i() % insightIds().length ? 'w-5' : 'w-1.5 bg-white/20')}
                                                                 style={di() === i() % insightIds().length ? 'background: var(--tint-signal)' : undefined}
                                                         ></span>
                                                 )}

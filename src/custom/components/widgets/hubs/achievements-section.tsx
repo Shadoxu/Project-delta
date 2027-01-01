@@ -144,7 +144,7 @@ export default function AchievementsSection(props?: { horizontal?: boolean }): J
                         <span class="tabular-nums">{Math.round(a.progress * 100)}%</span>
                       </div>
                       <span class="block h-1.5 rounded-full bg-white/[0.06] overflow-hidden">
-                        <span class="block h-full rounded-full transition-all duration-700" style={`width: ${a.progress * 100}%; background: var(--tint-signal)`}></span>
+                        <span class="block h-full rounded-full transition-all duration-200" style={`width: ${a.progress * 100}%; background: var(--tint-signal)`}></span>
                       </span>
                     </div>
                   }

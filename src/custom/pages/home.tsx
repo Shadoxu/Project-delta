@@ -36,7 +36,7 @@ import {
 } from '@/platform/widgets/widget-engine'
 import { nextSpanToken, SPAN_LABELS } from '@/platform/widgets/spans'
 import { isEnabled } from '@/services/packages.service.solid'
-import { mediaQuery } from '@/state/media.solid'
+import { isPortrait } from '@/state/media.solid'
 import { cn } from '@/lib/utils'
 
 const SECTION_FOR_VIEW: Record<string, string> = {
@@ -146,11 +146,11 @@ export default function Home(): JSX.Element {
     'heatmap',
   ]
 
-  const narrow = mediaQuery('(max-width: 639px)')
+  const portrait = isPortrait
   const tileDelay = (i: number) => Math.min(i * 45, 540)
 
   function skeletonStyle(type: string, i: number): string {
-    const min = narrow.current ? `min-height: ${mobileMinHFor(type)}px; ` : ''
+    const min = portrait.current ? `min-height: ${mobileMinHFor(type)}px; ` : ''
     if (app.reduceMotion) return `${min}animation: none`
     return `${min}animation: fadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay: ${tileDelay(i)}ms`
   }
@@ -414,7 +414,7 @@ export default function Home(): JSX.Element {
                       }
                     >
                       <div class="grid place-items-center py-8">
-                        <GlassCard class="max-w-md w-[92vw] p-7 text-center flex flex-col items-center gap-3">
+                        <GlassCard class="max-w-md w-full p-7 text-center flex flex-col items-center gap-3">
                           <span
                             class="grid place-items-center size-11 rounded-[12px]"
                             style="background: var(--tint-wash); color: var(--tint-signal)"

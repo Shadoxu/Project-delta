@@ -58,7 +58,7 @@
 	color: var(--muted-foreground);
 }
 
-@media (min-width: 640px) {
+@media (orientation: landscape) {
 	.qc__quote {
 		font-size: clamp(16px, 1.5vw, 21px);
 	}

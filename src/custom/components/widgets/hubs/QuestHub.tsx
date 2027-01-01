@@ -18,7 +18,7 @@ import { ensureCatalog, selectCourse, selectLecture } from '@/services/learning/
 import WidgetFocusTimer from '@/components/widgets/WidgetFocusTimer'
 import SkillTree from './SkillTree'
 import { playActionTick, playQuestClaimChime } from '@/lib/sound'
-import { mediaQuery } from '@/state/media.solid'
+import { isPortrait } from '@/state/media.solid'
 import { cn } from '@/lib/utils'
 import { openCurriculumPicker } from '@/widgets/workspace/curriculum-modal.solid'
 import {
@@ -161,8 +161,6 @@ export default function QuestHub(): JSX.Element {
     appStore.getState().setStreakWeek(next)
   }
 
-  const isMobile = mediaQuery('(max-width: 1023px)')
-
   const mobileShortcuts = [
     { label: 'Practice Test', sub: 'Timed mock & analysis', icon: ClipboardCheck, action: () => app.setTab('tests') },
     { label: 'Syllabus Map', sub: 'Track chapter progress', icon: BookOpen, action: () => app.setTab('syllabus') },
@@ -172,7 +170,7 @@ export default function QuestHub(): JSX.Element {
 
   return (
     <Show
-      when={isMobile.current}
+      when={isPortrait.current}
       fallback={
     <div class="flex flex-col gap-8 lg:gap-10 max-w-[1380px] w-full mx-auto pt-4 lg:pt-8 pb-10">
       {/* 1. Open Editorial Hero Stage — floats directly on the unified celestial canvas */}
@@ -247,7 +245,7 @@ export default function QuestHub(): JSX.Element {
               scrollToHomeSection('home-analytics')
             }}
             aria-label={`${daysToExam()} days to ${app.countdownLabel || 'Exam Day'}. Daily goal ${dailyEnergyPct()} percent complete. Jump to Analytics.`}
-            class="group relative size-[244px] xl:size-[268px] rounded-full orbital-eclipse grid place-items-center transition-transform duration-300 hover:scale-[1.02] active:scale-[0.99] outline-none focus-visible:ring-2 focus-visible:ring-white/45"
+            class="group relative size-[244px] xl:size-[268px] rounded-full orbital-eclipse grid place-items-center transition-transform duration-150 hover:scale-[1.02] active:scale-[0.99] outline-none focus-visible:ring-2 focus-visible:ring-white/45"
           >
             {/* Outer delicate orbital progress arc */}
             <svg viewBox="0 0 220 220" class="absolute inset-0 size-full -rotate-90" aria-hidden="true">
@@ -269,7 +267,7 @@ export default function QuestHub(): JSX.Element {
                 stroke-linecap="round"
                 stroke-dasharray="615.75"
                 stroke-dashoffset={String(615.75 * (1 - Math.min(100, Math.max(0, dailyEnergyPct())) / 100))}
-                class="transition-[stroke-dashoffset] duration-700 ease-out"
+                class="transition-[stroke-dashoffset] duration-300 ease-out"
                 opacity="0.9"
               />
             </svg>
@@ -505,7 +503,7 @@ export default function QuestHub(): JSX.Element {
                     <div class="flex items-center gap-3 pt-1">
                       <div class="flex-1 h-2 rounded-full bg-white/[0.08] overflow-hidden max-w-[280px]">
                         <div
-                          class="h-full rounded-full transition-[width] duration-500"
+                          class="h-full rounded-full transition-[width] duration-200"
                           style={`width: ${q().progressPct}%; background: var(--tint-signal)`}
                         />
                       </div>
@@ -738,7 +736,7 @@ export default function QuestHub(): JSX.Element {
               <div class="flex flex-col gap-1">
                 <div class="h-1 w-full rounded-full bg-white/[0.09] overflow-hidden">
                   <div
-                    class="h-full rounded-full transition-[width] duration-500"
+                    class="h-full rounded-full transition-[width] duration-200"
                     style={`width: ${levelInfo().progressPct}%; background: var(--tint-signal)`}
                   />
                 </div>
@@ -900,7 +898,7 @@ export default function QuestHub(): JSX.Element {
                   <div class="flex flex-col gap-2.5">
                     <div class="h-1.5 w-full rounded-full bg-white/[0.08] overflow-hidden">
                       <div
-                        class="h-full rounded-full transition-[width] duration-500"
+                        class="h-full rounded-full transition-[width] duration-200"
                         style={`width: ${q().progressPct}%; background: var(--tint-signal)`}
                       />
                     </div>

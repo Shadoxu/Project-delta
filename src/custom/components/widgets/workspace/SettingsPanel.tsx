@@ -28,6 +28,8 @@ import { app } from '@/state/store.solid'
 import { appStore, type DensityMode, type NotificationKind, type NumericStyle } from '@/state/store'
 import { ACCENTS } from '@/lib/theme/accents'
 import { MIN_UI_SCALE, MAX_UI_SCALE } from '@/lib/theme/scale'
+import { viewport } from '@/state/media.solid'
+import { computeEffectiveScale } from '@/lib/theme/viewport-scale'
 import LayoutPresetStrip from '@/components/widgets/LayoutPresetStrip'
 import { cloudSnapshotPayload, runAutoCloudSave } from '@/data/backup/cloud-snapshot'
 import { listSlots, saveSlot, readSlot, deleteSlot } from '@/data/backup/local-cloud'
@@ -71,9 +73,9 @@ export default function SettingsPanel(): JSX.Element {
                 { value: 'sans', label: 'Sans' },
         ]
         const UI_SCALE_PRESETS: { value: number; label: string }[] = [
-                { value: 85, label: '85% Laptop' },
-                { value: 90, label: '90% Default' },
-                { value: 100, label: '100% Full' },
+                { value: 85, label: '85% Compact' },
+                { value: 90, label: '90% Auto' },
+                { value: 100, label: '100% Large' },
         ]
 
 
@@ -741,9 +743,14 @@ export default function SettingsPanel(): JSX.Element {
                                                 </div>
                                         </div>
                                         <div class="py-3.5">
-                                                <div class="flex items-center justify-between mb-2">
+                                                <div class="flex items-center justify-between gap-2 mb-2 flex-wrap">
                                                         <label class="text-[13.5px] font-medium text-foreground/95" for="ui-scale">UI scale</label>
-                                                        <span class="text-[12px] font-medium tabular-nums text-primary">{app.uiScale}%</span>
+                                                        <span class="text-[12px] font-medium tabular-nums text-primary">
+                                                                {app.uiScale}%{' '}
+                                                                <span class="text-muted-foreground font-normal">
+                                                                        · {viewport.orientation === 'landscape' ? 'Landscape' : 'Portrait'} ({Math.round(computeEffectiveScale(viewport.width, viewport.height, app.uiScale) * 100)}%)
+                                                                </span>
+                                                        </span>
                                                 </div>
                                                 <input
                                                         id="ui-scale"

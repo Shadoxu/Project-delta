@@ -48,7 +48,7 @@ export default function ShortcutsOverlay(): JSX.Element {
                                 tabindex="-1"
                         >
                                 <div
-                                        class="w-[min(560px,92vw)] glass-strong rounded-[14px] elev-3 overflow-hidden"
+                                        class="w-[min(560px,92%)] glass-strong rounded-[14px] elev-3 overflow-hidden"
                                         onClick={(e) => e.stopPropagation()}
                                         role="presentation"
                                 >

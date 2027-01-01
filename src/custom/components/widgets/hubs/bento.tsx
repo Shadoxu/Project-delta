@@ -39,7 +39,7 @@ import { For } from 'solid-js'
 import type { JSX } from '@solidjs/web'
 import type { WidgetState } from '@/state/store'
 import WidgetContent from '../WidgetContent'
-import { mediaQuery } from '@/state/media.solid'
+import { isPortrait } from '@/state/media.solid'
 import { cn } from '@/lib/utils'
 import { spanClassFor, mobileMinHFor } from '@/platform/widgets/widget-engine'
 
@@ -53,10 +53,8 @@ type BentoProps = {
 }
 
 export default function Bento(props: BentoProps): JSX.Element {
-        // `narrow` gates the mobile min-heights: at sm+ the fixed 120px row unit
-        // (matching dashboard.json / PageRenderer) owns tile height, and an
-        // inline min-height would fight the row spans.
-        const narrow = mediaQuery('(max-width: 639px)')
+        // Portrait orientation gates the vertical min-height floors; landscape owns row heights.
+        const portrait = isPortrait
 
         return (
                 <div class="grid w-full min-w-0 grid-flow-row-dense grid-cols-1 gap-4 sm:auto-rows-[120px] sm:grid-cols-2 lg:grid-cols-4">
@@ -67,7 +65,7 @@ export default function Bento(props: BentoProps): JSX.Element {
                                                         'group relative min-w-0 min-h-0 overflow-hidden rounded-[14px] bg-transparent border border-white/[0.08] p-5 card-edge-hover',
                                                         spanClassFor(w()),
                                                 )}
-                                                style={narrow.current ? `min-height: ${mobileMinHFor(w().type)}px` : undefined}
+                                                style={portrait.current ? `min-height: ${mobileMinHFor(w().type)}px` : undefined}
                                         >
                                                 {/* overflow-hidden keeps every widget inside its tile boundary.
                                                     spanClassFor honors per-instance span overrides with the

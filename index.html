@@ -3,6 +3,19 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+    <script>
+      !(function () {
+        var w = window.innerWidth || 1440;
+        var h = window.innerHeight || 900;
+        var o = w > h ? 'landscape' : 'portrait';
+        var el = document.documentElement;
+        el.dataset.orientation = o;
+        var s = o === 'landscape'
+          ? Math.min(1.35, Math.max(0.46, Math.min(w / 1600, h / 840)))
+          : Math.min(1.45, Math.max(0.72, Math.min(w / 410, h / 820)));
+        el.style.setProperty('--ui-scale', String(Math.round(s * 1000) / 1000));
+      })();
+    </script>
     <title>Project Delta — Personal Learning Assistant</title>
     <meta name="description" content="An interactive personal learning assistant and skill-mastery dashboard built with TypeScript and SolidJS." />
     <meta property="og:title" content="Project Delta — Personal Learning Assistant" />

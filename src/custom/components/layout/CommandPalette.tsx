@@ -288,7 +288,7 @@ export default function CommandPalette(): JSX.Element {
                                 tabindex="-1"
                         >
                                 <div
-                                        class="absolute left-1/2 top-[max(4dvh,env(safe-area-inset-top))] sm:top-[9dvh] -translate-x-1/2 w-[min(660px,93vw)] glass-strong rounded-[14px] elev-3 overflow-hidden animate-[fadeUp_0.18s_ease]"
+                                        class="absolute left-1/2 top-[max(4dvh,env(safe-area-inset-top))] sm:top-[9dvh] -translate-x-1/2 w-[min(660px,93%)] glass-strong rounded-[14px] elev-3 overflow-hidden animate-[fadeUp_0.18s_ease]"
                                         onClick={(e) => e.stopPropagation()}
                                         onKeyDown={onKeydown}
                                 >

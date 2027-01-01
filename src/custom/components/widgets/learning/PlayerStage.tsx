@@ -97,7 +97,7 @@ export default function PlayerStage(props: PlayerStageProps): JSX.Element {
           <div class="flex items-center gap-2" aria-hidden="true">
             <div class="h-1 w-24 overflow-hidden rounded-full bg-white/10">
               <div
-                class="h-full rounded-full bg-white/70 transition-[width] duration-500"
+                class="h-full rounded-full bg-white/70 transition-[width] duration-200"
                 style={`width: ${Math.round(pct())}%`}
               />
             </div>

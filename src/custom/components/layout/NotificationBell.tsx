@@ -6,7 +6,7 @@ import { createEffect, createMemo, createSignal, For, Show } from 'solid-js'
 import { Portal, type JSX } from '@solidjs/web'
 import { app } from '@/state/store.solid'
 import { appStore, type DeltaNotification, type NotificationKind } from '@/state/store'
-import { mediaQuery } from '@/state/media.solid'
+import { isLandscape, isPortrait } from '@/state/media.solid'
 import { cn } from '@/lib/utils'
 import {
         Bell, BellOff, Award, Target, ClipboardCheck, Timer, Play, Radio,
@@ -80,14 +80,14 @@ export default function NotificationBell(props: { placement?: 'top' | 'rail'; co
         // PORT-NOTE: the Svelte source used `SvelteSet` (svelte/reactivity); a
         // signal-held Set with copy-on-write is the Solid equivalent.
         const [expandedRuns, setExpandedRuns] = createSignal<Set<string>>(new Set<string>())
-        const isMobileSheet = mediaQuery('(max-width: 639px)')
+        const isMobileSheet = isPortrait
         let sheetRef: HTMLDivElement | undefined
         let sheetStartY = 0
         let sheetStartAt = 0
         let sheetDragging = false
 
         function onSheetTouchStart(e: TouchEvent) {
-                if (typeof window === 'undefined' || window.innerWidth >= 640 || e.touches.length !== 1) return
+                if (isLandscape.current || e.touches.length !== 1) return
                 sheetDragging = true
                 sheetStartY = e.touches[0]!.clientY
                 sheetStartAt = performance.now()

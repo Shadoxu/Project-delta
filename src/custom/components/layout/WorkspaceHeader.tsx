@@ -46,7 +46,7 @@ export default function WorkspaceHeader(): JSX.Element {
       settleTimer = setTimeout(() => {
         settleTimer = null
         if (isFullyCompressed()) setLineVisible(true)
-      }, 165)
+      }, 95)
     },
   )
 
@@ -66,7 +66,7 @@ export default function WorkspaceHeader(): JSX.Element {
         }
       }}
       class={cn(
-        'hidden lg:block shrink-0 select-none bg-transparent lg:absolute lg:left-[68px] lg:right-0 lg:top-0 lg:z-40 transition-[height] duration-150 ease-out',
+        'hidden lg:block shrink-0 select-none bg-transparent lg:absolute lg:left-[68px] lg:right-0 lg:top-0 lg:z-40 transition-[height] duration-[90ms] ease-out',
         hovered() ? 'pointer-events-auto' : 'pointer-events-none',
       )}
       style={{
@@ -115,7 +115,7 @@ export default function WorkspaceHeader(): JSX.Element {
 
       {/* Main row that smoothly fades and tucks upward as header height compresses to 3px */}
       <div
-        class="relative z-10 h-full w-full flex items-center justify-between gap-6 pl-2 pr-8 lg:pr-12 overflow-hidden"
+        class="relative z-10 h-full w-full flex items-center justify-center px-8 lg:px-12 overflow-hidden"
         style={{
           opacity: contentOpacity(),
           transform: `translate3d(0, ${contentShiftY()}px, 0) scale(${contentScale()})`,
@@ -124,17 +124,53 @@ export default function WorkspaceHeader(): JSX.Element {
       >
         <div
           class={cn(
-            'flex items-center min-w-0 shrink-0',
+            'relative flex flex-col items-center justify-center min-w-0 shrink-0',
             isCompressed() ? 'pointer-events-none' : 'pointer-events-auto',
           )}
         >
           <a
             href={resolve(pathForTab('home'))}
+            aria-label="Project Delta — go to Home"
             onClick={() => appStore.getState().setDashboardView('quest')}
-            class="font-heading text-[15.5px] font-bold tracking-[-0.02em] text-foreground hover:text-white transition-colors whitespace-nowrap"
+            class="group flex flex-col items-center text-center text-foreground hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 rounded-sm px-2 py-0.5"
           >
-            Project Delta
+            <span class="sr-only">Project Delta</span>
+            <span
+              aria-hidden="true"
+              class="font-heading text-[10.5px] font-extrabold uppercase tracking-[0.11em] pl-[0.11em] leading-[0.95] text-foreground/95 group-hover:text-white whitespace-nowrap"
+            >
+              PROJECT
+            </span>
+            <span
+              aria-hidden="true"
+              class="font-heading text-[12px] font-extrabold uppercase tracking-[0.265em] pl-[0.265em] leading-[0.95] text-foreground group-hover:text-white whitespace-nowrap mt-[2px]"
+            >
+              DELTA
+            </span>
           </a>
+
+          {/* Subtle stepped architectural bracket + tiny 4-point star cradle */}
+          <div aria-hidden="true" class="pointer-events-none flex flex-col items-center mt-[2px]">
+            <svg
+              viewBox="0 0 420 10"
+              class="w-[280px] xl:w-[400px] h-[8px] text-white/[0.16] overflow-visible"
+              fill="none"
+            >
+              <path
+                d="M 0 1 H 158 L 166 8 H 254 L 262 1 H 420"
+                stroke="currentColor"
+                stroke-width="1"
+                vector-effect="non-scaling-stroke"
+              />
+            </svg>
+            <svg
+              viewBox="0 0 12 12"
+              class="size-[7px] -mt-[1px] text-white/40"
+              fill="currentColor"
+            >
+              <path d="M6 0.5 C6.35 4.1, 7.9 5.65, 11.5 6 C7.9 6.35, 6.35 7.9, 6 11.5 C5.65 7.9, 4.1 6.35, 0.5 6 C4.1 5.65, 5.65 4.1, 6 0.5 Z" />
+            </svg>
+          </div>
         </div>
       </div>
 
@@ -145,7 +181,7 @@ export default function WorkspaceHeader(): JSX.Element {
         aria-hidden="true"
         class={cn(
           'pointer-events-none absolute -left-[68px] right-0 top-0 h-[52px] apple-edge-vertical-fade transition-opacity ease-out',
-          lineVisible() ? 'opacity-100 duration-150 apple-edge-ignite' : 'opacity-0 duration-150',
+          lineVisible() ? 'opacity-100 duration-100 apple-edge-ignite' : 'opacity-0 duration-100',
         )}
       >
         {/* Center-top optical flare at ignition */}

@@ -40,9 +40,9 @@ export interface WordmarkSlashAccent {
 export const WORDMARK_VIEWBOX = '0 0 580 144'
 export const WORDMARK_SKEW_TRANSFORM = 'translate(52, 0) skewX(-20)'
 export const WORDMARK_START_SEC = 0
-export const WORDMARK_TEXT_DELAY_SEC = 0.82
+export const WORDMARK_TEXT_DELAY_SEC = 0.52
 export const WORDMARK_DIAL_OFFSET_MS = 0
-export const WORDMARK_LOCK_MS = 1220
+export const WORDMARK_LOCK_MS = 780
 
 // Precomputed 12-tick radial astrolabe dial ring centered at (0, 0) in upright space
 export const WORDMARK_DIAL_TICKS_PATH = Array.from({ length: 12 }, (_, i) => {
@@ -65,10 +65,10 @@ export const WORDMARK_GLYPHS: readonly WordmarkGlyph[] = [
     bbox: [75, 16, 57, 36],
     counterOrigin: [108.5, 28],
     wipeDir: 'ltr',
-    traceDelayMs: 130,
-    wipeDelayMs: 210,
-    wipeDurationMs: 170,
-    counterDelayMs: 325,
+    traceDelayMs: 85,
+    wipeDelayMs: 135,
+    wipeDurationMs: 110,
+    counterDelayMs: 210,
   },
   {
     id: 'r1',
@@ -79,10 +79,10 @@ export const WORDMARK_GLYPHS: readonly WordmarkGlyph[] = [
     bbox: [137, 16, 46, 36],
     counterOrigin: [159.5, 27.6],
     wipeDir: 'ttb',
-    traceDelayMs: 185,
-    wipeDelayMs: 265,
-    wipeDurationMs: 170,
-    counterDelayMs: 380,
+    traceDelayMs: 120,
+    wipeDelayMs: 170,
+    wipeDurationMs: 110,
+    counterDelayMs: 245,
   },
   {
     id: 'o1',
@@ -93,10 +93,10 @@ export const WORDMARK_GLYPHS: readonly WordmarkGlyph[] = [
     bbox: [188, 16, 48, 36],
     counterOrigin: [212, 34],
     wipeDir: 'ltr',
-    traceDelayMs: 240,
-    wipeDelayMs: 320,
-    wipeDurationMs: 175,
-    counterDelayMs: 440,
+    traceDelayMs: 155,
+    wipeDelayMs: 205,
+    wipeDurationMs: 112,
+    counterDelayMs: 280,
   },
   {
     id: 'j1',
@@ -107,9 +107,9 @@ export const WORDMARK_GLYPHS: readonly WordmarkGlyph[] = [
       'M 251 18 H 269 V 12 L 273.5 5 L 277 12 V 45 L 272 50 H 247.5 L 243 45.5 V 39 H 251 V 43.5 H 267.5 L 269 42 V 24.5 H 251 Z',
     bbox: [241, 3, 38, 49],
     wipeDir: 'ttb',
-    traceDelayMs: 295,
-    wipeDelayMs: 375,
-    wipeDurationMs: 175,
+    traceDelayMs: 190,
+    wipeDelayMs: 240,
+    wipeDurationMs: 112,
   },
   {
     id: 'e1',
@@ -118,9 +118,9 @@ export const WORDMARK_GLYPHS: readonly WordmarkGlyph[] = [
     outer: 'M 286 18 H 326 L 323.5 24.5 H 294 V 31 H 319 L 316.5 37 H 294 V 43.5 H 326 L 323.5 50 H 286 Z',
     bbox: [284, 16, 44, 36],
     wipeDir: 'ltr',
-    traceDelayMs: 350,
-    wipeDelayMs: 430,
-    wipeDurationMs: 170,
+    traceDelayMs: 225,
+    wipeDelayMs: 275,
+    wipeDurationMs: 110,
   },
   {
     id: 'c1',
@@ -129,9 +129,9 @@ export const WORDMARK_GLYPHS: readonly WordmarkGlyph[] = [
     outer: 'M 340 18 H 377 L 374.5 24.5 H 344.5 L 343 26 V 42 L 344.5 43.5 H 377 L 374.5 50 H 340 L 335 45 V 23 Z',
     bbox: [333, 16, 46, 36],
     wipeDir: 'ltr',
-    traceDelayMs: 405,
-    wipeDelayMs: 485,
-    wipeDurationMs: 170,
+    traceDelayMs: 260,
+    wipeDelayMs: 310,
+    wipeDurationMs: 110,
   },
   {
     id: 't1',
@@ -140,9 +140,9 @@ export const WORDMARK_GLYPHS: readonly WordmarkGlyph[] = [
     outer: 'M 384 18 H 432 L 427.5 24.5 H 411 V 50 H 403 V 24.5 H 381.5 Z',
     bbox: [379, 16, 55, 36],
     wipeDir: 'ltr',
-    traceDelayMs: 460,
-    wipeDelayMs: 540,
-    wipeDurationMs: 180,
+    traceDelayMs: 295,
+    wipeDelayMs: 345,
+    wipeDurationMs: 115,
   },
 
   // --- Lower hero row: D E L T A ---
@@ -155,10 +155,10 @@ export const WORDMARK_GLYPHS: readonly WordmarkGlyph[] = [
     bbox: [26, 58, 92, 66],
     counterOrigin: [72, 91],
     wipeDir: 'ltr',
-    traceDelayMs: 310,
-    wipeDelayMs: 410,
-    wipeDurationMs: 215,
-    counterDelayMs: 565,
+    traceDelayMs: 200,
+    wipeDelayMs: 260,
+    wipeDurationMs: 138,
+    counterDelayMs: 360,
   },
   {
     id: 'e2',
@@ -167,9 +167,9 @@ export const WORDMARK_GLYPHS: readonly WordmarkGlyph[] = [
     outer: 'M 130 60 H 210 L 203 72 H 144.5 V 85 H 196 L 189.5 96.5 H 144.5 V 110 H 204 L 197 122 H 130 Z',
     bbox: [128, 58, 84, 66],
     wipeDir: 'ttb',
-    traceDelayMs: 430,
-    wipeDelayMs: 530,
-    wipeDurationMs: 210,
+    traceDelayMs: 275,
+    wipeDelayMs: 340,
+    wipeDurationMs: 135,
   },
   {
     id: 'l2',
@@ -178,9 +178,9 @@ export const WORDMARK_GLYPHS: readonly WordmarkGlyph[] = [
     outer: 'M 222 60 H 236.5 V 110 H 294 L 287 122 H 222 Z',
     bbox: [220, 58, 76, 66],
     wipeDir: 'ttb',
-    traceDelayMs: 545,
-    wipeDelayMs: 645,
-    wipeDurationMs: 205,
+    traceDelayMs: 350,
+    wipeDelayMs: 410,
+    wipeDurationMs: 130,
   },
   {
     id: 't2',
@@ -190,9 +190,9 @@ export const WORDMARK_GLYPHS: readonly WordmarkGlyph[] = [
     outer: 'M 333 60 H 348 V 122 L 333 136 Z',
     bbox: [331, 58, 19, 80],
     wipeDir: 'ttb',
-    traceDelayMs: 660,
-    wipeDelayMs: 755,
-    wipeDurationMs: 205,
+    traceDelayMs: 420,
+    wipeDelayMs: 485,
+    wipeDurationMs: 130,
   },
   {
     id: 'a2',
@@ -203,10 +203,10 @@ export const WORDMARK_GLYPHS: readonly WordmarkGlyph[] = [
     bbox: [386, 58, 116, 66],
     counterOrigin: [445.5, 89],
     wipeDir: 'ltr',
-    traceDelayMs: 770,
-    wipeDelayMs: 865,
-    wipeDurationMs: 215,
-    counterDelayMs: 1020,
+    traceDelayMs: 495,
+    wipeDelayMs: 555,
+    wipeDurationMs: 138,
+    counterDelayMs: 650,
   },
 ] as const
 
@@ -217,24 +217,24 @@ export const WORDMARK_ACCENTS: readonly WordmarkSlashAccent[] = [
     path: 'M 30 110 H 16 L 4 122 H 30 Z',
     origin: [30, 116],
     dir: 'rtl',
-    delayMs: 540,
-    durationMs: 190,
+    delayMs: 345,
+    durationMs: 120,
   },
   {
     id: 't-bar',
     path: 'M 291 60 H 398 L 391 72 H 284 Z',
     origin: [284, 66],
     dir: 'ltr',
-    delayMs: 815,
-    durationMs: 210,
+    delayMs: 520,
+    durationMs: 135,
   },
   {
     id: 'a-spur',
     path: 'M 476 97 H 534 L 522 109 H 484 Z',
     origin: [476, 103],
     dir: 'ltr',
-    delayMs: 1010,
-    durationMs: 200,
+    delayMs: 645,
+    durationMs: 130,
   },
 ] as const
 
@@ -246,21 +246,21 @@ export function wipeOriginForGlyph(g: WordmarkGlyph): [number, number] {
 }
 
 export function reverseWipeDelayMs(g: WordmarkGlyph): number {
-  return Math.max(0, Math.round((890 - g.wipeDelayMs) * 0.72))
+  return Math.max(0, Math.round((570 - g.wipeDelayMs) * 0.72))
 }
 
 export function reverseWipeDurationMs(g: WordmarkGlyph): number {
-  return Math.max(120, Math.round(g.wipeDurationMs * 0.78))
+  return Math.max(85, Math.round(g.wipeDurationMs * 0.78))
 }
 
 export function reverseCounterDelayMs(g: WordmarkGlyph): number {
-  return Math.max(0, reverseWipeDelayMs(g) - 45)
+  return Math.max(0, reverseWipeDelayMs(g) - 30)
 }
 
 export function reverseAccentDelayMs(acc: WordmarkSlashAccent): number {
-  return Math.max(0, Math.round((1050 - acc.delayMs) * 0.56))
+  return Math.max(0, Math.round((675 - acc.delayMs) * 0.56))
 }
 
 export function reverseAccentDurationMs(acc: WordmarkSlashAccent): number {
-  return Math.max(130, Math.round(acc.durationMs * 0.8))
+  return Math.max(90, Math.round(acc.durationMs * 0.8))
 }

@@ -137,7 +137,7 @@ export function DesktopSideRail(): JSX.Element {
             aria-haspopup="menu"
             title="Quick actions"
             class={cn(
-              'group grid place-items-center size-10 rounded-full transition-all duration-200 active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-white/40',
+              'group grid place-items-center size-10 rounded-full transition-all duration-150 active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-white/40',
               quickOpen()
                 ? 'bg-white/[0.14] text-white'
                 : 'text-foreground hover:bg-white/[0.08]',
@@ -146,7 +146,7 @@ export function DesktopSideRail(): JSX.Element {
             <svg
               viewBox="0 0 28 28"
               class={cn(
-                'size-[22px] transition-transform duration-300',
+                'size-[22px] transition-transform duration-150',
                 quickOpen() ? 'rotate-45 scale-105' : 'group-hover:rotate-45',
               )}
               fill="currentColor"
@@ -211,7 +211,7 @@ export function DesktopSideRail(): JSX.Element {
                   title={item.label}
                   aria-current={active() ? 'page' : undefined}
                   class={cn(
-                    'relative group grid place-items-center size-10 rounded-full transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.92] outline-none focus-visible:ring-2 focus-visible:ring-white/35',
+                    'relative group grid place-items-center size-10 rounded-full transition-all duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.92] outline-none focus-visible:ring-2 focus-visible:ring-white/35',
                     active()
                       ? 'bg-white/[0.12] text-[var(--tint-signal)] shadow-[0_6px_18px_-8px_rgba(0,0,0,0.6)]'
                       : 'text-muted-foreground hover:text-foreground hover:bg-white/[0.06]',
@@ -388,7 +388,7 @@ export function MobileBottomNav(): JSX.Element {
         <span
           aria-hidden="true"
           class={cn(
-            'pointer-events-none absolute top-1.5 bottom-1.5 left-0 rounded-full bg-white/[0.11] transition-[transform,width,opacity] duration-[280ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform',
+            'pointer-events-none absolute top-1.5 bottom-1.5 left-0 rounded-full bg-white/[0.11] transition-[transform,width,opacity] duration-[160ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform',
             pillRect() === null ? 'opacity-0' : 'opacity-100',
           )}
           style={{

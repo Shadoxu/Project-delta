@@ -36,6 +36,7 @@ import {
 } from '@/state/workspace-links.solid'
 import { app } from '@/state/store.solid'
 import { appStore } from '@/state/store'
+import { isLandscape } from '@/state/media.solid'
 import { cn } from '@/lib/utils'
 
 export default function Notes(props?: { embedded?: boolean }): JSX.Element {
@@ -76,8 +77,7 @@ export default function Notes(props?: { embedded?: boolean }): JSX.Element {
         let cancelRef: HTMLButtonElement | undefined
 
         function focusTitle() {
-                const desktop = typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches
-                ;(desktop ? titleRef : phoneTitleRef)?.focus()
+                ;(isLandscape.current ? titleRef : phoneTitleRef)?.focus()
         }
 
         const active = createMemo(() => app.notes.find((n) => n.id === activeId()) ?? null)

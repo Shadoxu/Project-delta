@@ -24,7 +24,7 @@ import WidgetContent from '@/components/widgets/WidgetContent'
 import { Puzzle, RefreshCw } from '@/components/icons'
 import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
-import { mediaQuery } from '@/state/media.solid'
+import { isPortrait } from '@/state/media.solid'
 import { appStore } from '@/state/store'
 import type { PageDefinition } from './page-engine'
 import {
@@ -84,14 +84,12 @@ export function PageRenderer(props: PageRendererProps): JSX.Element {
                 return cn('grid w-full min-w-0', dense && 'grid-flow-row-dense', mobile, 'sm:grid-cols-2', lg, rows, gap)
         })
 
-        // --- Tile chrome ---------------------------------------------------------------
-        // `narrow` gates the mobile min-height floors: at sm+ the fixed row unit
-        // owns tile height and an inline min-height would fight the row spans.
-        const narrow = mediaQuery('(max-width: 639px)')
+        // Portrait orientation gates mobile min-height floors; landscape owns row spans.
+        const portrait = isPortrait
         const tileDelay = (i: number) => Math.min(i * 22, 220)
 
         function tileStyle(placement: WidgetPlacement, i: number): string {
-                const min = narrow.current ? `min-height: ${mobileMinHFor(placement.type)}px; ` : ''
+                const min = portrait.current ? `min-height: ${mobileMinHFor(placement.type)}px; ` : ''
                 if (props.reduceMotion) return `${min}animation: none`
                 return `${min}animation: fadeUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) backwards; animation-delay: ${tileDelay(i)}ms`
         }

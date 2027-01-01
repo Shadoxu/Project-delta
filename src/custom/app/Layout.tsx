@@ -36,6 +36,8 @@ import { startDbSync, withDbSyncSuspended } from '@/db/sqlite'
 import { setNavigator, resolve } from '@/lib/navigation'
 import { pathForTab, routePathFromPathname, tabFromPath } from '@/lib/routes'
 import { setPageScrolled, setPageScrollProgress } from '@/state/page-scrolled.solid'
+import { isLandscape, isPortrait, viewport } from '@/state/media.solid'
+import { computeEffectiveScale } from '@/lib/theme/viewport-scale'
 import { playActionTick } from '@/lib/sound'
 import {
   MOBILE_DOCK_ORDER,
@@ -216,12 +218,11 @@ export default function Layout(props: { children?: JSX.Element }): JSX.Element {
   )
 
   // --- 6a. UI scale -------------------------------------------------------------
-  // The saved percentage (1–100) becomes --ui-scale; app.css applies it as
-  // zoom on <html> so every unit scales together.
+  // Orientation-aware viewport auto-scale combined with user preference (90 = 1.0x).
   createEffect(
-    () => app.uiScale,
-    (scale) => {
-      document.documentElement.style.setProperty('--ui-scale', String(scale / 100))
+    () => computeEffectiveScale(viewport.width, viewport.height, app.uiScale),
+    (effectiveScale) => {
+      document.documentElement.style.setProperty('--ui-scale', String(effectiveScale))
     },
   )
 
@@ -368,8 +369,8 @@ export default function Layout(props: { children?: JSX.Element }): JSX.Element {
           }
           if (pane.scrollTop > maxTop) maxTop = pane.scrollTop
         }
-        setPageScrolled(maxTop > 12)
-        setPageScrollProgress((maxTop - 8) / 140)
+        setPageScrolled(maxTop > 10)
+        setPageScrollProgress((maxTop - 6) / 76)
       }
 
       const onScroll = (e: Event) => {
@@ -418,16 +419,15 @@ export default function Layout(props: { children?: JSX.Element }): JSX.Element {
   })
 
   function mainAnimClass(): string {
-    const isMobile = typeof window !== 'undefined' && window.innerWidth < 1024
-    if (!isMobile || app.reduceMotion) {
-      return 'animate-[fadeUp_0.18s_cubic-bezier(0.16,1,0.3,1)]'
+    if (!isPortrait.current || app.reduceMotion) {
+      return 'animate-[fadeUp_0.12s_cubic-bezier(0.16,1,0.3,1)]'
     }
     const dir = navTransition()
     if (dir === 'forward') return 'animate-swipe-left'
     if (dir === 'back') return 'animate-swipe-right'
     if (dir === 'push') return 'animate-page-push'
     if (dir === 'pop') return 'animate-page-pop'
-    return 'animate-[fadeUp_0.18s_cubic-bezier(0.16,1,0.3,1)]'
+    return 'animate-[fadeUp_0.12s_cubic-bezier(0.16,1,0.3,1)]'
   }
 
   // Mobile horizontal swipe between the 6 dock tabs with live rubber-band drag.
@@ -478,7 +478,7 @@ export default function Layout(props: { children?: JSX.Element }): JSX.Element {
     }
 
     const onTouchStart = (e: TouchEvent) => {
-      if (window.innerWidth >= 1024 || e.touches.length !== 1) return
+      if (isLandscape.current || e.touches.length !== 1) return
       const s = appStore.getState()
       if (s.onboardingActive || s.attemptActive || s.theaterVideoId || s.notifOpen || palette.open) return
       const idx = dockIndexForPath(location.pathname)

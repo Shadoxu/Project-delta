@@ -3,21 +3,21 @@
 
 export type OnboardingPhase = 'intro' | 'ready' | 'exiting'
 
-export const CREST_VECTOR_START_SEC = 1.26
-export const INTRO_READY_SEC = 1.45
-export const EXIT_DURATION_SEC = 0.68
-export const SETTLED_PREVIEW_SEC = 2.2
-export const WORDMARK_SETTLED_SEC = 2.04
+export const CREST_VECTOR_START_SEC = 0.8
+export const INTRO_READY_SEC = 0.92
+export const EXIT_DURATION_SEC = 0.42
+export const SETTLED_PREVIEW_SEC = 1.4
+export const WORDMARK_SETTLED_SEC = 1.3
 export const REVERSE_HOLD_SEC = 0.005
 export const REVERSE_START_SEC = Number((WORDMARK_SETTLED_SEC + REVERSE_HOLD_SEC).toFixed(3))
-export const REVERSE_DURATION_SEC = 1.96
+export const REVERSE_DURATION_SEC = 1.25
 export const REVERSE_COMPLETE_SEC = Number((REVERSE_START_SEC + REVERSE_DURATION_SEC).toFixed(3))
-export const BLACK_HOLE_DOT_PAUSE_SEC = 0.36
+export const BLACK_HOLE_DOT_PAUSE_SEC = 0.18
 export const BLACK_HOLE_START_SEC = Number((REVERSE_COMPLETE_SEC + BLACK_HOLE_DOT_PAUSE_SEC).toFixed(3))
-export const BLACK_HOLE_ABSORB_SEC = 1.78
+export const BLACK_HOLE_ABSORB_SEC = 1.05
 export const BLACK_HOLE_FLASH_SEC = Number((BLACK_HOLE_START_SEC + BLACK_HOLE_ABSORB_SEC).toFixed(3))
-export const BLACK_HOLE_REVEAL_SEC = Number((BLACK_HOLE_FLASH_SEC + 0.14).toFixed(3))
-export const BLACK_HOLE_FLASH_FADE_SEC = 0.64
+export const BLACK_HOLE_REVEAL_SEC = Number((BLACK_HOLE_FLASH_SEC + 0.09).toFixed(3))
+export const BLACK_HOLE_FLASH_FADE_SEC = 0.36
 export const BLACK_HOLE_COMPLETE_SEC = Number((BLACK_HOLE_REVEAL_SEC + BLACK_HOLE_FLASH_FADE_SEC).toFixed(3))
 
 export type BlackHoleStage = 'idle' | 'absorbing' | 'flash' | 'revealed'

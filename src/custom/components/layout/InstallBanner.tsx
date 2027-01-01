@@ -101,7 +101,7 @@ export default function InstallBanner(): JSX.Element {
                                                         <div
                                                                 role="dialog"
                                                                 aria-label="Install Delta as an app"
-                                                                class={`${DOCK} flex w-[calc(100vw-2rem)] max-w-[400px] items-center gap-3 rounded-[14px] glass-strong border border-white/[0.08] p-3 pr-2.5 elev-2 animate-[fadeUp_0.3s_ease]`}
+                                                                class={`${DOCK} flex w-[min(400px,calc(100%-2rem))] items-center gap-3 rounded-[14px] glass-strong border border-white/[0.08] p-3 pr-2.5 elev-2 animate-[fadeUp_0.3s_ease]`}
                                                         >
                                                                 <span class="grid place-items-center size-9 rounded-[10px] bg-primary text-primary-foreground shrink-0">
                                                                         <Triangle class="size-4 fill-current" />
@@ -131,7 +131,7 @@ export default function InstallBanner(): JSX.Element {
                                                 <div
                                                         role="dialog"
                                                         aria-label="Install Delta as an app"
-                                                        class={`${DOCK} w-[calc(100vw-2rem)] max-w-sm rounded-[14px] glass-strong border border-white/[0.08] p-4 elev-2 animate-[fadeUp_0.3s_ease]`}
+                                                        class={`${DOCK} w-[min(24rem,calc(100%-2rem))] rounded-[14px] glass-strong border border-white/[0.08] p-4 elev-2 animate-[fadeUp_0.3s_ease]`}
                                                 >
                                                         <button
                                                                 onClick={dismiss}

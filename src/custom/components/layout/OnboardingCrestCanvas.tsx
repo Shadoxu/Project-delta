@@ -162,20 +162,20 @@ function drawWordmarkBloom(
   t: number,
   glowSprite: HTMLCanvasElement,
 ) {
-  const assemble = easeOutCubic(range01(t, WORDMARK_START_SEC + 0.72, WORDMARK_START_SEC + 1.5))
-  const revFade = t >= REVERSE_START_SEC ? 1 - easeOutCubic(range01(t, REVERSE_START_SEC, REVERSE_START_SEC + 0.85)) : 1
+  const assemble = easeOutCubic(range01(t, WORDMARK_START_SEC + 0.46, WORDMARK_START_SEC + 0.96))
+  const revFade = t >= REVERSE_START_SEC ? 1 - easeOutCubic(range01(t, REVERSE_START_SEC, REVERSE_START_SEC + 0.54)) : 1
   const a = assemble * revFade
   if (a <= 0.004) return
-  const idle = easeInOutSine(range01(t, 1.5, 2.1))
-  const breath = 0.5 + 0.5 * Math.sin((t - 1.5) * 1.45)
-  const driftX = idle * Math.sin((t - 1.5) * 0.9) * wR * 0.08
+  const idle = easeInOutSine(range01(t, 0.96, 1.34))
+  const breath = 0.5 + 0.5 * Math.sin((t - 0.96) * 2.2)
+  const driftX = idle * Math.sin((t - 0.96) * 1.4) * wR * 0.08
   drawGlow(ctx, glowSprite, wx + driftX, wy, wR * (2.6 + breath * 0.2), a * (0.16 + breath * 0.05))
 }
 
 // Centered dot-to-dial entrance transitioning directly into the PROJECT DELTA laser rails:
-// 1) Pinpoint star-dot & concentric ripple halo emerge at wordmark center (0.00s..0.34s)
-// 2) Outer 12-tick astrolabe ring & inner vernier crosshair counter-rotate with sweeping arc (0.06s..0.88s)
-// 3) Dial locks at 0deg and stretches horizontally into a crisp axial flare as PROJECT DELTA ignites (0.68s..1.12s)
+// 1) Pinpoint star-dot & concentric ripple halo emerge at wordmark center (0.00s..0.34s norm)
+// 2) Outer 12-tick astrolabe ring & inner vernier crosshair counter-rotate with sweeping arc (0.06s..0.88s norm)
+// 3) Dial locks at 0deg and stretches horizontally into a crisp axial flare as PROJECT DELTA ignites (0.68s..1.12s norm)
 function renderWordmarkEntrance(
   ctx: CanvasRenderingContext2D,
   wx: number,
@@ -186,7 +186,7 @@ function renderWordmarkEntrance(
   glowSprite: HTMLCanvasElement,
   onRailBurst: () => void,
 ) {
-  const wt = t - WORDMARK_START_SEC
+  const wt = (t - WORDMARK_START_SEC) * 1.56
   if (wt < 0 || wt >= 1.16) return
 
   // 1) Pinpoint emerging dot & expanding ripple halo (0.00s–0.34s)
@@ -351,7 +351,7 @@ function renderWordmarkReverse(
   glowSprite: HTMLCanvasElement,
   onImplodeBurst: () => void,
 ) {
-  const rt = t - REVERSE_START_SEC
+  const rt = (t - REVERSE_START_SEC) * 1.56
   if (rt < 0) return
 
   // 1) Horizontal laser convergence flash as text rails sweep inward (0.42s–1.02s)
@@ -657,23 +657,23 @@ function renderBlackHoleSequence(
   const bht = bh.bhTime
   const absorb = bh.absorbProgress
   const maxSpan = Math.hypot(width, height) * 0.56
-  const collapseWave = easeOutCubic(range01(bht, 0.0, 0.36))
+  const collapseWave = easeOutCubic(range01(bht, 0.0, BLACK_HOLE_ABSORB_SEC * 0.21))
   // First-person camera dive: hold Gargantua prominently so its lensed arches shine clearly,
   // then accelerate headlong through the photon ring into the white horizon flash.
-  const dive = easeInCubic(range01(bht, 0.38, BLACK_HOLE_ABSORB_SEC - 0.06))
-  const lateDive = easeInQuart(range01(bht, 0.88, BLACK_HOLE_ABSORB_SEC))
-  const horizonFlash = range01(t, BLACK_HOLE_FLASH_SEC - 0.3, BLACK_HOLE_FLASH_SEC)
+  const dive = easeInCubic(range01(bht, BLACK_HOLE_ABSORB_SEC * 0.21, BLACK_HOLE_ABSORB_SEC - 0.04))
+  const lateDive = easeInQuart(range01(bht, BLACK_HOLE_ABSORB_SEC * 0.49, BLACK_HOLE_ABSORB_SEC))
+  const horizonFlash = range01(t, BLACK_HOLE_FLASH_SEC - 0.2, BLACK_HOLE_FLASH_SEC)
 
   // Gargantua event horizon shadow grows decisively into the frame, then looms to swallow the screen.
   const bhR = Math.max(
     4,
-    wR * lerp(0.14, 1.56, easeOutQuart(range01(bht, 0.03, 0.86))) +
+    wR * lerp(0.14, 1.56, easeOutQuart(range01(bht, 0.02, BLACK_HOLE_ABSORB_SEC * 0.48))) +
       maxSpan * 1.15 * lateDive,
   )
   // Iconic Interstellar diagonal tilt across the viewport.
   const tilt = -0.11 - dive * 0.08
-  const diskRx = bhR * lerp(3.45, 4.35, easeOutCubic(range01(bht, 0.06, 0.95)))
-  const diskAlpha = easeOutCubic(range01(bht, 0.04, 0.3)) * (1 - horizonFlash * 0.32)
+  const diskRx = bhR * lerp(3.45, 4.35, easeOutCubic(range01(bht, 0.04, BLACK_HOLE_ABSORB_SEC * 0.54)))
+  const diskAlpha = easeOutCubic(range01(bht, 0.02, BLACK_HOLE_ABSORB_SEC * 0.17)) * (1 - horizonFlash * 0.32)
 
   // 1) Initial ignition snap bloom as the dot collapses dark and ignites the accretion plane
   if (bht < 0.45) {
@@ -1027,6 +1027,7 @@ export default function OnboardingCrestCanvas(props: OnboardingCrestCanvasProps)
   let elapsed = 0
   let wordmarkWallStart = 0
   let reverseWallStart = 0
+  let blackHoleWallStart = 0
   let flashWallStart = 0
   let exitingActive = false
   let exitElapsed = 0
@@ -1316,8 +1317,8 @@ export default function OnboardingCrestCanvas(props: OnboardingCrestCanvasProps)
 
     let dt = Math.max(0.001, rawDeltaMs / 1000)
     if (!wordmarkFired) {
-      // Keep early dot & dial frames deterministic during initial hydration.
-      dt = Math.min(elapsed < 0.35 ? 0.06 : 0.1, dt)
+      // Keep early dot & dial frames bounded only against multi-frame background stalls.
+      dt = Math.min(0.25, dt)
       elapsed += dt
       if (elapsed >= WORDMARK_START_SEC + WORDMARK_TEXT_DELAY_SEC) {
         wordmarkFired = true
@@ -1344,24 +1345,27 @@ export default function OnboardingCrestCanvas(props: OnboardingCrestCanvasProps)
       elapsed = nextElapsed
       if (elapsed >= BLACK_HOLE_START_SEC) {
         blackHoleFired = true
+        blackHoleWallStart = now
         props.onBlackHoleAbsorb?.()
       }
     } else if (blackHoleFired && !exitingActive) {
-      // Advance black hole absorption smoothly (clamped against heavy main-thread stalls)
-      // so accretion, frame implosion, and peak white flash always render cleanly.
-      dt = Math.min(0.08, dt)
-      elapsed += dt
+      // Lock black-hole absorption and horizon flash to wall-clock time so
+      // lower-FPS or software-rendered displays never stretch the 1s plunge.
+      const sinceBlackHole = Math.max(0, (now - blackHoleWallStart) / 1000)
+      const nextElapsed = Math.max(elapsed, BLACK_HOLE_START_SEC + sinceBlackHole)
+      dt = Math.max(0.001, nextElapsed - elapsed)
+      elapsed = nextElapsed
       if (!flashFired && elapsed >= BLACK_HOLE_FLASH_SEC - 0.14) {
         flashFired = true
         flashWallStart = now
         props.onBlackHoleFlash?.()
       }
-      if (!revealFired && flashFired && elapsed >= BLACK_HOLE_REVEAL_SEC && now - flashWallStart >= 135) {
+      if (!revealFired && flashFired && elapsed >= BLACK_HOLE_REVEAL_SEC && now - flashWallStart >= 90) {
         revealFired = true
         props.onBlackHoleReveal?.()
       }
     } else {
-      dt = Math.min(0.08, dt)
+      dt = Math.min(0.25, dt)
       elapsed += dt
     }
 

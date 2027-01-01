@@ -3,6 +3,16 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Orientation-driven layout variants (landscape vs portrait) with auto-scaling,
+   replacing device-width breakpoints cleanly across all components. */
+@custom-variant sm (html[data-orientation='landscape'] &);
+@custom-variant md (html[data-orientation='landscape'] &);
+@custom-variant lg (html[data-orientation='landscape'] &);
+@custom-variant xl (html[data-orientation='landscape'] &);
+@custom-variant max-sm (html[data-orientation='portrait'] &);
+@custom-variant max-md (html[data-orientation='portrait'] &);
+@custom-variant max-lg (html[data-orientation='portrait'] &);
+
 @theme inline {
   --font-heading: 'Red Hat Display', system-ui, sans-serif;
   --font-sans: 'Red Hat Text', system-ui, sans-serif;
@@ -500,17 +510,11 @@ html[data-tint='violet'] {
   contain: layout style;
 }
 
-/* Desktop app shell chrome (lg+) — the floating "device" frame sits directly
-   on the app's dark ambient ground (user request: no separate canvas layer,
-   no light background). The lighter bezel + hairline border still read as a
-   floating slab against the darker page background. Media-query-wrapped so
-   mobile/tablet keeps the edge-to-edge dark shell. */
-@media (min-width: 1024px) {
-  .desktop-frame {
-    background: transparent;
-    border: none;
-    box-shadow: none;
-  }
+/* Landscape app shell chrome — floating frame sits directly on the dark ground. */
+html[data-orientation='landscape'] .desktop-frame {
+  background: transparent;
+  border: none;
+  box-shadow: none;
 }
 
 /* UI scale — manual zoom from Settings → Appearance (1%–100%). zoom scales
@@ -591,25 +595,25 @@ html[data-numeric='sans'] .tabular-nums {
   to { opacity: 1; transform: translateY(-50%) scaleY(1); }
 }
 .animate-sheet-up {
-  animation: sheetUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: sheetUp 0.17s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .animate-backdrop-in {
-  animation: sheetBackdropIn 0.22s ease-out both;
+  animation: sheetBackdropIn 0.13s ease-out both;
 }
 .animate-swipe-left {
-  animation: swipeInLeft 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: swipeInLeft 0.15s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .animate-swipe-right {
-  animation: swipeInRight 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: swipeInRight 0.15s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .animate-page-push {
-  animation: pagePushIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: pagePushIn 0.16s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .animate-page-pop {
-  animation: pagePopIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: pagePopIn 0.15s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .dock-pop {
-  animation: dockPop 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: dockPop 0.17s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .skeleton-shimmer {
   background-image: linear-gradient(
@@ -619,7 +623,7 @@ html[data-numeric='sans'] .tabular-nums {
     oklch(1 0 0 / 0.03) 100%
   );
   background-size: 220% 100%;
-  animation: skeletonShimmer 1.6s ease-in-out infinite;
+  animation: skeletonShimmer 1.05s ease-in-out infinite;
 }
 .motion-reduced .skeleton-shimmer {
   animation: none;
@@ -630,26 +634,24 @@ html[data-numeric='sans'] .tabular-nums {
   }
 }
 .nav-snap-x {
-  animation: navSnapX 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: navSnapX 0.14s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .nav-snap-y {
-  animation: navSnapY 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: navSnapY 0.14s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Toaster responsive positioning: float centered above the mobile dock (< lg),
-   keep exact bottom-right corner on desktop (>= lg). */
+/* Toaster orientation positioning: float centered above the portrait dock,
+   keep bottom-right corner in landscape. */
 .delta-toaster[data-position='bottom-right'] {
   bottom: 24px;
   right: 24px;
   align-items: flex-end;
 }
-@media (max-width: 1023px) {
-  .delta-toaster[data-position='bottom-right'] {
-    left: max(12px, env(safe-area-inset-left));
-    right: max(12px, env(safe-area-inset-right));
-    bottom: calc(5.25rem + env(safe-area-inset-bottom));
-    align-items: center;
-  }
+html[data-orientation='portrait'] .delta-toaster[data-position='bottom-right'] {
+  left: max(12px, env(safe-area-inset-left));
+  right: max(12px, env(safe-area-inset-right));
+  bottom: calc(5.25rem + env(safe-area-inset-bottom));
+  align-items: center;
 }
 .delta-toaster[data-position='top-center'] {
   top: max(16px, env(safe-area-inset-top));
@@ -766,20 +768,20 @@ html[data-numeric='sans'] .tabular-nums {
 
 .animate-book-flip-next {
   transform-origin: left center;
-  animation: bookFlipForward 0.54s cubic-bezier(0.28, 0.1, 0.22, 1) forwards;
+  animation: bookFlipForward 0.32s cubic-bezier(0.28, 0.1, 0.22, 1) forwards;
 }
 
 .animate-book-flip-prev {
   transform-origin: right center;
-  animation: bookFlipBackward 0.54s cubic-bezier(0.28, 0.1, 0.22, 1) forwards;
+  animation: bookFlipBackward 0.32s cubic-bezier(0.28, 0.1, 0.22, 1) forwards;
 }
 
 .animate-book-shade {
-  animation: bookSheetShade 0.54s cubic-bezier(0.28, 0.1, 0.22, 1) forwards;
+  animation: bookSheetShade 0.32s cubic-bezier(0.28, 0.1, 0.22, 1) forwards;
 }
 
 .animate-book-settle {
-  animation: bookCoverOpen 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: bookCoverOpen 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* Pause & skip painting the occluded app shell while the opaque welcome stage is active */
@@ -832,15 +834,15 @@ body:has(.onb-stage-bg:not(.onb-stage-out)) .ambient.grain::after {
 }
 
 .onb-stage-in {
-  animation: onbFadeIn 0.42s ease-out both;
+  animation: onbFadeIn 0.24s ease-out both;
 }
 
 .onb-stage-out {
-  animation: onbFadeOut 0.38s cubic-bezier(0.4, 0, 0.2, 1) 0.34s forwards;
+  animation: onbFadeOut 0.24s cubic-bezier(0.4, 0, 0.2, 1) 0.18s forwards;
 }
 
 .onb-frame-in {
-  animation: onbFadeIn 0.72s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both;
+  animation: onbFadeIn 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0.06s both;
 }
 
 .onb-frame-top-line {
@@ -852,7 +854,7 @@ body:has(.onb-stage-bg:not(.onb-stage-out)) .ambient.grain::after {
   );
   background-clip: content-box;
   transform-origin: center;
-  animation: onbLineDrawX 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.18s both;
+  animation: onbLineDrawX 0.52s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
 }
 
 .onb-frame-bottom-line {
@@ -864,7 +866,7 @@ body:has(.onb-stage-bg:not(.onb-stage-out)) .ambient.grain::after {
   );
   background-clip: content-box;
   transform-origin: center;
-  animation: onbLineDrawX 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.24s both;
+  animation: onbLineDrawX 0.52s cubic-bezier(0.16, 1, 0.3, 1) 0.14s both;
 }
 
 .onb-frame-tail {
@@ -873,48 +875,48 @@ body:has(.onb-stage-bg:not(.onb-stage-out)) .ambient.grain::after {
 
 /* First-person viewport plunge: the user's screen view, grid & frame rush FORWARD past the camera as they dive into the black hole */
 .onb-bh-absorbing .onb-stage-view {
-  animation: onbBhViewportPlunge 1.78s cubic-bezier(0.55, 0.02, 0.92, 0.32) forwards;
+  animation: onbBhViewportPlunge 1.05s cubic-bezier(0.55, 0.02, 0.92, 0.32) forwards;
 }
 
 .onb-bh-absorbing .onb-stage-view-grid {
   opacity: 0.92;
-  animation: onbBhGridRush 1.74s cubic-bezier(0.55, 0.02, 0.92, 0.32) forwards;
+  animation: onbBhGridRush 1.02s cubic-bezier(0.55, 0.02, 0.92, 0.32) forwards;
 }
 
 .onb-bh-absorbing .onb-stage-beam {
   transform-origin: center center;
-  animation: onbBhBeamRush 1.66s cubic-bezier(0.55, 0.02, 0.92, 0.32) forwards;
+  animation: onbBhBeamRush 0.98s cubic-bezier(0.55, 0.02, 0.92, 0.32) forwards;
 }
 
 .onb-bh-absorbing .onb-frame-in {
   transform-origin: center center;
-  animation: onbBhFrameRushPast 1.62s cubic-bezier(0.58, 0.04, 0.94, 0.32) forwards;
+  animation: onbBhFrameRushPast 0.96s cubic-bezier(0.58, 0.04, 0.94, 0.32) forwards;
 }
 
 .onb-bh-absorbing .onb-bh-tl {
-  animation: onbBhCornerTL 1.56s cubic-bezier(0.58, 0.04, 0.94, 0.32) forwards;
+  animation: onbBhCornerTL 0.92s cubic-bezier(0.58, 0.04, 0.94, 0.32) forwards;
 }
 
 .onb-bh-absorbing .onb-bh-tr {
-  animation: onbBhCornerTR 1.56s cubic-bezier(0.58, 0.04, 0.94, 0.32) forwards;
+  animation: onbBhCornerTR 0.92s cubic-bezier(0.58, 0.04, 0.94, 0.32) forwards;
 }
 
 .onb-bh-absorbing .onb-bh-bl {
-  animation: onbBhCornerBL 1.56s cubic-bezier(0.58, 0.04, 0.94, 0.32) forwards;
+  animation: onbBhCornerBL 0.92s cubic-bezier(0.58, 0.04, 0.94, 0.32) forwards;
 }
 
 .onb-bh-absorbing .onb-bh-br {
-  animation: onbBhCornerBR 1.56s cubic-bezier(0.58, 0.04, 0.94, 0.32) forwards;
+  animation: onbBhCornerBR 0.92s cubic-bezier(0.58, 0.04, 0.94, 0.32) forwards;
 }
 
 .onb-bh-absorbing .onb-frame-top-line {
   transform-origin: center center;
-  animation: onbBhTopLinePull 1.52s cubic-bezier(0.58, 0.04, 0.94, 0.32) forwards;
+  animation: onbBhTopLinePull 0.9s cubic-bezier(0.58, 0.04, 0.94, 0.32) forwards;
 }
 
 .onb-bh-absorbing .onb-frame-bottom-line {
   transform-origin: center center;
-  animation: onbBhBottomLinePull 1.52s cubic-bezier(0.58, 0.04, 0.94, 0.32) forwards;
+  animation: onbBhBottomLinePull 0.9s cubic-bezier(0.58, 0.04, 0.94, 0.32) forwards;
 }
 
 .onb-bh-flash {
@@ -923,17 +925,17 @@ body:has(.onb-stage-bg:not(.onb-stage-out)) .ambient.grain::after {
 }
 
 .onb-bh-flash-in {
-  animation: onbBhFlashSpike 0.14s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: onbBhFlashSpike 0.09s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .onb-bh-flash-fade {
-  animation: onbBhFlashDissolve 0.64s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: onbBhFlashDissolve 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 /* Punch out the other side of the horizon: the live Dashboard subtly settles forward from the flash */
 body:has([data-blackhole-flash="true"].onb-bh-flash-fade) .desktop-frame {
   transform-origin: center center;
-  animation: onbBhDashboardEmerge 0.68s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: onbBhDashboardEmerge 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 /* Interactive vector crest reveal, float idle & exit dissolve */
@@ -1075,81 +1077,81 @@ body:has([data-blackhole-flash="true"].onb-bh-flash-fade) .desktop-frame {
 }
 
 .onb-wm-play .onb-wm-rail-main {
-  animation: onbWmRailSweepRtl 0.44s cubic-bezier(0.76, 0, 0.14, 1) 0ms both;
+  animation: onbWmRailSweepRtl 0.28s cubic-bezier(0.76, 0, 0.14, 1) 0ms both;
 }
 
 .onb-wm-play .onb-wm-rail-sub {
-  animation: onbWmRailSweepLtr 0.34s cubic-bezier(0.76, 0, 0.14, 1) 115ms both;
+  animation: onbWmRailSweepLtr 0.22s cubic-bezier(0.76, 0, 0.14, 1) 70ms both;
 }
 
 .onb-wm-play .onb-wm-rail-delta {
-  animation: onbWmRailSweepLtr 0.36s cubic-bezier(0.76, 0, 0.14, 1) 340ms both;
+  animation: onbWmRailSweepLtr 0.22s cubic-bezier(0.76, 0, 0.14, 1) 210ms both;
 }
 
 .onb-wm-play .onb-wm-spark {
-  animation: onbWmSparkPop 0.32s cubic-bezier(0.16, 1, 0.3, 1) 210ms both;
+  animation: onbWmSparkPop 0.2s cubic-bezier(0.16, 1, 0.3, 1) 130ms both;
 }
 
 .onb-wm-play .onb-wm-trace {
-  animation: onbWmTrace 0.34s cubic-bezier(0.65, 0, 0.25, 1) var(--wm-td, 0ms) both;
+  animation: onbWmTrace 0.22s cubic-bezier(0.65, 0, 0.25, 1) var(--wm-td, 0ms) both;
 }
 
 .onb-wm-play .onb-wm-wipe-ltr,
 .onb-wm-play .onb-wm-wipe-rtl {
-  animation: onbWmWipeX var(--wm-wdur, 180ms) cubic-bezier(0.76, 0, 0.14, 1) var(--wm-wd, 0ms) forwards;
+  animation: onbWmWipeX var(--wm-wdur, 115ms) cubic-bezier(0.76, 0, 0.14, 1) var(--wm-wd, 0ms) forwards;
 }
 
 .onb-wm-play .onb-wm-wipe-ttb {
-  animation: onbWmWipeY var(--wm-wdur, 180ms) cubic-bezier(0.76, 0, 0.14, 1) var(--wm-wd, 0ms) forwards;
+  animation: onbWmWipeY var(--wm-wdur, 115ms) cubic-bezier(0.76, 0, 0.14, 1) var(--wm-wd, 0ms) forwards;
 }
 
 .onb-wm-play .onb-wm-counter {
-  animation: onbWmCounterCarve 0.21s cubic-bezier(0.16, 1, 0.3, 1) var(--wm-cd, 0ms) forwards;
+  animation: onbWmCounterCarve 0.14s cubic-bezier(0.16, 1, 0.3, 1) var(--wm-cd, 0ms) forwards;
 }
 
 .onb-wm-play .onb-wm-accent {
-  animation: onbWmAccentWhip var(--wm-adur, 200ms) cubic-bezier(0.22, 1.18, 0.36, 1) var(--wm-ad, 0ms) forwards;
+  animation: onbWmAccentWhip var(--wm-adur, 130ms) cubic-bezier(0.22, 1.18, 0.36, 1) var(--wm-ad, 0ms) forwards;
 }
 
 .onb-wm-reverse .onb-wm-wipe-ltr,
 .onb-wm-reverse .onb-wm-wipe-rtl {
-  animation: onbWmWipeRetractX var(--wm-rwdur, 160ms) cubic-bezier(0.68, 0, 0.24, 1) var(--wm-rwd, 0ms) both;
+  animation: onbWmWipeRetractX var(--wm-rwdur, 100ms) cubic-bezier(0.68, 0, 0.24, 1) var(--wm-rwd, 0ms) both;
 }
 
 .onb-wm-reverse .onb-wm-wipe-ttb {
-  animation: onbWmWipeRetractY var(--wm-rwdur, 160ms) cubic-bezier(0.68, 0, 0.24, 1) var(--wm-rwd, 0ms) both;
+  animation: onbWmWipeRetractY var(--wm-rwdur, 100ms) cubic-bezier(0.68, 0, 0.24, 1) var(--wm-rwd, 0ms) both;
 }
 
 .onb-wm-reverse .onb-wm-counter {
-  animation: onbWmCounterClose 0.16s cubic-bezier(0.65, 0, 0.35, 1) var(--wm-rcd, 0ms) both;
+  animation: onbWmCounterClose 0.1s cubic-bezier(0.65, 0, 0.35, 1) var(--wm-rcd, 0ms) both;
 }
 
 .onb-wm-reverse .onb-wm-accent {
-  animation: onbWmAccentRetract var(--wm-radur, 160ms) cubic-bezier(0.65, 0, 0.3, 1) var(--wm-rad, 0ms) both;
+  animation: onbWmAccentRetract var(--wm-radur, 100ms) cubic-bezier(0.65, 0, 0.3, 1) var(--wm-rad, 0ms) both;
 }
 
 .onb-wm-reverse .onb-wm-trace {
-  animation: onbWmTraceReverse 0.28s cubic-bezier(0.65, 0, 0.25, 1) var(--wm-rtd, 0ms) both;
+  animation: onbWmTraceReverse 0.18s cubic-bezier(0.65, 0, 0.25, 1) var(--wm-rtd, 0ms) both;
 }
 
 .onb-wm-reverse .onb-wm-rail-delta {
-  animation: onbWmRailCollapseLtr 0.36s cubic-bezier(0.76, 0, 0.14, 1) 520ms both;
+  animation: onbWmRailCollapseLtr 0.23s cubic-bezier(0.76, 0, 0.14, 1) 330ms both;
 }
 
 .onb-wm-reverse .onb-wm-rail-sub {
-  animation: onbWmRailCollapseLtr 0.32s cubic-bezier(0.76, 0, 0.14, 1) 600ms both;
+  animation: onbWmRailCollapseLtr 0.2s cubic-bezier(0.76, 0, 0.14, 1) 380ms both;
 }
 
 .onb-wm-reverse .onb-wm-rail-main {
-  animation: onbWmRailCollapseRtl 0.38s cubic-bezier(0.76, 0, 0.14, 1) 650ms both;
+  animation: onbWmRailCollapseRtl 0.24s cubic-bezier(0.76, 0, 0.14, 1) 410ms both;
 }
 
 .onb-wm-reverse .onb-wm-spark {
-  animation: onbWmSparkPop 0.28s cubic-bezier(0.16, 1, 0.3, 1) 460ms both;
+  animation: onbWmSparkPop 0.18s cubic-bezier(0.16, 1, 0.3, 1) 290ms both;
 }
 
 .onb-wm-exit {
-  animation: onbWmExit 0.24s cubic-bezier(0.55, 0, 1, 0.45) forwards;
+  animation: onbWmExit 0.16s cubic-bezier(0.55, 0, 1, 0.45) forwards;
 }
 
 .onb-wm-settled .onb-wm-wipe,
@@ -3099,173 +3101,127 @@ pre {
   height: calc(var(--icon) - 2px);
 }
 
-@media (max-width: 760px) {
-  .media-01 {
-    --control: 26px;
-    --gap: 8px;
-    --icon: 17px;
-    --time-size: 12.5px;
-    --time-width: 76px;
-    --inset: 14px;
-    --bottom: 11px;
-    --timeline-bottom: 40px;
-
-    padding: 64px 14px 20px;
-  }
-
-  .media-01 .frame {
-    width: min(
-      100%,
-      calc((100dvh - 88px) * var(--video-ratio-number, 1.7778))
-    );
-    max-height: calc(100dvh - 88px);
-    aspect-ratio: var(--video-ratio, 16 / 9);
-  }
-
-  .media-01 .close {
-    top: -48px;
-    width: 36px;
-    height: 36px;
-  }
-
-  .media-01 .close svg {
-    width: 15px;
-  }
-
-  .media-01 .center-toggle {
-    width: 50px;
-    height: 50px;
-    transform: translate(-50%, calc(-50% - 16px)) scale(0.96);
-  }
-
-  .media-01:not(.is-playing):not(.is-loading):not(.has-preview):not(.is-scrubbing):not(.is-closing) .center-toggle {
-    transform: translate(-50%, calc(-50% - 16px)) scale(1);
-  }
-
-  .media-01 .center-toggle:active {
-    transform: translate(-50%, calc(-50% - 16px)) scale(0.93);
-  }
-
-  .media-01 .center-toggle svg {
-    width: 24px;
-    height: 24px;
-  }
-
-  .media-01 .seek {
-    height: 26px;
-  }
-
-  .media-01 .controls .play svg {
-    width: 26px;
-    height: 26px;
-  }
-
-  .media-01 .controls .speed-menu {
-    bottom: calc(100% + 36px);
-  }
+html[data-orientation='portrait'] .media-01 {
+  --control: 26px;
+  --gap: 8px;
+  --icon: 16px;
+  --time-size: 12px;
+  --time-width: 72px;
+  --inset: 12px;
+  --bottom: 9px;
+  --timeline-bottom: 36px;
+  padding: 64px 14px 20px;
 }
 
-@media (max-width: 640px) {
-  .media-01 .player-header {
-    top: 10px;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .media-01 .header-title {
-    font-size: 12.5px;
-  }
-
-  .media-01 .header-sub {
-    margin-top: 1px;
-    font-size: 10.5px;
-  }
-
-  .media-01 .header-sub > span:first-child,
-  .media-01 .header-dot {
-    display: none;
-  }
-
-  .media-01 .chapters-btn {
-    width: 28px;
-    height: 28px;
-    padding: 0;
-    justify-content: center;
-  }
-
-  .media-01 .chapters-btn span {
-    display: none;
-  }
-
-  .media-01 .chapters-menu {
-    width: min(244px, calc(100vw - 52px));
-    max-height: 148px;
-  }
-
-  .media-01 .hud-pill {
-    top: 44px;
-    padding: 4px 10px;
-    font-size: 11px;
-  }
+html[data-orientation='portrait'] .media-01 .frame {
+  width: min(
+    100%,
+    calc((100dvh - 88px) * var(--video-ratio-number, 1.7778))
+  );
+  max-height: calc(100dvh - 88px);
+  aspect-ratio: var(--video-ratio, 16 / 9);
 }
 
-@media (max-width: 480px) {
-  .media-01 {
-    --control: 26px;
-    --gap: 8px;
-    --icon: 16px;
-    --time-size: 12px;
-    --time-width: 72px;
-    --inset: 12px;
-    --bottom: 9px;
-    --timeline-bottom: 36px;
-  }
+html[data-orientation='portrait'] .media-01 .close {
+  top: -48px;
+  width: 36px;
+  height: 36px;
+}
 
-  .media-01 .controls .skip,
-  .media-01 .controls .pip {
-    display: none;
-  }
+html[data-orientation='portrait'] .media-01 .close svg {
+  width: 15px;
+}
 
-  .media-01 .controls .volume:hover,
-  .media-01 .controls .volume:focus-within {
-    width: var(--control);
-  }
+html[data-orientation='portrait'] .media-01 .center-toggle {
+  width: 46px;
+  height: 46px;
+  transform: translate(-50%, calc(-50% - 14px)) scale(0.96);
+}
 
-  .media-01 .controls .volume .range {
-    display: none;
-  }
+html[data-orientation='portrait'] .media-01:not(.is-playing):not(.is-loading):not(.has-preview):not(.is-scrubbing):not(.is-closing) .center-toggle {
+  transform: translate(-50%, calc(-50% - 14px)) scale(1);
+}
 
-  .media-01 .center-toggle {
-    width: 46px;
-    height: 46px;
-    transform: translate(-50%, calc(-50% - 14px)) scale(0.96);
-  }
+html[data-orientation='portrait'] .media-01 .center-toggle:active {
+  transform: translate(-50%, calc(-50% - 14px)) scale(0.93);
+}
 
-  .media-01:not(.is-playing):not(.is-loading):not(.has-preview):not(.is-scrubbing):not(.is-closing) .center-toggle {
-    transform: translate(-50%, calc(-50% - 14px)) scale(1);
-  }
+html[data-orientation='portrait'] .media-01 .center-toggle svg {
+  width: 22px;
+  height: 22px;
+}
 
-  .media-01 .center-toggle:active {
-    transform: translate(-50%, calc(-50% - 14px)) scale(0.93);
-  }
+html[data-orientation='portrait'] .media-01 .seek {
+  height: 26px;
+}
 
-  .media-01 .center-toggle svg {
-    width: 22px;
-    height: 22px;
-  }
+html[data-orientation='portrait'] .media-01 .controls .skip,
+html[data-orientation='portrait'] .media-01 .controls .pip {
+  display: none;
+}
 
-  .media-01 .controls .play {
-    width: 26px;
-  }
+html[data-orientation='portrait'] .media-01 .controls .volume:hover,
+html[data-orientation='portrait'] .media-01 .controls .volume:focus-within {
+  width: var(--control);
+}
 
-  .media-01 .controls .play svg {
-    width: 24px;
-    height: 24px;
-  }
+html[data-orientation='portrait'] .media-01 .controls .volume .range {
+  display: none;
+}
 
-  .media-01 .controls .speed-menu {
-    bottom: calc(100% + 34px);
-  }
+html[data-orientation='portrait'] .media-01 .controls .play {
+  width: 26px;
+}
+
+html[data-orientation='portrait'] .media-01 .controls .play svg {
+  width: 24px;
+  height: 24px;
+}
+
+html[data-orientation='portrait'] .media-01 .controls .speed-menu {
+  bottom: calc(100% + 34px);
+}
+
+html[data-orientation='portrait'] .media-01 .player-header {
+  top: 10px;
+  align-items: center;
+  gap: 8px;
+}
+
+html[data-orientation='portrait'] .media-01 .header-title {
+  font-size: 12.5px;
+}
+
+html[data-orientation='portrait'] .media-01 .header-sub {
+  margin-top: 1px;
+  font-size: 10.5px;
+}
+
+html[data-orientation='portrait'] .media-01 .header-sub > span:first-child,
+html[data-orientation='portrait'] .media-01 .header-dot {
+  display: none;
+}
+
+html[data-orientation='portrait'] .media-01 .chapters-btn {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  justify-content: center;
+}
+
+html[data-orientation='portrait'] .media-01 .chapters-btn span {
+  display: none;
+}
+
+html[data-orientation='portrait'] .media-01 .chapters-menu {
+  width: min(244px, calc(100vw - 52px));
+  max-height: 148px;
+}
+
+html[data-orientation='portrait'] .media-01 .hud-pill {
+  top: 44px;
+  padding: 4px 10px;
+  font-size: 11px;
 }
 
 @media (hover: none) and (pointer: coarse) {
@@ -3583,11 +3539,11 @@ pre {
 }
 
 .apple-edge-ignite {
-  animation: appleEdgeIgniteSweep 0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: appleEdgeIgniteSweep 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .apple-edge-flare {
-  animation: appleEdgeOriginFlare 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: appleEdgeOriginFlare 0.36s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 /* Seamless 200%-width traveling light crests in crisp pearl-white + tint */
@@ -3609,7 +3565,7 @@ pre {
     rgba(255, 255, 255, 0.08) 94%,
     rgba(255, 255, 255, 0.1) 100%
   );
-  animation: appleEdgeBeamFlow 3.8s linear infinite;
+  animation: appleEdgeBeamFlow 2s linear infinite;
   will-change: transform;
 }
 
@@ -3628,13 +3584,13 @@ pre {
     rgba(220, 236, 255, 0.18) 82%,
     transparent 94%
   );
-  animation: appleEdgeBeamCounter 6.2s linear infinite;
+  animation: appleEdgeBeamCounter 3.2s linear infinite;
   will-change: transform;
 }
 
 .apple-edge-atmosphere {
   transform-origin: top center;
-  animation: appleEdgeHaloBreath 4.2s ease-in-out infinite;
+  animation: appleEdgeHaloBreath 2.2s ease-in-out infinite;
   will-change: transform, opacity;
 }
 

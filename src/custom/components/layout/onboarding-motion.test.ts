@@ -126,7 +126,7 @@ test('wordmark reverse choreography starts 5ms after settle and unwinds cleanly'
 
   assert.equal(REVERSE_HOLD_SEC, 0.005)
   assert.ok(Math.abs(REVERSE_START_SEC - WORDMARK_SETTLED_SEC - 0.005) < 0.0005)
-  assert.ok(REVERSE_COMPLETE_SEC > REVERSE_START_SEC + 1.5 && REVERSE_DURATION_SEC > 1.5)
+  assert.ok(REVERSE_COMPLETE_SEC > REVERSE_START_SEC + 1.0 && REVERSE_DURATION_SEC > 1.0)
 
   const top = WORDMARK_GLYPHS.filter((g) => g.row === 'top')
   const bottom = WORDMARK_GLYPHS.filter((g) => g.row === 'bottom')
@@ -151,7 +151,7 @@ test('wordmark reverse choreography starts 5ms after settle and unwinds cleanly'
       reverseAccentDelayMs(WORDMARK_ACCENTS[i]!) < reverseAccentDelayMs(WORDMARK_ACCENTS[i - 1]!),
       'accents retract in reverse order',
     )
-    assert.ok(reverseAccentDurationMs(WORDMARK_ACCENTS[i]!) >= 130)
+    assert.ok(reverseAccentDurationMs(WORDMARK_ACCENTS[i]!) >= 85)
   }
 })
 
@@ -185,7 +185,9 @@ test('crest vector geometry builds valid paths and bounded stage centers', async
 
 test('black hole transforms from settled dot, absorbs frame, flashes to 1, and reveals dashboard', async () => {
   const {
+    BLACK_HOLE_ABSORB_SEC,
     BLACK_HOLE_COMPLETE_SEC,
+    BLACK_HOLE_FLASH_FADE_SEC,
     BLACK_HOLE_FLASH_SEC,
     BLACK_HOLE_REVEAL_SEC,
     BLACK_HOLE_START_SEC,
@@ -194,25 +196,25 @@ test('black hole transforms from settled dot, absorbs frame, flashes to 1, and r
   } = await import('./onboarding-motion')
 
   assert.ok(BLACK_HOLE_START_SEC > REVERSE_COMPLETE_SEC)
-  assert.ok(BLACK_HOLE_FLASH_SEC > BLACK_HOLE_START_SEC + 1.2)
+  assert.ok(BLACK_HOLE_FLASH_SEC > BLACK_HOLE_START_SEC + 0.8)
   assert.ok(BLACK_HOLE_COMPLETE_SEC > BLACK_HOLE_REVEAL_SEC)
 
-  const before = computeBlackHoleState(REVERSE_COMPLETE_SEC + 0.1)
+  const before = computeBlackHoleState(REVERSE_COMPLETE_SEC + 0.05)
   assert.equal(before.stage, 'idle')
   assert.equal(before.absorbProgress, 0)
   assert.equal(before.flashAlpha, 0)
 
-  const early = computeBlackHoleState(BLACK_HOLE_START_SEC + 0.6)
-  const late = computeBlackHoleState(BLACK_HOLE_START_SEC + 1.4)
+  const early = computeBlackHoleState(BLACK_HOLE_START_SEC + BLACK_HOLE_ABSORB_SEC * 0.34)
+  const late = computeBlackHoleState(BLACK_HOLE_START_SEC + BLACK_HOLE_ABSORB_SEC * 0.78)
   assert.equal(early.stage, 'absorbing')
   assert.equal(late.stage, 'absorbing')
   assert.ok(late.collapsePull > early.collapsePull && late.collapsePull < 1)
 
-  const peak = computeBlackHoleState(BLACK_HOLE_FLASH_SEC + 0.04)
+  const peak = computeBlackHoleState(BLACK_HOLE_FLASH_SEC + 0.03)
   assert.equal(peak.stage, 'flash')
   assert.equal(peak.flashAlpha, 1)
 
-  const fading = computeBlackHoleState(BLACK_HOLE_REVEAL_SEC + 0.25)
+  const fading = computeBlackHoleState(BLACK_HOLE_REVEAL_SEC + BLACK_HOLE_FLASH_FADE_SEC * 0.4)
   assert.equal(fading.stage, 'flash')
   assert.ok(fading.flashAlpha > 0 && fading.flashAlpha < 1)
 
